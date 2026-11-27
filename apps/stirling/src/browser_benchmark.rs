@@ -128,7 +128,8 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
             iframe.set_height(if width == 390 { "1200" } else { "900" });
             root.remove_attribute("data-record")?;
             activate(&inner, "#reset")?;
-            let picker = el(&inner, "speed")?.dyn_into::<web_sys::HtmlSelectElement>()?;
+            // The iframe owns this select and has its own HTMLSelectElement constructor.
+            let picker = el(&inner, "speed")?.unchecked_into::<web_sys::HtmlSelectElement>();
             picker.set_value(&speed.to_string());
             picker.dispatch_event(&web_sys::Event::new("change")?)?;
             el(doc, "status")?.set_text_content(Some(&message(
@@ -269,7 +270,7 @@ pub(crate) fn mount(doc: Document) -> Result<(), JsValue> {
             .dyn_into::<HtmlIFrameElement>()?
             .content_document()
             .and_then(|inner| inner.get_element_by_id("language-picker"))
-            .and_then(|e| e.dyn_into::<web_sys::HtmlSelectElement>().ok())
+            .map(|e| e.unchecked_into::<web_sys::HtmlSelectElement>())
             && input.value() != Language::current().tag()
         {
             input.set_value(Language::current().tag());
