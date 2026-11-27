@@ -27,9 +27,28 @@ fn snapshot(ui: &UiHandle) -> Value {
 /// Return discoverable component IDs and zero-based equation indices.
 fn components() -> Value {
     let c = catalog();
-    let list: Vec<_>=c.parts.iter().map(|(id,part)|(id.as_str(),part))
-        .chain(std::iter::once(("angles",&c.angle_relations)))
-        .map(|(id,p)| json!({"component":id,"title":tr(&p.title),"equations":p.relations.iter().enumerate().map(|(index,r)|json!({"index":index,"title":tr(&r.title),"expression":r.expression.format(|q|q.symbol.to_owned())})).collect::<Vec<_>>()})).collect();
+    let list: Vec<_> = c
+        .parts
+        .iter()
+        .map(|(id, part)| (id.as_str(), part))
+        .chain(std::iter::once(("angles", &c.angle_relations)))
+        .map(|(id, part)| {
+            let equations: Vec<_> = part
+                .relations
+                .iter()
+                .enumerate()
+                .map(|(index, r)| {
+                    json!({
+                        "index": index,
+                        "title": tr(&r.title),
+                        "expression": r.expression.format(|q| q.symbol.to_owned()),
+                        "effect": tr(&r.effect)
+                    })
+                })
+                .collect();
+            json!({"component": id, "title": tr(&part.title), "equations": equations})
+        })
+        .collect();
     json!(list)
 }
 
@@ -137,7 +156,7 @@ pub(crate) fn register(doc: &Document, ui: UiHandle) -> Result<(), JsValue> {
         &ctx,
         &register,
         LIST,
-        "List component IDs and zero-based equation indices, with localized titles and mathematical expressions.",
+        "List component IDs and zero-based equation indices, with expressions, localized titles and explanations of when each relation applies.",
         json!({}),
         &[],
         |_| Ok(components()),

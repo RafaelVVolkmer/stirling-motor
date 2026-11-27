@@ -40,15 +40,20 @@
     <en>Stirling simulator under test</en>
     <es>Simulador Stirling en prueba</es>
   </message>
+  <message id="benchmark.full_history">
+    <pt>Gráfico com histórico cheio a 2×</pt>
+    <en>Chart with full history at 2×</en>
+    <es>Gráfica con historial completo a 2×</es>
+  </message>
   <message id="benchmark.hidden">
     <pt>Medição interrompida porque a aba foi ocultada.</pt>
     <en>Measurement interrupted by a hidden tab.</en>
     <es>Medición interrumpida al ocultarse la pestaña.</es>
   </message>
   <message id="benchmark.instructions">
-    <pt>Mede oito segundos de reprodução com o resumo e o gráfico a 1280 e 390 pixels. Mantenha esta aba visível por cerca de 40 segundos.</pt>
-    <en>Measures eight seconds of playback with the overview and chart open at 1280 and 390 pixels. Keep this tab visible for about 40 seconds.</en>
-    <es>Mide ocho segundos de reproducción con el resumen y la gráfica a 1280 y 390 píxeles. Mantén esta pestaña visible unos 40 segundos.</es>
+    <pt>Mantenha a aba visível durante as seis medições a 1280 e 390 pixels. Cada medição dura oito segundos. No cenário a 2×, a contagem começa quando o histórico do gráfico está cheio.</pt>
+    <en>Keep this tab visible for six measurements at 1280 and 390 pixels. Each measurement lasts eight seconds. At 2× speed, measurement starts when the chart history is full.</en>
+    <es>Mantén la pestaña visible durante las seis mediciones a 1280 y 390 píxeles. Cada medición dura ocho segundos. A velocidad 2×, la medición comienza cuando el historial de la gráfica está completo.</es>
   </message>
   <message id="benchmark.intervals">
     <pt>Intervalos &gt; 25 ms</pt>

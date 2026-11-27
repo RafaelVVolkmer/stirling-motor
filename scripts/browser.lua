@@ -456,10 +456,24 @@ local function browser_webmcp(d, url)
    local before = invoke("read_experiment")
    assert(type(before.pressure_pa) == "number" and before.pressure_pa > 0)
    local gas
-   for _, component in ipairs(invoke("list_equations")) do
-      if component.component == "gas" then
-         gas = assert(component.equations[1])
+   for _, locale in ipairs({
+      { "en", "Tension is zero when it goes slack." },
+      { "es", "Si está flojo, la tensión es cero." },
+      { "pt-BR", "Com fio frouxo a tração é zero." },
+   }) do
+      d:WEBDRIVER_click("#language-picker option[value='" .. locale[1] .. "']")
+      local tension
+      for _, component in ipairs(invoke("list_equations")) do
+         for _, equation in ipairs(component.equations) do
+            assert(type(equation.effect) == "string" and equation.effect ~= "")
+         end
+         if component.component == "gas" then
+            gas = assert(component.equations[1])
+         elseif component.component == "nylon" then
+            tension = component.equations[4]
+         end
       end
+      assert(tension and tension.effect:find(locale[2], 1, true))
    end
    local after = invoke(
       "select_equation",
@@ -508,7 +522,7 @@ function M.BROWSER_run()
             d:WEBDRIVER_click("#start")
             d:WEBDRIVER_wait(function()
                return d:WEBDRIVER_attr("#download", "hidden") == json.null
-            end, "Browser benchmark", 150000)
+            end, "Browser benchmark", 360000)
             local path = download .. "/stirling-browser-performance.json"
             os.remove(path)
             d:WEBDRIVER_click("#download")
@@ -516,7 +530,17 @@ function M.BROWSER_run()
                return uv.fs_stat(path)
             end, "Benchmark download")
             local report = json.JSON_decode(sys.SYSTEM_read(path))
-            assert(#report.rows == 4 and report.pausedCallbacksIn500Ms == 0)
+            assert(#report.rows == 6 and report.pausedCallbacksIn500Ms == 0)
+            for i, width in ipairs({ 1280, 390 }) do
+               local row = report.rows[3 * i]
+               assert(
+                  row.viewportWidth == width and row.scenario == "full_history"
+               )
+               assert(
+                  row.playbackSpeed == 2 and row.historySamplesAtStart == 3601
+               )
+               assert(row.callbacks > 1 and row.rafFps > 0)
+            end
             assert(
                uv.fs_rename(
                   path,

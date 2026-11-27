@@ -1,7 +1,9 @@
 //! Opt-in browser measurements for the performance page. Use the inner window's clock.
 use serde_json::{Value, json};
 use std::{cell::RefCell, rc::Rc};
+use stirling_experiment::HISTORY_CAPACITY;
 use stirling_lesson::i18n::{Language, decimal, message, tr};
+use stirling_lesson::playback::DEFAULT_RUN_SPEED;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 use web_sys::{Document, Element, HtmlElement, HtmlIFrameElement, Performance};
 
@@ -81,6 +83,7 @@ struct Run {
     since: f64,
     rows: Vec<Value>,
     idle: String,
+    history_at_start: usize,
 }
 fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
     let win = doc.default_view().unwrap();
@@ -88,7 +91,19 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
     if doc.hidden() {
         return Err("Measurement interrupted by a hidden tab".into());
     }
-    if now - run.since > 25_000. {
+    let scenarios = [
+        "benchmark.overview",
+        "benchmark.chart",
+        "benchmark.full_history",
+    ];
+    let scenario = scenarios[run.index % scenarios.len()];
+    let full_history = scenario == "benchmark.full_history";
+    let timeout = if full_history && run.phase == 4 {
+        120_000.
+    } else {
+        25_000.
+    };
+    if now - run.since > timeout {
         return Err("Browser benchmark timed out".into());
     }
     let iframe = el(doc, "app")?.dyn_into::<HtmlIFrameElement>()?;
@@ -98,12 +113,12 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
     let root = inner
         .document_element()
         .ok_or("Frame has no document element")?;
-    let width = if run.index < 2 { 1280 } else { 390 };
-    let scenario = if run.index.is_multiple_of(2) {
-        "benchmark.overview"
+    let width = if run.index < scenarios.len() {
+        1280
     } else {
-        "benchmark.chart"
+        390
     };
+    let speed = if full_history { 2.0 } else { DEFAULT_RUN_SPEED };
     match run.phase {
         0 => {
             if inner.get_element_by_id("run").is_none() {
@@ -111,19 +126,23 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
             }
             iframe.set_width(&width.to_string());
             iframe.set_height(if width == 390 { "1200" } else { "900" });
+            root.remove_attribute("data-record")?;
             activate(&inner, "#reset")?;
+            let picker = el(&inner, "speed")?.dyn_into::<web_sys::HtmlSelectElement>()?;
+            picker.set_value(&speed.to_string());
+            picker.dispatch_event(&web_sys::Event::new("change")?)?;
             el(doc, "status")?.set_text_content(Some(&message(
                 "benchmark.measuring",
                 &[tr(scenario), &width.to_string()],
             )));
         }
         1 => {
-            if run.index % 2 == 1 {
+            if scenario != "benchmark.overview" {
                 activate(&inner, "[data-component='gas'][role='button']")?;
             }
         }
         2 => {
-            if run.index % 2 == 1 {
+            if scenario != "benchmark.overview" {
                 activate(&inner, "[data-formula='0']")?;
             }
         }
@@ -133,6 +152,21 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
         }
         4 => {
             if now - run.since < 600. {
+                return Ok(false);
+            }
+            let selector = if scenario == "benchmark.overview" {
+                "#physics-panel[data-selected='overview'] [data-history-samples]"
+            } else {
+                "#physics-panel[data-selected='gas'][data-formula-view='0'] [data-history-samples]"
+            };
+            let Some(chart) = inner.query_selector(selector)? else {
+                return Ok(false);
+            };
+            run.history_at_start = chart
+                .get_attribute("data-history-samples")
+                .and_then(|n| n.parse().ok())
+                .ok_or("Missing chart history length")?;
+            if full_history && run.history_at_start < HISTORY_CAPACITY {
                 return Ok(false);
             }
             root.remove_attribute("data-measurement")?;
@@ -153,6 +187,8 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
                 serde_json::from_str(&raw).map_err(|e| JsValue::from_str(&e.to_string()))?;
             row["viewportWidth"] = width.into();
             row["scenario"] = scenario.trim_start_matches("benchmark.").into();
+            row["playbackSpeed"] = speed.into();
+            row["historySamplesAtStart"] = run.history_at_start.into();
             let table_row = doc.create_element("tr")?;
             for key in [
                 "viewportWidth",
@@ -182,7 +218,7 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
             el(doc, "results")?.remove_attribute("hidden")?;
             run.rows.push(row);
             run.index += 1;
-            if run.index < 4 {
+            if run.index < 2 * scenarios.len() {
                 run.phase = 0;
                 run.since = now;
                 return Ok(false);
@@ -262,6 +298,7 @@ pub(crate) fn mount(doc: Document) -> Result<(), JsValue> {
             since: page.default_view().unwrap().performance().unwrap().now(),
             rows: vec![],
             idle: String::new(),
+            history_at_start: 0,
         });
     });
     button.remove_attribute("disabled")?;

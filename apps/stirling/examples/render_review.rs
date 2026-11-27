@@ -1,6 +1,8 @@
 //! Export deterministic SVGs for visual review without a browser.
 //! cargo run --release --example render_review -- temp/reports/review
 use std::{fs, path::PathBuf, sync::Arc};
+use stirling_engine::Engine;
+use stirling_experiment::Experiment;
 use stirling_ranim::{
     panels,
     player::{InspectorView, Manifest, PlayerState, RenderRequest},
@@ -28,6 +30,12 @@ fn panel(request: &RenderRequest) -> (String, f64) {
     )
 }
 fn main() {
+    use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+    enum Pose {
+        Positioned(f64),
+        Recorded(usize),
+    }
+    use Pose::{Positioned, Recorded};
     let output = PathBuf::from(
         std::env::args()
             .nth(1)
@@ -48,15 +56,37 @@ fn main() {
             fs::write(output.join(format!("formula-{key}-{name}.svg")), svg).unwrap();
         }
     }
-    for (name, view, part, formula, angle, compact) in [
-        ("angles-list", InspectorView::Angles, None, None, 35., false),
-        ("angles-2", InspectorView::Angles, None, Some(2), 45., false),
+    for (name, view, part, formula, pose, compact) in [
+        (
+            "angles-list",
+            InspectorView::Angles,
+            None,
+            None,
+            Positioned(35_f64.to_radians()),
+            false,
+        ),
+        (
+            "angles-2",
+            InspectorView::Angles,
+            None,
+            Some(2),
+            Positioned(FRAC_PI_4),
+            false,
+        ),
         (
             "angles-2-pole",
             InspectorView::Angles,
             None,
             Some(2),
-            90.,
+            Positioned(FRAC_PI_2),
+            false,
+        ),
+        (
+            "angles-2-crossing",
+            InspectorView::Angles,
+            None,
+            Some(2),
+            Recorded(2),
             false,
         ),
         (
@@ -64,7 +94,7 @@ fn main() {
             InspectorView::Angles,
             None,
             None,
-            35.,
+            Positioned(35_f64.to_radians()),
             true,
         ),
         (
@@ -72,7 +102,7 @@ fn main() {
             InspectorView::Formulas,
             Some("crank"),
             None,
-            45.,
+            Recorded(1),
             true,
         ),
         (
@@ -80,7 +110,7 @@ fn main() {
             InspectorView::Formulas,
             Some("piston"),
             Some(0),
-            90.,
+            Recorded(2),
             true,
         ),
         (
@@ -88,11 +118,19 @@ fn main() {
             InspectorView::Formulas,
             Some("crank"),
             Some(0),
-            45.,
+            Recorded(1),
             true,
         ),
     ] {
-        player.seek_chapter(if angle == 90. { 2 } else { 1 });
+        match pose {
+            Positioned(radians) => {
+                let mut engine = Engine::preheated();
+                engine.position_shaft(radians);
+                player.experiment = Experiment::from_engine(engine);
+                player.guided = false;
+            }
+            Recorded(chapter) => assert!(player.seek_chapter(chapter)),
+        }
         player.selected = part.map(str::to_owned);
         player.formula = formula;
         player.inspector_view = view;

@@ -2,6 +2,9 @@
 use std::{collections::VecDeque, rc::Rc};
 use stirling_engine::{Engine, Sample, State};
 
+/// Maximum number of observations retained by a running experiment.
+pub const HISTORY_CAPACITY: usize = 3601;
+
 #[derive(Clone, Copy, Debug)]
 pub struct Reading {
     pub state: State,
@@ -54,7 +57,7 @@ impl Default for Experiment {
 }
 impl Experiment {
     /// Initialize the sampling clock and anchor history at the supplied engine state.
-    fn from_engine(engine: Engine) -> Self {
+    pub fn from_engine(engine: Engine) -> Self {
         let history = Rc::new(VecDeque::from([Reading::new(&engine)]));
         Self {
             engine,
@@ -105,7 +108,7 @@ impl Experiment {
             history.pop_back();
         }
         history.push_back(r);
-        while history.len() > 3601 {
+        while history.len() > HISTORY_CAPACITY {
             history.pop_front();
         }
     }

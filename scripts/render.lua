@@ -82,13 +82,31 @@ function exports.RENDER_review(dir, panels_only)
       "angles-list",
       "angles-2",
       "angles-2-pole",
+      "angles-2-crossing",
       "compact-angles-list",
       "compact-crank-list",
       "compact-piston-0",
       "compact-crank-0",
    }) do
-      local header = sys.SYSTEM_read(dir .. "/" .. name .. ".svg")
-         :match("<svg[^>]+>")
+      local svg = sys.SYSTEM_read(dir .. "/" .. name .. ".svg")
+      if name == "angles-2-pole" or name == "angles-2-crossing" then
+         assert(svg:find("data-quantity='tan'", 1, true))
+         local marker =
+            assert(svg:match("<circle data%-live%-marker='current'[^>]+>"))
+         local value = marker:match("data%-value='([^']*)'")
+         if name == "angles-2-pole" then
+            assert(
+               value == "" and marker:find("display='none'", 1, true),
+               "Expected undefined tangent at pi/2"
+            )
+         else
+            assert(
+               tonumber(value) and marker:find("display='inline'", 1, true),
+               "Expected a tangent at the recorded crossing"
+            )
+         end
+      end
+      local header = svg:match("<svg[^>]+>")
       local w = math.floor(tonumber(header:match("width=['\"]([%d.]+)")) + 0.5)
       local h = math.floor(tonumber(header:match("height=['\"]([%d.]+)")) + 0.5)
       render_draw(name, w, h)

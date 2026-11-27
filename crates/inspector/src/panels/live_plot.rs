@@ -165,8 +165,9 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, q: &Quantity
     };
     write!(
         out,
-        "<g data-chart='trajectory' data-time='{}'>",
-        r.state.elapsed
+        "<g data-chart='trajectory' data-time='{}' data-history-samples='{}'>",
+        r.state.elapsed,
+        data.len()
     )
     .unwrap();
     text(

@@ -83,6 +83,18 @@ fn slack_nylon_never_pushes_the_displacer_and_contacts_push_inward() {
     s.wool += 0.003;
     close(e.sample_at(&s).tension, 0., 1e-14);
     close(e.derivative(&s).wool_v, -G, 1e-10);
+    // The line is closing at positive relative speed, but damping only acts once taut.
+    s.wool_v = -0.077;
+    assert_eq!(e.sample_at(&s).tension, 0.);
+    s.wool = linkage(s.angle).rope_floor;
+    assert_eq!(e.sample_at(&s).tension, 0.);
+    s.wool -= 0.001;
+    close(
+        e.sample_at(&s).tension,
+        NYLON_K * 0.001 + NYLON_DAMPING * 0.077,
+        1e-12,
+    );
+    s.wool_v = 0.;
     s.wool = -0.001;
     assert!(e.derivative(&s).wool_v > 0.);
     s.wool = CHAMBER - WOOL_HEIGHT + 0.001;

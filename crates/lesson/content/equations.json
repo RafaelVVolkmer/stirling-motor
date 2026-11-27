@@ -129,7 +129,7 @@
         {
           "result": "tension",
           "title": "relation.nylon.tension.title",
-          "expression": "$tension = máx(0, $stiffness × $extension + $damping × $rel_v)",
+          "expression": "$tension = { 0 ($extension = 0); máx(0, $stiffness × $extension + $damping × $rel_v) ($extension > 0) }",
           "effect": "relation.nylon.tension.effect"
         },
         {
