@@ -1,0 +1,101 @@
+name: Validate Motor de Stirling
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    env:
+      MOZ_HEADLESS: "1"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refresh system packages
+        run: sudo apt-get update
+      - name: Install validation tools
+        run: sudo apt-get install -y lua5.4 lua-luv z3 libgdk-pixbuf2.0-bin librsvg2-common imagemagick zip unzip
+      - name: Install Rust with LLVM and WASM support
+        run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy,llvm-tools-preview --target wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: lua5.4 scripts/stirling.lua tools
+      - run: lua5.4 scripts/stirling.lua lint-lua
+      - run: lua5.4 scripts/stirling.lua check
+      - run: lua5.4 scripts/stirling.lua audit
+      - run: cargo install cargo-llvm-cov --version 0.9.2 --locked
+      - run: lua5.4 scripts/stirling.lua coverage
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - run: cargo install cargo-deny --version 0.20.2 --locked
+      - run: lua5.4 scripts/stirling.lua dependencies
+      - run: rustup toolchain install nightly-2026-11-09 --profile minimal
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: lua5.4 scripts/stirling.lua fuzz
+      - run: lua5.4 scripts/stirling.lua experiment
+      - run: lua5.4 scripts/stirling.lua render
+      - run: lua5.4 scripts/stirling.lua build
+      - run: lua5.4 scripts/stirling.lua mock
+      - id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-chromedriver: true
+      - id: firefox
+        uses: browser-actions/setup-firefox@v1
+      - uses: browser-actions/setup-geckodriver@v1
+      - run: lua5.4 scripts/stirling.lua browser
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          FIREFOX_BIN: ${{ steps.firefox.outputs.firefox-path }}
+      - name: Install browser auditing tools
+        run: npm install --global @axe-core/cli@4.10.2 lighthouse@12.8.2
+      - run: lua5.4 scripts/stirling.lua web-audit
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME_TEST_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_TEST_PATH: ${{ steps.chrome.outputs.chromedriver-path }}
+      - run: lua5.4 scripts/stirling.lua collect
+      - run: lua5.4 scripts/stirling.lua package
+      - run: lua5.4 scripts/stirling.lua verify-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-${{ github.sha }}
+          path: release/stirling-sources.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-tools-and-specifications-${{ github.sha }}
+          path: |
+            release/bin
+            release/specs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-${{ github.sha }}
+          path: |
+            temp/reports/validation
+            temp/reports/browser
+            temp/reports/review/pixel-equivalence.json
+            temp/reports/review/montagem-*.png
+
+  mutation:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y lua5.4 lua-luv
+      - run: cargo install cargo-mutants --version 25.3.1 --locked
+      - run: lua5.4 scripts/stirling.lua mutants
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-mutation-${{ github.sha }}
+          path: temp/mutation/mutants.out/

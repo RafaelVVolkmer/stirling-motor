@@ -1,0 +1,511 @@
+{
+  "parts": {
+    "crank": {
+      "title": "part.crank",
+      "relations": [
+        {
+          "result": "torque",
+          "title": "relation.crank.torque.title",
+          "expression": "$torque = $force × $dy",
+          "effect": "relation.crank.torque.effect"
+        },
+        {
+          "result": "force",
+          "title": "relation.crank.force.title",
+          "expression": "$force = ($pressure − $atm) × $area",
+          "effect": "relation.crank.force.effect"
+        },
+        {
+          "result": "phase",
+          "title": "relation.crank.phase.title",
+          "expression": "$phase = $angle + π/2",
+          "effect": "relation.crank.phase.effect"
+        },
+        {
+          "result": "pinz",
+          "title": "relation.crank.pinz.title",
+          "expression": "$pinz = $radius × sen($angle)",
+          "effect": "relation.crank.pinz.effect"
+        },
+        {
+          "result": "power",
+          "title": "relation.crank.power.title",
+          "expression": "$power = $torque × $omega",
+          "effect": "relation.crank.power.effect"
+        }
+      ]
+    },
+    "flywheel": {
+      "title": "part.flywheel",
+      "relations": [
+        {
+          "result": "rotation",
+          "title": "relation.flywheel.rotation.title",
+          "expression": "$rotation = ∫ $omega d$time",
+          "effect": "relation.flywheel.rotation.effect"
+        },
+        {
+          "result": "rim",
+          "title": "relation.flywheel.rim.title",
+          "expression": "$rim = $omega × $disc",
+          "effect": "relation.flywheel.rim.effect"
+        },
+        {
+          "result": "inertia_eq",
+          "title": "relation.flywheel.inertia_eq.title",
+          "expression": "$inertia_eq = $inertia + $moving_mass × $dy²",
+          "effect": "relation.flywheel.inertia_eq.effect"
+        },
+        {
+          "result": "kinetic",
+          "title": "relation.flywheel.kinetic.title",
+          "expression": "$kinetic = ½ × $inertia × $omega²",
+          "effect": "relation.flywheel.kinetic.effect"
+        },
+        {
+          "result": "rim_acc",
+          "title": "relation.flywheel.rim_acc.title",
+          "expression": "$rim_acc = $disc × $alpha",
+          "effect": "relation.flywheel.rim_acc.effect"
+        }
+      ]
+    },
+    "wires": {
+      "title": "part.wires",
+      "relations": [
+        {
+          "result": "rod",
+          "title": "relation.wires.rod.title",
+          "expression": "$rod = √(($piny − $height)² + $pinz²)",
+          "effect": "relation.wires.rod.effect"
+        },
+        {
+          "result": "height",
+          "title": "relation.wires.height.title",
+          "expression": "$height = $piny − √($rod² − $pinz²)",
+          "effect": "relation.wires.height.effect"
+        },
+        {
+          "result": "incline",
+          "title": "relation.wires.incline.title",
+          "expression": "$incline = arcsen($pinz / $rod)",
+          "effect": "relation.wires.incline.effect"
+        },
+        {
+          "result": "rody",
+          "title": "relation.wires.rody.title",
+          "expression": "$rody = $rodforce × cos($incline)",
+          "effect": "relation.wires.rody.effect"
+        },
+        {
+          "result": "velocity",
+          "title": "relation.wires.velocity.title",
+          "expression": "$velocity = $dy × $omega",
+          "effect": "relation.wires.velocity.effect"
+        }
+      ]
+    },
+    "nylon": {
+      "title": "part.nylon",
+      "relations": [
+        {
+          "result": "extension",
+          "title": "relation.nylon.extension.title",
+          "expression": "$extension = máx(0, $floor − $wool)",
+          "effect": "relation.nylon.extension.effect"
+        },
+        {
+          "result": "wool",
+          "title": "relation.nylon.wool.title",
+          "expression": "$wool = yd(0) + ∫ $wool_v d$time",
+          "effect": "relation.nylon.wool.effect"
+        },
+        {
+          "result": "rel_v",
+          "title": "relation.nylon.rel_v.title",
+          "expression": "$rel_v = d($floor)/d$time − $wool_v",
+          "effect": "relation.nylon.rel_v.effect"
+        },
+        {
+          "result": "tension",
+          "title": "relation.nylon.tension.title",
+          "expression": "$tension = máx(0, $stiffness × $extension + $damping × $rel_v)",
+          "effect": "relation.nylon.tension.effect"
+        },
+        {
+          "result": "wool_force",
+          "title": "relation.nylon.wool_force.title",
+          "expression": "$wool_force = $wool_mass × $wool_a",
+          "effect": "relation.nylon.wool_force.effect"
+        }
+      ]
+    },
+    "cap": {
+      "title": "part.cap",
+      "relations": [
+        {
+          "result": "stroke",
+          "title": "relation.cap.stroke.title",
+          "expression": "$stroke = $height − $bottom",
+          "effect": "relation.cap.stroke.effect"
+        },
+        {
+          "result": "accel",
+          "title": "relation.cap.accel.title",
+          "expression": "$accel = $ddy × $omega² + $dy × $alpha",
+          "effect": "relation.cap.accel.effect"
+        },
+        {
+          "result": "rody",
+          "title": "relation.cap.rody.title",
+          "expression": "$rody = $rodforce × cos($incline)",
+          "effect": "relation.cap.rody.effect"
+        },
+        {
+          "result": "moving_force",
+          "title": "relation.cap.moving_force.title",
+          "expression": "$moving_force = $moving_mass × $accel",
+          "effect": "relation.cap.moving_force.effect"
+        }
+      ]
+    },
+    "piston": {
+      "title": "part.piston",
+      "relations": [
+        {
+          "result": "volume",
+          "title": "relation.piston.volume.title",
+          "expression": "$volume = $vh + $vc",
+          "effect": "relation.piston.volume.effect"
+        },
+        {
+          "result": "area",
+          "title": "relation.piston.area.title",
+          "expression": "$area = π × $capradius²",
+          "effect": "relation.piston.area.effect"
+        },
+        {
+          "result": "force",
+          "title": "relation.piston.force.title",
+          "expression": "$force = $delta_p × $area",
+          "effect": "relation.piston.force.effect"
+        },
+        {
+          "result": "indicated",
+          "title": "relation.piston.indicated.title",
+          "expression": "$indicated = ∫ $power d$time",
+          "effect": "relation.piston.indicated.effect"
+        },
+        {
+          "result": "power",
+          "title": "relation.piston.power.title",
+          "expression": "$power = $force × $velocity",
+          "effect": "relation.piston.power.effect"
+        }
+      ]
+    },
+    "displacer": {
+      "title": "part.displacer",
+      "relations": [
+        {
+          "result": "wool",
+          "title": "relation.displacer.wool.title",
+          "expression": "$wool = yd(0) + ∫ $wool_v d$time",
+          "effect": "relation.displacer.wool.effect"
+        },
+        {
+          "result": "wool_v",
+          "title": "relation.displacer.wool_v.title",
+          "expression": "$wool_v = vd(0) + ∫ $wool_a d$time",
+          "effect": "relation.displacer.wool_v.effect"
+        },
+        {
+          "result": "wool_ke",
+          "title": "relation.displacer.wool_ke.title",
+          "expression": "$wool_ke = ½ × $wool_mass × $wool_v²",
+          "effect": "relation.displacer.wool_ke.effect"
+        },
+        {
+          "result": "hot_mol",
+          "title": "relation.displacer.hot_mol.title",
+          "expression": "$hot_mol = $pressure × $vh / ($gas_r × $hot_gas)",
+          "effect": "relation.displacer.hot_mol.effect"
+        },
+        {
+          "result": "matrix_delta",
+          "title": "relation.displacer.matrix_delta.title",
+          "expression": "$matrix_delta = $matrix − $matrix_cold",
+          "effect": "relation.displacer.matrix_delta.effect"
+        }
+      ]
+    },
+    "gas": {
+      "title": "part.gas",
+      "relations": [
+        {
+          "result": "pressure",
+          "title": "relation.gas.pressure.title",
+          "expression": "$pressure = $moles × $gas_r / ($vh / $hot_gas + $vc / $cold_gas)",
+          "effect": "relation.gas.pressure.effect"
+        },
+        {
+          "result": "moles",
+          "title": "relation.gas.moles.title",
+          "expression": "$moles = $hot_mol + $cold_mol",
+          "effect": "relation.gas.moles.effect"
+        },
+        {
+          "result": "energy_rate",
+          "title": "relation.gas.energy_rate.title",
+          "expression": "$energy_rate = $gas_heat − $boundary_power",
+          "effect": "relation.gas.energy_rate.effect"
+        },
+        {
+          "result": "work",
+          "title": "relation.gas.work.title",
+          "expression": "$work = ∫ $pressure d$volume",
+          "effect": "relation.gas.work.effect"
+        },
+        {
+          "result": "efficiency",
+          "title": "relation.gas.efficiency.title",
+          "expression": "$efficiency = 100 × $brake_work / $fuel_energy",
+          "effect": "relation.gas.efficiency.effect"
+        }
+      ]
+    },
+    "chamber": {
+      "title": "part.chamber",
+      "relations": [
+        {
+          "result": "cold_mol",
+          "title": "relation.chamber.cold_mol.title",
+          "expression": "$cold_mol = $moles − $hot_mol",
+          "effect": "relation.chamber.cold_mol.effect"
+        },
+        {
+          "result": "delta_p",
+          "title": "relation.chamber.delta_p.title",
+          "expression": "$delta_p = $pressure − $atm",
+          "effect": "relation.chamber.delta_p.effect"
+        },
+        {
+          "result": "force",
+          "title": "relation.chamber.force.title",
+          "expression": "$force = $area × $delta_p",
+          "effect": "relation.chamber.force.effect"
+        },
+        {
+          "result": "cold_heat",
+          "title": "relation.chamber.cold_heat.title",
+          "expression": "$cold_heat = $film × $cold_surface × ($cold_wall − $cold_gas)",
+          "effect": "relation.chamber.cold_heat.effect"
+        },
+        {
+          "result": "hot_net",
+          "title": "relation.chamber.hot_net.title",
+          "expression": "$hot_net = $hot_capacity × $hot_rate",
+          "effect": "relation.chamber.hot_net.effect"
+        }
+      ]
+    },
+    "cold": {
+      "title": "part.cold",
+      "relations": [
+        {
+          "result": "water_heat",
+          "title": "relation.cold.water_heat.title",
+          "expression": "$water_heat = $water_cap × ($water − $ambient)",
+          "effect": "relation.cold.water_heat.effect"
+        },
+        {
+          "result": "water_in",
+          "title": "relation.cold.water_in.title",
+          "expression": "$water_in = 320 × $cold_surface × ($cold_wall − $water)",
+          "effect": "relation.cold.water_in.effect"
+        },
+        {
+          "result": "bath_power",
+          "title": "relation.cold.bath_power.title",
+          "expression": "$bath_power = $bath_cap × $water_rate",
+          "effect": "relation.cold.bath_power.effect"
+        },
+        {
+          "result": "water_rate",
+          "title": "relation.cold.water_rate.title",
+          "expression": "$water_rate = $bath_power / $bath_cap",
+          "effect": "relation.cold.water_rate.effect"
+        }
+      ]
+    },
+    "hot": {
+      "title": "part.hot",
+      "relations": [
+        {
+          "result": "hot_resistance",
+          "title": "relation.hot.hot_resistance.title",
+          "expression": "$hot_resistance = 1 / ($film × $hot_surface)",
+          "effect": "relation.hot.hot_resistance.effect"
+        },
+        {
+          "result": "hot_heat",
+          "title": "relation.hot.hot_heat.title",
+          "expression": "$hot_heat = ($hot_wall − $hot_gas) / $hot_resistance",
+          "effect": "relation.hot.hot_heat.effect"
+        },
+        {
+          "result": "hot_rate",
+          "title": "relation.hot.hot_rate.title",
+          "expression": "$hot_rate = $hot_net / $hot_capacity",
+          "effect": "relation.hot.hot_rate.effect"
+        },
+        {
+          "result": "hot_net",
+          "title": "relation.hot.hot_net.title",
+          "expression": "$hot_net = $hot_capacity × $hot_rate",
+          "effect": "relation.hot.hot_net.effect"
+        }
+      ]
+    },
+    "candle": {
+      "title": "part.candle",
+      "relations": [
+        {
+          "result": "flame",
+          "title": "relation.candle.flame.title",
+          "expression": "$flame = 0,97 × $burn × $pci",
+          "effect": "relation.candle.flame.effect"
+        },
+        {
+          "result": "chemical",
+          "title": "relation.candle.chemical.title",
+          "expression": "$chemical = $burn × $pci",
+          "effect": "relation.candle.chemical.effect"
+        },
+        {
+          "result": "fuel_energy",
+          "title": "relation.candle.fuel_energy.title",
+          "expression": "$fuel_energy = ∫ $chemical d$time",
+          "effect": "relation.candle.fuel_energy.effect"
+        },
+        {
+          "result": "wax",
+          "title": "relation.candle.wax.title",
+          "expression": "$wax = π × $candle_radius² × $wax_height × $wax_density",
+          "effect": "relation.candle.wax.effect"
+        }
+      ]
+    },
+    "upper_shell": {
+      "title": "part.upper_shell",
+      "relations": [
+        {
+          "result": "zero",
+          "title": "relation.upper_shell.zero.title",
+          "expression": "$zero = 0",
+          "effect": "relation.upper_shell.zero.effect"
+        },
+        {
+          "result": "bearing_opposite",
+          "title": "relation.upper_shell.bearing_opposite.title",
+          "expression": "$bearing_opposite = −$bearing",
+          "effect": "relation.upper_shell.bearing_opposite.effect"
+        },
+        {
+          "result": "brake_power",
+          "title": "relation.upper_shell.brake_power.title",
+          "expression": "$brake_power = $brake_coeff × $omega²",
+          "effect": "relation.upper_shell.brake_power.effect"
+        }
+      ]
+    },
+    "lower_shell": {
+      "title": "part.lower_shell",
+      "relations": [
+        {
+          "result": "stand_power",
+          "title": "relation.lower_shell.stand_power.title",
+          "expression": "$stand_power = $stand_capacity × $stand_rate",
+          "effect": "relation.lower_shell.stand_power.effect"
+        },
+        {
+          "result": "vent_area",
+          "title": "relation.lower_shell.vent_area.title",
+          "expression": "$vent_area = $inlet × $vents × π × $vent_radius²",
+          "effect": "relation.lower_shell.vent_area.effect"
+        },
+        {
+          "result": "oxygen",
+          "title": "relation.lower_shell.oxygen.title",
+          "expression": "$oxygen = 0,232 × $air",
+          "effect": "relation.lower_shell.oxygen.effect"
+        },
+        {
+          "result": "stand_rate",
+          "title": "relation.lower_shell.stand_rate.title",
+          "expression": "$stand_rate = $stand_power / $stand_capacity",
+          "effect": "relation.lower_shell.stand_rate.effect"
+        }
+      ]
+    }
+  },
+  "angle_relations": {
+    "title": "part.angles",
+    "relations": [
+      {
+        "result": "sin",
+        "title": "relation.angles.sin.title",
+        "expression": "$sin = $pinz / $radius",
+        "effect": "relation.angles.sin.effect"
+      },
+      {
+        "result": "cos",
+        "title": "relation.angles.cos.title",
+        "expression": "$cos = cos($angle)",
+        "effect": "relation.angles.cos.effect"
+      },
+      {
+        "result": "tan",
+        "title": "relation.angles.tan.title",
+        "expression": "$tan = $sin / $cos",
+        "effect": "relation.angles.tan.effect"
+      },
+      {
+        "result": "cot",
+        "title": "relation.angles.cot.title",
+        "expression": "$cot = $cos / $sin",
+        "effect": "relation.angles.cot.effect"
+      },
+      {
+        "result": "sec",
+        "title": "relation.angles.sec.title",
+        "expression": "$sec = 1 / $cos",
+        "effect": "relation.angles.sec.effect"
+      },
+      {
+        "result": "csc",
+        "title": "relation.angles.csc.title",
+        "expression": "$csc = 1 / $sin",
+        "effect": "relation.angles.csc.effect"
+      },
+      {
+        "result": "identity",
+        "title": "relation.angles.identity.title",
+        "expression": "$identity = ($sin)² + ($cos)²",
+        "effect": "relation.angles.identity.effect"
+      },
+      {
+        "result": "degrees",
+        "title": "relation.angles.degrees.title",
+        "expression": "$degrees = 180 × $angle / π",
+        "effect": "relation.angles.degrees.effect"
+      },
+      {
+        "result": "phase",
+        "title": "relation.angles.phase.title",
+        "expression": "$phase = $angle + π/2",
+        "effect": "relation.angles.phase.effect"
+      }
+    ]
+  }
+}

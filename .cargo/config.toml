@@ -1,0 +1,7 @@
+[build]
+target-dir = "temp/target"
+rustdocflags = ["-Dwarnings"]
+
+[alias]
+verify-native = "clippy --workspace --all-targets --all-features --locked -- -Dwarnings"
+verify-wasm = "clippy --workspace --lib --all-features --locked --target wasm32-unknown-unknown -- -Dwarnings"

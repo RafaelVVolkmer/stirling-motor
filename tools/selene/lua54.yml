@@ -1,0 +1,34 @@
+base: lua51
+lua_versions: [lua54]
+globals:
+  table.unpack:
+    args:
+      - type: table
+      - type: number
+        required: false
+      - type: number
+        required: false
+  utf8.char:
+    args:
+      - type: "..."
+        required: false
+  math.type:
+    args:
+      - type: any
+  arg:
+    any: true
+  io.stderr.write:
+    method: true
+    args:
+      - type: "..."
+  io.stdout.write:
+    method: true
+    args:
+      - type: "..."
+  assert:
+    args:
+      - type: any
+      - type: any
+        required: false
+  package.config:
+    property: read-only

@@ -1,0 +1,2263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages version="1" default="pt-BR">
+  <message id="action.close">
+    <pt>Fechar</pt>
+    <en>Close</en>
+    <es>Cerrar</es>
+  </message>
+  <message id="benchmark.chart">
+    <pt>Gráfico aberto</pt>
+    <en>Open chart</en>
+    <es>Gráfica abierta</es>
+  </message>
+  <message id="benchmark.complete">
+    <pt>Medição concluída.</pt>
+    <en>Measurement complete.</en>
+    <es>Medición completada.</es>
+  </message>
+  <message id="benchmark.download">
+    <pt>Baixar JSON</pt>
+    <en>Download JSON</en>
+    <es>Descargar JSON</es>
+  </message>
+  <message id="benchmark.error">
+    <pt>O player reportou um erro.</pt>
+    <en>The player reported an error.</en>
+    <es>El reproductor indicó un error.</es>
+  </message>
+  <message id="benchmark.failed">
+    <pt>Falha na medição.</pt>
+    <en>Measurement failed.</en>
+    <es>Error en la medición.</es>
+  </message>
+  <message id="benchmark.fps">
+    <pt>FPS do RAF</pt>
+    <en>RAF FPS</en>
+    <es>FPS de RAF</es>
+  </message>
+  <message id="benchmark.frame">
+    <pt>Simulador Stirling em teste</pt>
+    <en>Stirling simulator under test</en>
+    <es>Simulador Stirling en prueba</es>
+  </message>
+  <message id="benchmark.hidden">
+    <pt>Medição interrompida porque a aba foi ocultada.</pt>
+    <en>Measurement interrupted by a hidden tab.</en>
+    <es>Medición interrumpida al ocultarse la pestaña.</es>
+  </message>
+  <message id="benchmark.instructions">
+    <pt>Mede oito segundos de reprodução com o resumo e o gráfico a 1280 e 390 pixels. Mantenha esta aba visível por cerca de 40 segundos.</pt>
+    <en>Measures eight seconds of playback with the overview and chart open at 1280 and 390 pixels. Keep this tab visible for about 40 seconds.</en>
+    <es>Mide ocho segundos de reproducción con el resumen y la gráfica a 1280 y 390 píxeles. Mantén esta pestaña visible unos 40 segundos.</es>
+  </message>
+  <message id="benchmark.intervals">
+    <pt>Intervalos &gt; 25 ms</pt>
+    <en>Intervals &gt; 25 ms</en>
+    <es>Intervalos &gt; 25 ms</es>
+  </message>
+  <message id="benchmark.measuring">
+    <pt>Medindo {0} a {1} px…</pt>
+    <en>Measuring {0} at {1} px…</en>
+    <es>Midiendo {0} a {1} px…</es>
+  </message>
+  <message id="benchmark.median">
+    <pt>Mediana da CPU / ms</pt>
+    <en>Median CPU / ms</en>
+    <es>Mediana de CPU / ms</es>
+  </message>
+  <message id="benchmark.note">
+    <pt>A taxa de quadros usa os tempos de requestAnimationFrame. O tempo de CPU cobre o callback da aplicação. Os perfiladores do navegador medem a GPU separadamente.</pt>
+    <en>Frame rate uses requestAnimationFrame timestamps. CPU time covers the application callback. GPU time is measured separately by browser profilers.</en>
+    <es>La tasa de cuadros usa los tiempos de requestAnimationFrame. El tiempo de CPU cubre el callback de la aplicación. Los perfiles del navegador miden la GPU por separado.</es>
+  </message>
+  <message id="benchmark.overview">
+    <pt>Resumo</pt>
+    <en>Overview</en>
+    <es>Resumen</es>
+  </message>
+  <message id="benchmark.p95">
+    <pt>CPU p95 / ms</pt>
+    <en>CPU p95 / ms</en>
+    <es>CPU p95 / ms</es>
+  </message>
+  <message id="benchmark.paused">
+    <pt>O player pausado solicitou um quadro.</pt>
+    <en>Paused player requested a frame.</en>
+    <es>El reproductor en pausa solicitó un cuadro.</es>
+  </message>
+  <message id="benchmark.ready">
+    <pt>Pronto para medir.</pt>
+    <en>Ready to measure.</en>
+    <es>Listo para medir.</es>
+  </message>
+  <message id="benchmark.scenario">
+    <pt>Cenário</pt>
+    <en>Scenario</en>
+    <es>Escenario</es>
+  </message>
+  <message id="benchmark.start">
+    <pt>Iniciar medição</pt>
+    <en>Start measurement</en>
+    <es>Iniciar medición</es>
+  </message>
+  <message id="benchmark.timeout">
+    <pt>A medição excedeu o tempo limite.</pt>
+    <en>Browser benchmark timed out.</en>
+    <es>Se agotó el tiempo de la medición.</es>
+  </message>
+  <message id="benchmark.title">
+    <pt>Desempenho no navegador</pt>
+    <en>Browser performance</en>
+    <es>Rendimiento en el navegador</es>
+  </message>
+  <message id="benchmark.width">
+    <pt>Largura</pt>
+    <en>Width</en>
+    <es>Ancho</es>
+  </message>
+  <message id="chart.cycle">
+    <pt>Ciclo Stirling</pt>
+    <en>Stirling cycle</en>
+    <es>Ciclo Stirling</es>
+  </message>
+  <message id="chart.free">
+    <pt>Ensaio livre</pt>
+    <en>Live run</en>
+    <es>Ensayo libre</es>
+  </message>
+  <message id="chart.last">
+    <pt>Última volta · ∫ p dV = {0} J</pt>
+    <en>Last revolution · ∫ p dV = {0} J</en>
+    <es>Última vuelta · ∫ p dV = {0} J</es>
+  </message>
+  <message id="chart.partial">
+    <pt>Traçado parcial da volta</pt>
+    <en>Partial revolution trace</en>
+    <es>Trazado parcial de la vuelta</es>
+  </message>
+  <message id="chart.phases">
+    <pt>Etapas do ciclo ideal</pt>
+    <en>Ideal cycle stages</en>
+    <es>Etapas del ciclo ideal</es>
+  </message>
+  <message id="chart.recorded">
+    <pt>Ensaio registrado</pt>
+    <en>Recorded run</en>
+    <es>Ensayo registrado</es>
+  </message>
+  <message id="chart.series">
+    <pt>{0} por tempo. {1} {2}.</pt>
+    <en>{0} versus time. {1} {2}.</en>
+    <es>{0} frente al tiempo. {1} {2}.</es>
+  </message>
+  <message id="chart.summary">
+    <pt>Ciclo Stirling, pressão por volume. Setor angular de {0}. {1} kPa, {2} cm³.</pt>
+    <en>Stirling cycle, pressure versus volume. {0} sector. {1} kPa, {2} cm³.</en>
+    <es>Ciclo Stirling, presión frente a volumen. Sector de {0}. {1} kPa, {2} cm³.</es>
+  </message>
+  <message id="chart.time">
+    <pt>Tempo (s)</pt>
+    <en>Time (s)</en>
+    <es>Tiempo (s)</es>
+  </message>
+  <message id="chart.undefined">
+    <pt>indefinida</pt>
+    <en>undefined</en>
+    <es>indefinida</es>
+  </message>
+  <message id="chart.volume">
+    <pt>Volume (cm³)</pt>
+    <en>Volume (cm³)</en>
+    <es>Volumen (cm³)</es>
+  </message>
+  <message id="diagram.axes">
+    <pt>Roda auxiliar: 0° à direita, positivo anti-horário. No motor: y/r = −cosφ; z/r = senφ.</pt>
+    <en>Reference wheel: 0° at the right, positive counterclockwise. In the engine: y/r = −cosφ; z/r = sinφ.</en>
+    <es>Rueda auxiliar: 0° a la derecha, sentido positivo antihorario. En el motor: y/r = −cosφ; z/r = senφ.</es>
+  </message>
+  <message id="diagram.clockwise">
+    <pt>Sentido horário (−)</pt>
+    <en>Clockwise (−)</en>
+    <es>Sentido horario (−)</es>
+  </message>
+  <message id="diagram.counterclockwise">
+    <pt>Sentido anti-horário (+)</pt>
+    <en>Counterclockwise (+)</en>
+    <es>Sentido antihorario (+)</es>
+  </message>
+  <message id="diagram.crank">
+    <pt>Manivela {0}</pt>
+    <en>Crank {0}</en>
+    <es>Manivela {0}</es>
+  </message>
+  <message id="diagram.cranks">
+    <pt>Manivelas do virabrequim</pt>
+    <en>Shaft cranks</en>
+    <es>Manivelas del cigüeñal</es>
+  </message>
+  <message id="diagram.force">
+    <pt>Torque indicado e força tangencial</pt>
+    <en>Indicated torque and tangential force</en>
+    <es>Par indicado y fuerza tangencial</es>
+  </message>
+  <message id="diagram.phase">
+    <pt>Manivelas 1 e 3 alinhadas. Central a +90°.</pt>
+    <en>Cranks 1 and 3 align. The central crank leads by 90°.</en>
+    <es>Manivelas 1 y 3 alineadas. La central se adelanta 90°.</es>
+  </message>
+  <message id="diagram.shaft">
+    <pt>Eixo</pt>
+    <en>Shaft</en>
+    <es>Eje</es>
+  </message>
+  <message id="diagram.tangential">
+    <pt>Força tangencial equivalente</pt>
+    <en>Equivalent tangential force</en>
+    <es>Fuerza tangencial equivalente</es>
+  </message>
+  <message id="diagram.undefined">
+    <pt>não definida</pt>
+    <en>undefined</en>
+    <es>no definida</es>
+  </message>
+  <message id="diagram.vector">
+    <pt>O vetor mostra o sentido da força tangencial equivalente.</pt>
+    <en>The vector shows the direction of the equivalent tangential force.</en>
+    <es>El vector indica el sentido de la fuerza tangencial equivalente.</es>
+  </message>
+  <message id="diagram.zero">
+    <pt>Torque nulo neste instante</pt>
+    <en>Zero torque at this instant</en>
+    <es>Par nulo en este instante</es>
+  </message>
+  <message id="error.update">
+    <pt>Não foi possível atualizar a demonstração.</pt>
+    <en>Unable to update the demonstration.</en>
+    <es>No se pudo actualizar la demostración.</es>
+  </message>
+  <message id="guide.0.description">
+    <pt>Observe o volume no início da volta registrada.</pt>
+    <en>Observe the volume at the start of the recorded revolution.</en>
+    <es>Observa el volumen al inicio de la vuelta registrada.</es>
+  </message>
+  <message id="guide.0.title">
+    <pt>Volume mínimo</pt>
+    <en>Minimum volume</en>
+    <es>Volumen mínimo</es>
+  </message>
+  <message id="guide.120.description">
+    <pt>A quantidade de gás na região quente varia com a passagem pela palha.</pt>
+    <en>The amount of gas in the hot region changes as gas passes through the wool.</en>
+    <es>La cantidad de gas en la región caliente cambia con el paso del gas por la lana.</es>
+  </message>
+  <message id="guide.120.title">
+    <pt>Passagem pela palha</pt>
+    <en>Flow through the wool</en>
+    <es>Paso por la lana</es>
+  </message>
+  <message id="guide.150.description">
+    <pt>O sinal da diferença de temperatura determina a troca com a água.</pt>
+    <en>The sign of the temperature difference determines the direction of heat exchange with the water.</en>
+    <es>El signo de la diferencia de temperatura determina el sentido del intercambio con el agua.</es>
+  </message>
+  <message id="guide.150.title">
+    <pt>Calor para a água</pt>
+    <en>Heat flow to the water</en>
+    <es>Calor hacia el agua</es>
+  </message>
+  <message id="guide.180.description">
+    <pt>Perto do ponto superior, a velocidade da membrana passa por zero.</pt>
+    <en>Near the top of its stroke, the diaphragm velocity passes through zero.</en>
+    <es>Cerca del punto superior, la velocidad de la membrana pasa por cero.</es>
+  </message>
+  <message id="guide.180.title">
+    <pt>Volume máximo</pt>
+    <en>Maximum volume</en>
+    <es>Volumen máximo</es>
+  </message>
+  <message id="guide.210.description">
+    <pt>Observe a altura da junta inferior das bielas.</pt>
+    <en>Observe the height of the rods’ lower joint.</en>
+    <es>Observa la altura de la articulación inferior de las bielas.</es>
+  </message>
+  <message id="guide.210.title">
+    <pt>O balão retorna</pt>
+    <en>Diaphragm return</en>
+    <es>Retorno de la membrana</es>
+  </message>
+  <message id="guide.240.description">
+    <pt>Pressão, volumes e temperaturas pertencem ao mesmo instante.</pt>
+    <en>The pressure, volumes and temperatures refer to the same instant.</en>
+    <es>La presión, los volúmenes y las temperaturas corresponden al mismo instante.</es>
+  </message>
+  <message id="guide.240.title">
+    <pt>Compressão do gás</pt>
+    <en>Gas compression</en>
+    <es>Compresión del gas</es>
+  </message>
+  <message id="guide.270.description">
+    <pt>Compare a velocidade da palha com a posição da guia.</pt>
+    <en>Compare the wool’s velocity with the guide position.</en>
+    <es>Compara la velocidad de la lana con la posición de la guía.</es>
+  </message>
+  <message id="guide.270.title">
+    <pt>Movimento da palha</pt>
+    <en>Steel wool motion</en>
+    <es>Movimiento de la lana</es>
+  </message>
+  <message id="guide.300.description">
+    <pt>A integração registra a altura da palha mesmo quando o nylon está frouxo.</pt>
+    <en>The integrator tracks wool height even when the cord goes slack.</en>
+    <es>La integración registra la altura de la lana incluso con el hilo flojo.</es>
+  </message>
+  <message id="guide.300.title">
+    <pt>Posição da palha</pt>
+    <en>Steel wool position</en>
+    <es>Posición de la lana</es>
+  </message>
+  <message id="guide.330.description">
+    <pt>O saldo de potência na base e sua capacidade térmica determinam a taxa de aquecimento.</pt>
+    <en>Net power into the base and its heat capacity determine its heating rate.</en>
+    <es>La potencia neta en la base y su capacidad térmica determinan la rapidez del calentamiento.</es>
+  </message>
+  <message id="guide.330.title">
+    <pt>Temperatura da base</pt>
+    <en>Base temperature</en>
+    <es>Temperatura de la base</es>
+  </message>
+  <message id="guide.360.description">
+    <pt>O eixo terminou o setor de aquecimento e entrou novamente no setor de expansão. Compare a pressão e o volume nas duas extremidades do traçado.</pt>
+    <en>The shaft has crossed from the heating sector into expansion again. Compare pressure and volume at both ends of the trace.</en>
+    <es>El eje ha pasado del sector de calentamiento al de expansión. Compara la presión y el volumen en los dos extremos de la curva.</es>
+  </message>
+  <message id="guide.360.title">
+    <pt>Uma volta mecânica</pt>
+    <en>One mechanical revolution</en>
+    <es>Una vuelta mecánica</es>
+  </message>
+  <message id="guide.45.description">
+    <pt>A diferença entre a pressão interna e a atmosférica determina o sentido da força.</pt>
+    <en>The difference between internal and atmospheric pressure determines the direction of the force.</en>
+    <es>La diferencia entre la presión interna y la atmosférica determina el sentido de la fuerza.</es>
+  </message>
+  <message id="guide.45.title">
+    <pt>Força na membrana</pt>
+    <en>Force on the diaphragm</en>
+    <es>Fuerza sobre la membrana</es>
+  </message>
+  <message id="guide.90.description">
+    <pt>O trabalho indicado acumula a potência manométrica desde a partida.</pt>
+    <en>Indicated work accumulates gauge-pressure power from startup.</en>
+    <es>El trabajo indicado acumula la potencia manométrica desde el arranque.</es>
+  </message>
+  <message id="guide.90.title">
+    <pt>Expansão e trabalho</pt>
+    <en>Expansion and work</en>
+    <es>Expansión y trabajo</es>
+  </message>
+  <message id="guide.title">
+    <pt>Motor Stirling — gás, pressão e torque</pt>
+    <en>Stirling engine — gas, pressure and torque</en>
+    <es>Motor Stirling — gas, presión y par</es>
+  </message>
+  <message id="inspector.angles">
+    <pt>Ângulos</pt>
+    <en>Angles</en>
+    <es>Ángulos</es>
+  </message>
+  <message id="inspector.back">
+    <pt>Voltar ao resumo do motor</pt>
+    <en>Back to engine overview</en>
+    <es>Volver al resumen del motor</es>
+  </message>
+  <message id="inspector.content">
+    <pt>Conteúdo do inspetor</pt>
+    <en>Inspector contents</en>
+    <es>Contenido del inspector</es>
+  </message>
+  <message id="inspector.diagram">
+    <pt>Diagrama de torque</pt>
+    <en>Torque diagram</en>
+    <es>Diagrama de par</es>
+  </message>
+  <message id="inspector.formulas">
+    <pt>Fórmulas</pt>
+    <en>Formulas</en>
+    <es>Fórmulas</es>
+  </message>
+  <message id="inspector.legend">
+    <pt>Legenda dos símbolos</pt>
+    <en>Symbol legend</en>
+    <es>Leyenda de símbolos</es>
+  </message>
+  <message id="inspector.open_legend">
+    <pt>Abrir legenda dos símbolos</pt>
+    <en>Open symbol legend</en>
+    <es>Abrir la leyenda de símbolos</es>
+  </message>
+  <message id="inspector.overview">
+    <pt>Resumo do motor</pt>
+    <en>Engine overview</en>
+    <es>Resumen del motor</es>
+  </message>
+  <message id="inspector.part">
+    <pt>Peça inspecionada</pt>
+    <en>Selected component</en>
+    <es>Pieza seleccionada</es>
+  </message>
+  <message id="inspector.readings">
+    <pt>Leituras e fórmulas do ensaio</pt>
+    <en>Run readings and formulas</en>
+    <es>Lecturas y fórmulas del ensayo</es>
+  </message>
+  <message id="inspector.region">
+    <pt>Inspetor do motor</pt>
+    <en>Engine inspector</en>
+    <es>Inspector del motor</es>
+  </message>
+  <message id="language.en">
+    <pt>English</pt>
+    <en>English</en>
+    <es>English</es>
+  </message>
+  <message id="language.es">
+    <pt>Español</pt>
+    <en>Español</en>
+    <es>Español</es>
+  </message>
+  <message id="language.label">
+    <pt>Idioma</pt>
+    <en>Language</en>
+    <es>Idioma</es>
+  </message>
+  <message id="language.pt">
+    <pt>Português</pt>
+    <en>Português</en>
+    <es>Português</es>
+  </message>
+  <message id="legend.height">
+    <pt>Altura inicial da palha · m</pt>
+    <en>Initial steel wool height · m</en>
+    <es>Altura inicial de la lana · m</es>
+  </message>
+  <message id="legend.integral">
+    <pt>Integral acumulada desde a partida</pt>
+    <en>Integral accumulated since startup</en>
+    <es>Integral acumulada desde el arranque</es>
+  </message>
+  <message id="legend.pi">
+    <pt>Razão entre circunferência e diâmetro</pt>
+    <en>Ratio of circumference to diameter</en>
+    <es>Cociente entre la circunferencia y el diámetro</es>
+  </message>
+  <message id="legend.pressure">
+    <pt>Pressão absoluta · kPa</pt>
+    <en>Absolute pressure · kPa</en>
+    <es>Presión absoluta · kPa</es>
+  </message>
+  <message id="legend.relation">
+    <pt>Relação</pt>
+    <en>Relation</en>
+    <es>Relación</es>
+  </message>
+  <message id="legend.speed">
+    <pt>Velocidade angular · rad/s</pt>
+    <en>Angular speed · rad/s</en>
+    <es>Velocidad angular · rad/s</es>
+  </message>
+  <message id="legend.temperature">
+    <pt>Temperaturas da base, dos gases da chama e da água. O valor em Celsius é o valor em kelvin menos 273,15.</pt>
+    <en>Temperatures of the base, combustion gases and water. Subtract 273.15 from kelvin to obtain degrees Celsius.</en>
+    <es>Temperaturas de la base, los gases de combustión y el agua. Resta 273,15 al valor en kelvin para obtener los grados Celsius.</es>
+  </message>
+  <message id="legend.velocity">
+    <pt>Velocidade inicial da palha · m/s</pt>
+    <en>Initial steel wool velocity · m/s</en>
+    <es>Velocidad inicial de la lana · m/s</es>
+  </message>
+  <message id="legend.volume">
+    <pt>Volume total · cm³</pt>
+    <en>Total volume · cm³</en>
+    <es>Volumen total · cm³</es>
+  </message>
+  <message id="page.description">
+    <pt>Demonstração interativa de um motor Stirling de latinhas, com animação, equações e gráficos em Rust e WebAssembly.</pt>
+    <en>Interactive tin-can Stirling engine with animation, equations and charts in Rust and WebAssembly.</en>
+    <es>Demostración interactiva de un motor Stirling de latas con animación, ecuaciones y gráficas en Rust y WebAssembly.</es>
+  </message>
+  <message id="page.help">
+    <pt>Se o motor não aparecer, recarregue a página e confira se o navegador permite WebAssembly.</pt>
+    <en>If the engine does not appear, reload the page and check that your browser allows WebAssembly.</en>
+    <es>Si el motor no aparece, recarga la página y comprueba que el navegador permite WebAssembly.</es>
+  </message>
+  <message id="page.loading">
+    <pt>Carregando a demonstração…</pt>
+    <en>Loading the demonstration…</en>
+    <es>Cargando la demostración…</es>
+  </message>
+  <message id="page.noscript">
+    <pt>A demonstração usa WebAssembly. Ative o JavaScript para carregar o módulo Rust e seus controles.</pt>
+    <en>Enable JavaScript to load the WebAssembly simulation and its controls.</en>
+    <es>Activa JavaScript para cargar la simulación WebAssembly y sus controles.</es>
+  </message>
+  <message id="page.title">
+    <pt>Motor de Stirling</pt>
+    <en>Motor de Stirling</en>
+    <es>Motor de Stirling</es>
+  </message>
+  <message id="part.angles">
+    <pt>Ângulos do virabrequim</pt>
+    <en>Crankshaft angles</en>
+    <es>Ángulos del cigüeñal</es>
+  </message>
+  <message id="part.candle">
+    <pt>Vela</pt>
+    <en>Candle</en>
+    <es>Vela</es>
+  </message>
+  <message id="part.cap">
+    <pt>Tampa de garrafa</pt>
+    <en>Bottle cap</en>
+    <es>Tapón de botella</es>
+  </message>
+  <message id="part.chamber">
+    <pt>Câmara da palha</pt>
+    <en>Displacer chamber</en>
+    <es>Cámara del desplazador</es>
+  </message>
+  <message id="part.cold">
+    <pt>Fonte fria · água</pt>
+    <en>Cold source · water</en>
+    <es>Foco frío · agua</es>
+  </message>
+  <message id="part.crank">
+    <pt>Virabrequim</pt>
+    <en>Crankshaft</en>
+    <es>Cigüeñal</es>
+  </message>
+  <message id="part.displacer">
+    <pt>Palha de aço · deslocador</pt>
+    <en>Steel wool displacer</en>
+    <es>Lana de acero · desplazador</es>
+  </message>
+  <message id="part.flywheel">
+    <pt>CD · volante</pt>
+    <en>CD flywheel</en>
+    <es>CD · volante</es>
+  </message>
+  <message id="part.gas">
+    <pt>Ar de trabalho</pt>
+    <en>Working air</en>
+    <es>Aire de trabajo</es>
+  </message>
+  <message id="part.hot">
+    <pt>Fonte quente · base</pt>
+    <en>Hot source · base</en>
+    <es>Foco caliente · base</es>
+  </message>
+  <message id="part.lower_shell">
+    <pt>Lata perfurada</pt>
+    <en>Perforated can</en>
+    <es>Lata perforada</es>
+  </message>
+  <message id="part.nylon">
+    <pt>Nylon</pt>
+    <en>Nylon cord</en>
+    <es>Hilo de nailon</es>
+  </message>
+  <message id="part.piston">
+    <pt>Membrana de balão</pt>
+    <en>Balloon diaphragm</en>
+    <es>Membrana de globo</es>
+  </message>
+  <message id="part.upper_shell">
+    <pt>Lata de apoio</pt>
+    <en>Support can</en>
+    <es>Lata de soporte</es>
+  </message>
+  <message id="part.wires">
+    <pt>Arames</pt>
+    <en>Wire rods</en>
+    <es>Bielas de alambre</es>
+  </message>
+  <message id="phase.compression">
+    <pt>Compressão</pt>
+    <en>Compression</en>
+    <es>Compresión</es>
+  </message>
+  <message id="phase.cooling">
+    <pt>Resfriamento</pt>
+    <en>Cooling</en>
+    <es>Enfriamiento</es>
+  </message>
+  <message id="phase.expansion">
+    <pt>Expansão</pt>
+    <en>Expansion</en>
+    <es>Expansión</es>
+  </message>
+  <message id="phase.heating">
+    <pt>Aquecimento</pt>
+    <en>Heating</en>
+    <es>Calentamiento</es>
+  </message>
+  <message id="phase.isochoric_cooling">
+    <pt>Resfriamento isocórico</pt>
+    <en>Isochoric cooling</en>
+    <es>Enfriamiento isocórico</es>
+  </message>
+  <message id="phase.isochoric_heating">
+    <pt>Aquecimento isocórico</pt>
+    <en>Isochoric heating</en>
+    <es>Calentamiento isocórico</es>
+  </message>
+  <message id="phase.isothermal_compression">
+    <pt>Compressão isotérmica</pt>
+    <en>Isothermal compression</en>
+    <es>Compresión isotérmica</es>
+  </message>
+  <message id="phase.isothermal_expansion">
+    <pt>Expansão isotérmica</pt>
+    <en>Isothermal expansion</en>
+    <es>Expansión isotérmica</es>
+  </message>
+  <message id="player.canvas">
+    <pt>Motor Stirling em perspectiva, com gás, pressão, ângulo e gráficos sincronizados</pt>
+    <en>Perspective view of the Stirling engine with synchronized gas, pressure, angle and charts</en>
+    <es>Motor Stirling en perspectiva con gas, presión, ángulo y gráficas sincronizadas</es>
+  </message>
+  <message id="player.region">
+    <pt>Motor e controles da demonstração</pt>
+    <en>Engine and simulation controls</en>
+    <es>Motor y controles de la simulación</es>
+  </message>
+  <message id="player.scene">
+    <pt>Motor interativo: clique numa peça ou no nome</pt>
+    <en>Interactive engine: select a part or its name</en>
+    <es>Motor interactivo: selecciona una pieza o su nombre</es>
+  </message>
+  <message id="player.select_part">
+    <pt>Selecione uma parte do motor para explorar suas equações e gráficos</pt>
+    <en>Select an engine part to explore its equations and charts</en>
+    <es>Selecciona una pieza del motor para explorar sus ecuaciones y gráficas</es>
+  </message>
+  <message id="quantity.accel">
+    <pt>Aceleração da membrana</pt>
+    <en>Diaphragm acceleration</en>
+    <es>Aceleración de la membrana</es>
+  </message>
+  <message id="quantity.air">
+    <pt>Fluxo mássico de ar admitido</pt>
+    <en>Inlet air mass flow</en>
+    <es>Caudal másico de aire admitido</es>
+  </message>
+  <message id="quantity.alpha">
+    <pt>Aceleração angular</pt>
+    <en>Angular acceleration</en>
+    <es>Aceleración angular</es>
+  </message>
+  <message id="quantity.ambient">
+    <pt>Temperatura ambiente</pt>
+    <en>Ambient temperature</en>
+    <es>Temperatura ambiente</es>
+  </message>
+  <message id="quantity.angle">
+    <pt>Orientação do eixo</pt>
+    <en>Shaft orientation</en>
+    <es>Orientación del eje</es>
+  </message>
+  <message id="quantity.area">
+    <pt>Área efetiva da membrana</pt>
+    <en>Effective diaphragm area</en>
+    <es>Área efectiva de la membrana</es>
+  </message>
+  <message id="quantity.atm">
+    <pt>Pressão atmosférica</pt>
+    <en>Atmospheric pressure</en>
+    <es>Presión atmosférica</es>
+  </message>
+  <message id="quantity.base_power">
+    <pt>Calor da chama e pluma para a base</pt>
+    <en>Heat flow from flame and plume to base</en>
+    <es>Flujo de calor de la llama y la pluma a la base</es>
+  </message>
+  <message id="quantity.bath_cap">
+    <pt>Capacidade da água e camisa</pt>
+    <en>Water and jacket heat capacity</en>
+    <es>Capacidad térmica del agua y la camisa</es>
+  </message>
+  <message id="quantity.bath_power">
+    <pt>Potência líquida na água e camisa</pt>
+    <en>Net power into water and jacket</en>
+    <es>Potencia neta en el agua y la camisa</es>
+  </message>
+  <message id="quantity.bearing">
+    <pt>Reação vertical nos mancais</pt>
+    <en>Vertical bearing reaction</en>
+    <es>Reacción vertical en los cojinetes</es>
+  </message>
+  <message id="quantity.bearing_opposite">
+    <pt>Força sobre o suporte</pt>
+    <en>Force on support</en>
+    <es>Fuerza sobre el soporte</es>
+  </message>
+  <message id="quantity.bottom">
+    <pt>Altura da membrana no ponto inferior</pt>
+    <en>Diaphragm height at bottom position</en>
+    <es>Altura de la membrana en el punto inferior</es>
+  </message>
+  <message id="quantity.boundary_power">
+    <pt>Potência de fronteira absoluta</pt>
+    <en>Absolute-pressure boundary power</en>
+    <es>Potencia de frontera a presión absoluta</es>
+  </message>
+  <message id="quantity.brake_coeff">
+    <pt>Coeficiente de carga do freio</pt>
+    <en>Brake load coefficient</en>
+    <es>Coeficiente de carga del freno</es>
+  </message>
+  <message id="quantity.brake_power">
+    <pt>Potência dissipada pelo freio</pt>
+    <en>Brake dissipation power</en>
+    <es>Potencia disipada por el freno</es>
+  </message>
+  <message id="quantity.brake_work">
+    <pt>Energia entregue ao freio</pt>
+    <en>Energy delivered to brake</en>
+    <es>Energía entregada al freno</es>
+  </message>
+  <message id="quantity.burn">
+    <pt>Taxa de queima da cera</pt>
+    <en>Wax burn rate</en>
+    <es>Tasa de combustión de la cera</es>
+  </message>
+  <message id="quantity.candle_radius">
+    <pt>Raio da vela</pt>
+    <en>Candle radius</en>
+    <es>Radio de la vela</es>
+  </message>
+  <message id="quantity.capradius">
+    <pt>Raio efetivo da membrana</pt>
+    <en>Effective diaphragm radius</en>
+    <es>Radio efectivo de la membrana</es>
+  </message>
+  <message id="quantity.chemical">
+    <pt>Potência química do combustível</pt>
+    <en>Chemical power of fuel</en>
+    <es>Potencia química del combustible</es>
+  </message>
+  <message id="quantity.cold_gas">
+    <pt>Temperatura do gás frio</pt>
+    <en>Cold gas temperature</en>
+    <es>Temperatura del gas frío</es>
+  </message>
+  <message id="quantity.cold_heat">
+    <pt>Calor da parede para o gás frio</pt>
+    <en>Heat flow from wall to cold gas</en>
+    <es>Flujo de calor de la pared al gas frío</es>
+  </message>
+  <message id="quantity.cold_mol">
+    <pt>Gás da região fria</pt>
+    <en>Gas in cold region</en>
+    <es>Gas en la región fría</es>
+  </message>
+  <message id="quantity.cold_surface">
+    <pt>Área térmica da região fria</pt>
+    <en>Cold region heat transfer area</en>
+    <es>Área de intercambio de la región fría</es>
+  </message>
+  <message id="quantity.cold_wall">
+    <pt>Temperatura da parede fria</pt>
+    <en>Cold wall temperature</en>
+    <es>Temperatura de la pared fría</es>
+  </message>
+  <message id="quantity.cos">
+    <pt>Cosseno da orientação</pt>
+    <en>Cosine of shaft angle</en>
+    <es>Coseno del ángulo del eje</es>
+  </message>
+  <message id="quantity.cot">
+    <pt>Cotangente</pt>
+    <en>Cotangent</en>
+    <es>Cotangente</es>
+  </message>
+  <message id="quantity.csc">
+    <pt>Cossecante</pt>
+    <en>Cosecant</en>
+    <es>Cosecante</es>
+  </message>
+  <message id="quantity.damping">
+    <pt>Amortecimento axial do nylon</pt>
+    <en>Axial nylon damping</en>
+    <es>Amortiguamiento axial del nailon</es>
+  </message>
+  <message id="quantity.ddy">
+    <pt>Segunda derivada angular da altura</pt>
+    <en>Second angular derivative of height</en>
+    <es>Segunda derivada angular de la altura</es>
+  </message>
+  <message id="quantity.degrees">
+    <pt>Orientação do eixo em graus</pt>
+    <en>Shaft orientation in degrees</en>
+    <es>Orientación del eje en grados</es>
+  </message>
+  <message id="quantity.delta_p">
+    <pt>Pressão manométrica</pt>
+    <en>Gauge pressure</en>
+    <es>Presión manométrica</es>
+  </message>
+  <message id="quantity.disc">
+    <pt>Raio externo do CD</pt>
+    <en>Outer disc radius</en>
+    <es>Radio exterior del CD</es>
+  </message>
+  <message id="quantity.dy">
+    <pt>Derivada angular da altura</pt>
+    <en>Angular derivative of height</en>
+    <es>Derivada angular de la altura</es>
+  </message>
+  <message id="quantity.efficiency">
+    <pt>Energia no freio / combustível</pt>
+    <en>Brake energy / fuel energy</en>
+    <es>Energía en el freno / energía del combustible</es>
+  </message>
+  <message id="quantity.energy">
+    <pt>Energia interna do gás</pt>
+    <en>Gas internal energy</en>
+    <es>Energía interna del gas</es>
+  </message>
+  <message id="quantity.energy_rate">
+    <pt>Variação da energia interna</pt>
+    <en>Rate of internal energy change</en>
+    <es>Tasa de variación de la energía interna</es>
+  </message>
+  <message id="quantity.extension">
+    <pt>Alongamento positivo do nylon</pt>
+    <en>Positive nylon extension</en>
+    <es>Alargamiento positivo del nailon</es>
+  </message>
+  <message id="quantity.film">
+    <pt>Coeficiente de película do gás</pt>
+    <en>Gas film coefficient</en>
+    <es>Coeficiente de película del gas</es>
+  </message>
+  <message id="quantity.flame">
+    <pt>Potência térmica da chama</pt>
+    <en>Flame heat output</en>
+    <es>Potencia térmica de la llama</es>
+  </message>
+  <message id="quantity.floor">
+    <pt>Altura imposta pelo comprimento livre</pt>
+    <en>Height set by free cord length</en>
+    <es>Altura impuesta por la longitud libre del hilo</es>
+  </message>
+  <message id="quantity.flow_volume">
+    <pt>Taxa de variação do volume</pt>
+    <en>Rate of volume change</en>
+    <es>Tasa de variación del volumen</es>
+  </message>
+  <message id="quantity.force">
+    <pt>Força manométrica na membrana</pt>
+    <en>Gauge-pressure force on diaphragm</en>
+    <es>Fuerza manométrica sobre la membrana</es>
+  </message>
+  <message id="quantity.fuel_energy">
+    <pt>Energia química consumida no ensaio</pt>
+    <en>Fuel energy consumed in run</en>
+    <es>Energía química consumida en el ensayo</es>
+  </message>
+  <message id="quantity.gas_heat">
+    <pt>Calor líquido para o gás</pt>
+    <en>Net heat flow into gas</en>
+    <es>Flujo neto de calor al gas</es>
+  </message>
+  <message id="quantity.gas_r">
+    <pt>Constante universal dos gases</pt>
+    <en>Universal gas constant</en>
+    <es>Constante universal de los gases</es>
+  </message>
+  <message id="quantity.geom_acc">
+    <pt>Parcela geométrica da aceleração</pt>
+    <en>Geometric acceleration component</en>
+    <es>Componente geométrica de la aceleración</es>
+  </message>
+  <message id="quantity.height">
+    <pt>Altura central da membrana</pt>
+    <en>Diaphragm centre height</en>
+    <es>Altura central de la membrana</es>
+  </message>
+  <message id="quantity.hot_capacity">
+    <pt>Capacidade térmica da parede quente</pt>
+    <en>Hot wall heat capacity</en>
+    <es>Capacidad térmica de la pared caliente</es>
+  </message>
+  <message id="quantity.hot_gas">
+    <pt>Temperatura do gás quente</pt>
+    <en>Hot gas temperature</en>
+    <es>Temperatura del gas caliente</es>
+  </message>
+  <message id="quantity.hot_heat">
+    <pt>Calor da base para o gás</pt>
+    <en>Heat flow from base to gas</en>
+    <es>Flujo de calor de la base al gas</es>
+  </message>
+  <message id="quantity.hot_mol">
+    <pt>Gás da região quente</pt>
+    <en>Gas in hot region</en>
+    <es>Gas en la región caliente</es>
+  </message>
+  <message id="quantity.hot_net">
+    <pt>Potência líquida na base</pt>
+    <en>Net power into base</en>
+    <es>Potencia neta en la base</es>
+  </message>
+  <message id="quantity.hot_rate">
+    <pt>Taxa térmica da base</pt>
+    <en>Base temperature rate</en>
+    <es>Tasa de cambio de temperatura de la base</es>
+  </message>
+  <message id="quantity.hot_resistance">
+    <pt>Resistência de película quente</pt>
+    <en>Hot film resistance</en>
+    <es>Resistencia de película caliente</es>
+  </message>
+  <message id="quantity.hot_surface">
+    <pt>Área térmica da região quente</pt>
+    <en>Hot region heat transfer area</en>
+    <es>Área de intercambio de la región caliente</es>
+  </message>
+  <message id="quantity.hot_wall">
+    <pt>Temperatura da base</pt>
+    <en>Base temperature</en>
+    <es>Temperatura de la base</es>
+  </message>
+  <message id="quantity.identity">
+    <pt>Soma dos quadrados das projeções</pt>
+    <en>Sum of squared projections</en>
+    <es>Suma de los cuadrados de las proyecciones</es>
+  </message>
+  <message id="quantity.incline">
+    <pt>Inclinação da biela</pt>
+    <en>Connecting rod inclination</en>
+    <es>Inclinación de la biela</es>
+  </message>
+  <message id="quantity.indicated">
+    <pt>Trabalho manométrico acumulado</pt>
+    <en>Cumulative gauge-pressure work</en>
+    <es>Trabajo manométrico acumulado</es>
+  </message>
+  <message id="quantity.inertia">
+    <pt>Inércia do eixo e CD</pt>
+    <en>Shaft and disc inertia</en>
+    <es>Inercia del eje y del CD</es>
+  </message>
+  <message id="quantity.inertia_eq">
+    <pt>Inércia equivalente do mecanismo</pt>
+    <en>Equivalent mechanism inertia</en>
+    <es>Inercia equivalente del mecanismo</es>
+  </message>
+  <message id="quantity.inlet">
+    <pt>Fração aberta da admissão</pt>
+    <en>Open inlet fraction</en>
+    <es>Fracción abierta de la admisión</es>
+  </message>
+  <message id="quantity.kinetic">
+    <pt>Energia cinética do eixo e CD</pt>
+    <en>Shaft and disc kinetic energy</en>
+    <es>Energía cinética del eje y del CD</es>
+  </message>
+  <message id="quantity.matrix">
+    <pt>Temperatura da face quente da palha</pt>
+    <en>Hot regenerator face temperature</en>
+    <es>Temperatura de la cara caliente de la lana</es>
+  </message>
+  <message id="quantity.matrix_cold">
+    <pt>Temperatura da face fria da palha</pt>
+    <en>Cold regenerator face temperature</en>
+    <es>Temperatura de la cara fría de la lana</es>
+  </message>
+  <message id="quantity.matrix_delta">
+    <pt>Diferença entre faces da palha</pt>
+    <en>Temperature difference across wool</en>
+    <es>Diferencia de temperatura entre las caras</es>
+  </message>
+  <message id="quantity.moles">
+    <pt>Carga total de gás</pt>
+    <en>Total gas charge</en>
+    <es>Carga total de gas</es>
+  </message>
+  <message id="quantity.moving_force">
+    <pt>Resultante na massa móvel</pt>
+    <en>Net force on moving mass</en>
+    <es>Fuerza neta sobre la masa móvil</es>
+  </message>
+  <message id="quantity.moving_mass">
+    <pt>Massa móvel equivalente</pt>
+    <en>Equivalent moving mass</en>
+    <es>Masa móvil equivalente</es>
+  </message>
+  <message id="quantity.omega">
+    <pt>Velocidade angular</pt>
+    <en>Angular speed</en>
+    <es>Velocidad angular</es>
+  </message>
+  <message id="quantity.oxygen">
+    <pt>Oxigênio admitido</pt>
+    <en>Oxygen intake</en>
+    <es>Oxígeno admitido</es>
+  </message>
+  <message id="quantity.pci">
+    <pt>Poder calorífico inferior da cera</pt>
+    <en>Lower heating value of wax</en>
+    <es>Poder calorífico inferior de la cera</es>
+  </message>
+  <message id="quantity.phase">
+    <pt>Fase da manivela central</pt>
+    <en>Central crank phase</en>
+    <es>Fase de la manivela central</es>
+  </message>
+  <message id="quantity.piny">
+    <pt>Altura do pino</pt>
+    <en>Pin height</en>
+    <es>Altura del pasador</es>
+  </message>
+  <message id="quantity.pinz">
+    <pt>Projeção lateral do pino</pt>
+    <en>Lateral pin projection</en>
+    <es>Proyección lateral del pasador</es>
+  </message>
+  <message id="quantity.plume">
+    <pt>Temperatura dos gases da chama</pt>
+    <en>Combustion gas temperature</en>
+    <es>Temperatura de los gases de la llama</es>
+  </message>
+  <message id="quantity.power">
+    <pt>Potência indicada manométrica</pt>
+    <en>Indicated gauge-pressure power</en>
+    <es>Potencia indicada manométrica</es>
+  </message>
+  <message id="quantity.pressure">
+    <pt>Pressão absoluta do gás</pt>
+    <en>Absolute gas pressure</en>
+    <es>Presión absoluta del gas</es>
+  </message>
+  <message id="quantity.radius">
+    <pt>Raio das manivelas laterais</pt>
+    <en>Side crank radius</en>
+    <es>Radio de las manivelas laterales</es>
+  </message>
+  <message id="quantity.rel_v">
+    <pt>Velocidade relativa do fio</pt>
+    <en>Relative cord velocity</en>
+    <es>Velocidad relativa del hilo</es>
+  </message>
+  <message id="quantity.rim">
+    <pt>Velocidade tangencial na borda</pt>
+    <en>Tangential rim speed</en>
+    <es>Velocidad tangencial del borde</es>
+  </message>
+  <message id="quantity.rim_acc">
+    <pt>Aceleração tangencial na borda</pt>
+    <en>Tangential rim acceleration</en>
+    <es>Aceleración tangencial del borde</es>
+  </message>
+  <message id="quantity.rod">
+    <pt>Comprimento de cada biela</pt>
+    <en>Connecting rod length</en>
+    <es>Longitud de cada biela</es>
+  </message>
+  <message id="quantity.rodforce">
+    <pt>Força axial por biela</pt>
+    <en>Axial force per rod</en>
+    <es>Fuerza axial por biela</es>
+  </message>
+  <message id="quantity.rody">
+    <pt>Componente vertical por biela</pt>
+    <en>Vertical force per rod</en>
+    <es>Fuerza vertical por biela</es>
+  </message>
+  <message id="quantity.rotation">
+    <pt>Deslocamento angular acumulado</pt>
+    <en>Cumulative angular displacement</en>
+    <es>Desplazamiento angular acumulado</es>
+  </message>
+  <message id="quantity.sec">
+    <pt>Secante</pt>
+    <en>Secant</en>
+    <es>Secante</es>
+  </message>
+  <message id="quantity.shaft_acc">
+    <pt>Parcela da aceleração do eixo</pt>
+    <en>Shaft acceleration component</en>
+    <es>Componente debida a la aceleración del eje</es>
+  </message>
+  <message id="quantity.sin">
+    <pt>Seno da orientação</pt>
+    <en>Sine of shaft angle</en>
+    <es>Seno del ángulo del eje</es>
+  </message>
+  <message id="quantity.stand">
+    <pt>Temperatura do suporte da vela</pt>
+    <en>Candle support temperature</en>
+    <es>Temperatura del soporte de la vela</es>
+  </message>
+  <message id="quantity.stand_capacity">
+    <pt>Capacidade térmica do suporte</pt>
+    <en>Support heat capacity</en>
+    <es>Capacidad térmica del soporte</es>
+  </message>
+  <message id="quantity.stand_power">
+    <pt>Potência líquida no suporte</pt>
+    <en>Net power into support</en>
+    <es>Potencia neta en el soporte</es>
+  </message>
+  <message id="quantity.stand_rate">
+    <pt>Taxa térmica do suporte</pt>
+    <en>Support temperature rate</en>
+    <es>Tasa de cambio de temperatura del soporte</es>
+  </message>
+  <message id="quantity.stiffness">
+    <pt>Rigidez do nylon</pt>
+    <en>Nylon stiffness</en>
+    <es>Rigidez del nailon</es>
+  </message>
+  <message id="quantity.stroke">
+    <pt>Elevação sobre o ponto inferior</pt>
+    <en>Rise above bottom position</en>
+    <es>Elevación desde el punto inferior</es>
+  </message>
+  <message id="quantity.tan">
+    <pt>Tangente</pt>
+    <en>Tangent</en>
+    <es>Tangente</es>
+  </message>
+  <message id="quantity.tension">
+    <pt>Tração unilateral</pt>
+    <en>Unilateral tension</en>
+    <es>Tensión unilateral</es>
+  </message>
+  <message id="quantity.time">
+    <pt>Tempo desde a preparação</pt>
+    <en>Time since preparation</en>
+    <es>Tiempo desde la preparación</es>
+  </message>
+  <message id="quantity.torque">
+    <pt>Torque indicado do gás</pt>
+    <en>Indicated gas torque</en>
+    <es>Par indicado del gas</es>
+  </message>
+  <message id="quantity.vc">
+    <pt>Volume da região fria</pt>
+    <en>Cold region volume</en>
+    <es>Volumen de la región fría</es>
+  </message>
+  <message id="quantity.velocity">
+    <pt>Velocidade da membrana</pt>
+    <en>Diaphragm velocity</en>
+    <es>Velocidad de la membrana</es>
+  </message>
+  <message id="quantity.vent_area">
+    <pt>Área de admissão aberta</pt>
+    <en>Open inlet area</en>
+    <es>Área de admisión abierta</es>
+  </message>
+  <message id="quantity.vent_radius">
+    <pt>Raio de cada furo</pt>
+    <en>Vent hole radius</en>
+    <es>Radio de cada orificio</es>
+  </message>
+  <message id="quantity.vents">
+    <pt>Número de furos por banco</pt>
+    <en>Holes per group</en>
+    <es>Número de orificios por grupo</es>
+  </message>
+  <message id="quantity.vh">
+    <pt>Volume da região quente</pt>
+    <en>Hot region volume</en>
+    <es>Volumen de la región caliente</es>
+  </message>
+  <message id="quantity.volume">
+    <pt>Volume total de gás</pt>
+    <en>Total gas volume</en>
+    <es>Volumen total del gas</es>
+  </message>
+  <message id="quantity.water">
+    <pt>Temperatura da água</pt>
+    <en>Water temperature</en>
+    <es>Temperatura del agua</es>
+  </message>
+  <message id="quantity.water_cap">
+    <pt>Capacidade térmica da água</pt>
+    <en>Water heat capacity</en>
+    <es>Capacidad térmica del agua</es>
+  </message>
+  <message id="quantity.water_heat">
+    <pt>Energia da água acima do ambiente</pt>
+    <en>Water energy above ambient</en>
+    <es>Energía del agua respecto al ambiente</es>
+  </message>
+  <message id="quantity.water_in">
+    <pt>Calor da parede fria para a água</pt>
+    <en>Heat flow from cold wall to water</en>
+    <es>Flujo de calor de la pared fría al agua</es>
+  </message>
+  <message id="quantity.water_rate">
+    <pt>Taxa térmica da água</pt>
+    <en>Water temperature rate</en>
+    <es>Tasa de cambio de temperatura del agua</es>
+  </message>
+  <message id="quantity.wax">
+    <pt>Massa restante de cera</pt>
+    <en>Remaining wax mass</en>
+    <es>Masa de cera restante</es>
+  </message>
+  <message id="quantity.wax_density">
+    <pt>Densidade da cera</pt>
+    <en>Wax density</en>
+    <es>Densidad de la cera</es>
+  </message>
+  <message id="quantity.wax_height">
+    <pt>Altura restante de cera</pt>
+    <en>Remaining wax height</en>
+    <es>Altura de cera restante</es>
+  </message>
+  <message id="quantity.wool">
+    <pt>Altura da base da palha</pt>
+    <en>Steel wool base height</en>
+    <es>Altura de la base de la lana</es>
+  </message>
+  <message id="quantity.wool_a">
+    <pt>Aceleração da palha</pt>
+    <en>Steel wool acceleration</en>
+    <es>Aceleración de la lana de acero</es>
+  </message>
+  <message id="quantity.wool_force">
+    <pt>Força resultante na palha</pt>
+    <en>Net force on steel wool</en>
+    <es>Fuerza neta sobre la lana</es>
+  </message>
+  <message id="quantity.wool_ke">
+    <pt>Energia cinética da palha</pt>
+    <en>Steel wool kinetic energy</en>
+    <es>Energía cinética de la lana</es>
+  </message>
+  <message id="quantity.wool_mass">
+    <pt>Massa da palha</pt>
+    <en>Steel wool mass</en>
+    <es>Masa de la lana de acero</es>
+  </message>
+  <message id="quantity.wool_v">
+    <pt>Velocidade da palha</pt>
+    <en>Steel wool velocity</en>
+    <es>Velocidad de la lana de acero</es>
+  </message>
+  <message id="quantity.work">
+    <pt>Trabalho de fronteira acumulado</pt>
+    <en>Cumulative boundary work</en>
+    <es>Trabajo de frontera acumulado</es>
+  </message>
+  <message id="quantity.zero">
+    <pt>Velocidade do apoio rígido</pt>
+    <en>Rigid support velocity</en>
+    <es>Velocidad del apoyo rígido</es>
+  </message>
+  <message id="relation.angles.cos.effect">
+    <pt>A projeção vertical normalizada do pino tem sinal oposto ao cosseno.</pt>
+    <en>The normalized vertical pin projection has the opposite sign to the cosine.</en>
+    <es>La proyección vertical normalizada del pasador tiene signo opuesto al coseno.</es>
+  </message>
+  <message id="relation.angles.cos.title">
+    <pt>Cosseno</pt>
+    <en>Cosine</en>
+    <es>Coseno</es>
+  </message>
+  <message id="relation.angles.cot.effect">
+    <pt>A cotangente fica indefinida quando o seno se anula.</pt>
+    <en>The cotangent is undefined when the sine is zero.</en>
+    <es>La cotangente no está definida cuando el seno es cero.</es>
+  </message>
+  <message id="relation.angles.cot.title">
+    <pt>Cotangente</pt>
+    <en>Cotangent</en>
+    <es>Cotangente</es>
+  </message>
+  <message id="relation.angles.csc.effect">
+    <pt>A cossecante tem polos onde o seno é zero.</pt>
+    <en>The cosecant has poles where the sine is zero.</en>
+    <es>La cosecante tiene polos donde el seno es cero.</es>
+  </message>
+  <message id="relation.angles.csc.title">
+    <pt>Cossecante</pt>
+    <en>Cosecant</en>
+    <es>Cosecante</es>
+  </message>
+  <message id="relation.angles.degrees.effect">
+    <pt>O ângulo exibido acompanha a posição instantânea do eixo.</pt>
+    <en>The displayed angle follows the instantaneous shaft position.</en>
+    <es>El ángulo mostrado corresponde a la posición instantánea del eje.</es>
+  </message>
+  <message id="relation.angles.degrees.title">
+    <pt>Orientação do CD</pt>
+    <en>Disc orientation</en>
+    <es>Orientación del CD</es>
+  </message>
+  <message id="relation.angles.identity.effect">
+    <pt>As projeções são componentes de um vetor unitário.</pt>
+    <en>The projections are components of a unit vector.</en>
+    <es>Las proyecciones son componentes de un vector unitario.</es>
+  </message>
+  <message id="relation.angles.identity.title">
+    <pt>Identidade trigonométrica</pt>
+    <en>Trigonometric identity</en>
+    <es>Identidad trigonométrica</es>
+  </message>
+  <message id="relation.angles.phase.effect">
+    <pt>As manivelas laterais coincidem e a central adianta 90°.</pt>
+    <en>The side cranks align and the central crank leads by 90°.</en>
+    <es>Las manivelas laterales coinciden y la central se adelanta 90°.</es>
+  </message>
+  <message id="relation.angles.phase.title">
+    <pt>Manivela central</pt>
+    <en>Central crank</en>
+    <es>Manivela central</es>
+  </message>
+  <message id="relation.angles.sec.effect">
+    <pt>A secante tem polos onde o cosseno é zero.</pt>
+    <en>The secant has poles where the cosine is zero.</en>
+    <es>La secante tiene polos donde el coseno es cero.</es>
+  </message>
+  <message id="relation.angles.sec.title">
+    <pt>Secante</pt>
+    <en>Secant</en>
+    <es>Secante</es>
+  </message>
+  <message id="relation.angles.sin.effect">
+    <pt>A projeção lateral do pino acompanha o seno.</pt>
+    <en>The pin’s lateral projection follows the sine.</en>
+    <es>La proyección lateral del pasador sigue al seno.</es>
+  </message>
+  <message id="relation.angles.sin.title">
+    <pt>Seno e projeção</pt>
+    <en>Sine and projection</en>
+    <es>Seno y proyección</es>
+  </message>
+  <message id="relation.angles.tan.effect">
+    <pt>A tangente fica indefinida quando o cosseno se anula.</pt>
+    <en>The tangent is undefined when the cosine is zero.</en>
+    <es>La tangente no está definida cuando el coseno es cero.</es>
+  </message>
+  <message id="relation.angles.tan.title">
+    <pt>Tangente</pt>
+    <en>Tangent</en>
+    <es>Tangente</es>
+  </message>
+  <message id="relation.back">
+    <pt>Voltar à escolha de equações de {0}</pt>
+    <en>Back to equations for {0}</en>
+    <es>Volver a las ecuaciones de {0}</es>
+  </message>
+  <message id="relation.candle.chemical.effect">
+    <pt>O consumo de parafina determina a energia química liberada por segundo.</pt>
+    <en>Wax consumption sets the chemical energy released per second.</en>
+    <es>El consumo de parafina determina la energía química liberada por segundo.</es>
+  </message>
+  <message id="relation.candle.chemical.title">
+    <pt>Potência química</pt>
+    <en>Chemical power</en>
+    <es>Potencia química</es>
+  </message>
+  <message id="relation.candle.flame.effect">
+    <pt>A queima depende da alimentação pelo pavio e do oxigênio disponível.</pt>
+    <en>Burning depends on the wick’s fuel supply and the available oxygen.</en>
+    <es>La combustión depende del combustible que aporta la mecha y del oxígeno disponible.</es>
+  </message>
+  <message id="relation.candle.flame.title">
+    <pt>Potência da chama</pt>
+    <en>Flame power</en>
+    <es>Potencia de la llama</es>
+  </message>
+  <message id="relation.candle.fuel_energy.effect">
+    <pt>O acumulador começa na preparação do ensaio selecionado.</pt>
+    <en>Energy accumulates from the preparation of the selected run.</en>
+    <es>La energía se acumula desde la preparación del ensayo seleccionado.</es>
+  </message>
+  <message id="relation.candle.fuel_energy.title">
+    <pt>Energia consumida</pt>
+    <en>Energy consumed</en>
+    <es>Energía consumida</es>
+  </message>
+  <message id="relation.candle.wax.effect">
+    <pt>A coluna de cera perde altura durante a queima.</pt>
+    <en>The wax column gets shorter as it burns.</en>
+    <es>La columna de cera pierde altura al quemarse.</es>
+  </message>
+  <message id="relation.candle.wax.title">
+    <pt>Cera restante</pt>
+    <en>Remaining wax</en>
+    <es>Cera restante</es>
+  </message>
+  <message id="relation.cap.accel.effect">
+    <pt>A curvatura da biela e a aceleração do eixo contribuem para a aceleração da membrana.</pt>
+    <en>Rod geometry and shaft acceleration both contribute to diaphragm acceleration.</en>
+    <es>La geometría de la biela y la aceleración del eje contribuyen a la aceleración de la membrana.</es>
+  </message>
+  <message id="relation.cap.accel.title">
+    <pt>Aceleração da tampa</pt>
+    <en>Cap acceleration</en>
+    <es>Aceleración de la tapa</es>
+  </message>
+  <message id="relation.cap.moving_force.effect">
+    <pt>A massa móvel reúne tampa e membrana no balanço vertical.</pt>
+    <en>The moving mass in the vertical force balance includes the cap and diaphragm.</en>
+    <es>La masa móvil del balance vertical incluye la tapa y la membrana.</es>
+  </message>
+  <message id="relation.cap.moving_force.title">
+    <pt>Translação da tampa</pt>
+    <en>Cap translation</en>
+    <es>Traslación de la tapa</es>
+  </message>
+  <message id="relation.cap.rody.effect">
+    <pt>A componente vertical de cada arame participa do balanço da tampa.</pt>
+    <en>The vertical force from each wire contributes to the cap’s force balance.</en>
+    <es>La fuerza vertical de cada alambre contribuye al balance de fuerzas de la tapa.</es>
+  </message>
+  <message id="relation.cap.rody.title">
+    <pt>Carga por biela</pt>
+    <en>Load per rod</en>
+    <es>Carga por biela</es>
+  </message>
+  <message id="relation.cap.stroke.effect">
+    <pt>A tampa acompanha a região central da membrana.</pt>
+    <en>The cap follows the centre of the diaphragm.</en>
+    <es>La tapa acompaña al centro de la membrana.</es>
+  </message>
+  <message id="relation.cap.stroke.title">
+    <pt>Elevação da tampa</pt>
+    <en>Cap rise</en>
+    <es>Elevación de la tapa</es>
+  </message>
+  <message id="relation.chamber.cold_heat.effect">
+    <pt>O sinal positivo representa calor da parede para o gás.</pt>
+    <en>A positive sign means heat flows from the wall to the gas.</en>
+    <es>El signo positivo indica que el calor fluye de la pared al gas.</es>
+  </message>
+  <message id="relation.chamber.cold_heat.title">
+    <pt>Parede e gás frio</pt>
+    <en>Wall and cold gas</en>
+    <es>Pared y gas frío</es>
+  </message>
+  <message id="relation.chamber.cold_mol.effect">
+    <pt>A distribuição de mols muda quando o ar atravessa a palha.</pt>
+    <en>The distribution of moles changes as air passes through the wool.</en>
+    <es>La distribución de moles cambia cuando el aire atraviesa la lana.</es>
+  </message>
+  <message id="relation.chamber.cold_mol.title">
+    <pt>Gás da região fria</pt>
+    <en>Gas in the cold region</en>
+    <es>Gas en la región fría</es>
+  </message>
+  <message id="relation.chamber.delta_p.effect">
+    <pt>O lado externo da membrana está à pressão ambiente.</pt>
+    <en>The outside of the diaphragm is at ambient pressure.</en>
+    <es>La cara exterior de la membrana está a presión ambiente.</es>
+  </message>
+  <message id="relation.chamber.delta_p.title">
+    <pt>Pressão externa</pt>
+    <en>External pressure</en>
+    <es>Presión exterior</es>
+  </message>
+  <message id="relation.chamber.force.effect">
+    <pt>A diferença de pressão atua sobre a área efetiva.</pt>
+    <en>The pressure difference acts over the effective area.</en>
+    <es>La diferencia de presión actúa sobre el área efectiva.</es>
+  </message>
+  <message id="relation.chamber.force.title">
+    <pt>Carga na membrana</pt>
+    <en>Diaphragm load</en>
+    <es>Carga sobre la membrana</es>
+  </message>
+  <message id="relation.chamber.hot_net.effect">
+    <pt>A capacidade térmica da chapa converte a taxa de temperatura em potência.</pt>
+    <en>The sheet’s heat capacity converts temperature change per second into power.</en>
+    <es>La capacidad térmica de la chapa convierte la variación de temperatura por segundo en potencia.</es>
+  </message>
+  <message id="relation.chamber.hot_net.title">
+    <pt>Energia na base</pt>
+    <en>Energy in the base</en>
+    <es>Energía en la base</es>
+  </message>
+  <message id="relation.cold.bath_power.effect">
+    <pt>Água e camisa compartilham uma temperatura e trocam calor com o ambiente.</pt>
+    <en>Water and jacket share a temperature and exchange heat with their surroundings.</en>
+    <es>El agua y la camisa comparten temperatura e intercambian calor con el ambiente.</es>
+  </message>
+  <message id="relation.cold.bath_power.title">
+    <pt>Água e camisa</pt>
+    <en>Water and jacket</en>
+    <es>Agua y camisa</es>
+  </message>
+  <message id="relation.cold.water_heat.effect">
+    <pt>A energia é expressa em relação à água na temperatura ambiente.</pt>
+    <en>Energy is measured relative to water at ambient temperature.</en>
+    <es>La energía se expresa respecto al agua a temperatura ambiente.</es>
+  </message>
+  <message id="relation.cold.water_heat.title">
+    <pt>Energia da água</pt>
+    <en>Water energy</en>
+    <es>Energía del agua</es>
+  </message>
+  <message id="relation.cold.water_in.effect">
+    <pt>O coeficiente de película adotado vale 320 W/(m²·K).</pt>
+    <en>The assumed film coefficient is 320 W/(m²·K).</en>
+    <es>El coeficiente de película adoptado es de 320 W/(m²·K).</es>
+  </message>
+  <message id="relation.cold.water_in.title">
+    <pt>Calor para a água</pt>
+    <en>Heat flow to water</en>
+    <es>Calor hacia el agua</es>
+  </message>
+  <message id="relation.cold.water_rate.effect">
+    <pt>A capacidade térmica finita determina a rapidez do aquecimento.</pt>
+    <en>Finite heat capacity determines how quickly the system heats up.</en>
+    <es>La capacidad térmica finita determina la rapidez del calentamiento.</es>
+  </message>
+  <message id="relation.cold.water_rate.title">
+    <pt>Variação da temperatura</pt>
+    <en>Temperature change</en>
+    <es>Variación de temperatura</es>
+  </message>
+  <message id="relation.crank.force.effect">
+    <pt>A atmosfera pressiona o lado externo da membrana.</pt>
+    <en>Atmospheric pressure acts on the outside of the diaphragm.</en>
+    <es>La presión atmosférica actúa sobre la cara exterior de la membrana.</es>
+  </message>
+  <message id="relation.crank.force.title">
+    <pt>Força do gás</pt>
+    <en>Gas force</en>
+    <es>Fuerza del gas</es>
+  </message>
+  <message id="relation.crank.phase.effect">
+    <pt>As duas manivelas laterais acompanham o eixo. A central adianta um quarto de volta.</pt>
+    <en>Both side cranks follow the shaft. The central crank leads by a quarter turn.</en>
+    <es>Las dos manivelas laterales siguen al eje. La central se adelanta un cuarto de vuelta.</es>
+  </message>
+  <message id="relation.crank.phase.title">
+    <pt>Fases das manivelas</pt>
+    <en>Crank phases</en>
+    <es>Fases de las manivelas</es>
+  </message>
+  <message id="relation.crank.pinz.effect">
+    <pt>A projeção lateral muda de sinal a cada meia volta.</pt>
+    <en>The lateral projection changes sign every half turn.</en>
+    <es>La proyección lateral cambia de signo cada media vuelta.</es>
+  </message>
+  <message id="relation.crank.pinz.title">
+    <pt>Projeção do pino</pt>
+    <en>Pin projection</en>
+    <es>Proyección del pasador</es>
+  </message>
+  <message id="relation.crank.power.effect">
+    <pt>O sinal indica o sentido da troca de energia entre gás e mecanismo.</pt>
+    <en>The sign shows which way energy flows between the gas and the mechanism.</en>
+    <es>El signo indica el sentido del intercambio de energía entre el gas y el mecanismo.</es>
+  </message>
+  <message id="relation.crank.power.title">
+    <pt>Potência indicada</pt>
+    <en>Indicated power</en>
+    <es>Potencia indicada</es>
+  </message>
+  <message id="relation.crank.torque.effect">
+    <pt>A força do gás atua sobre a membrana. O braço efetivo varia com a orientação da biela.</pt>
+    <en>The gas pushes on the diaphragm. The effective lever arm changes with the rod angle.</en>
+    <es>El gas empuja la membrana. El brazo de palanca efectivo cambia con la inclinación de la biela.</es>
+  </message>
+  <message id="relation.crank.torque.title">
+    <pt>Torque indicado</pt>
+    <en>Indicated torque</en>
+    <es>Par indicado</es>
+  </message>
+  <message id="relation.displacer.hot_mol.effect">
+    <pt>A transferência de gás entre as células conserva a carga total.</pt>
+    <en>Gas transfer between cells preserves the total gas charge.</en>
+    <es>El intercambio de gas entre las celdas conserva la carga total.</es>
+  </message>
+  <message id="relation.displacer.hot_mol.title">
+    <pt>Gás na região quente</pt>
+    <en>Gas in the hot region</en>
+    <es>Gas en la región caliente</es>
+  </message>
+  <message id="relation.displacer.matrix_delta.effect">
+    <pt>As duas faces do regenerador armazenam calor separadamente.</pt>
+    <en>The two regenerator faces store heat separately.</en>
+    <es>Las dos caras del regenerador almacenan calor por separado.</es>
+  </message>
+  <message id="relation.displacer.matrix_delta.title">
+    <pt>Temperaturas da palha</pt>
+    <en>Steel wool temperatures</en>
+    <es>Temperaturas de la lana</es>
+  </message>
+  <message id="relation.displacer.wool.effect">
+    <pt>O integrador acompanha o deslocador durante folga e contato.</pt>
+    <en>The integrator tracks the displacer during slack and contact.</en>
+    <es>El integrador sigue al desplazador tanto con el hilo flojo como durante el contacto.</es>
+  </message>
+  <message id="relation.displacer.wool.title">
+    <pt>Altura sobre o fundo</pt>
+    <en>Height above the bottom</en>
+    <es>Altura sobre el fondo</es>
+  </message>
+  <message id="relation.displacer.wool_ke.effect">
+    <pt>O deslocador pode se mover mesmo quando o eixo está quase parado.</pt>
+    <en>The displacer can move even when the shaft is nearly still.</en>
+    <es>El desplazador puede moverse incluso con el eje casi parado.</es>
+  </message>
+  <message id="relation.displacer.wool_ke.title">
+    <pt>Energia de translação</pt>
+    <en>Translational energy</en>
+    <es>Energía de traslación</es>
+  </message>
+  <message id="relation.displacer.wool_v.effect">
+    <pt>A velocidade responde às forças sobre a palha.</pt>
+    <en>The wool’s velocity responds to the forces acting on it.</en>
+    <es>La velocidad de la lana responde a las fuerzas que actúan sobre ella.</es>
+  </message>
+  <message id="relation.displacer.wool_v.title">
+    <pt>Velocidade da palha</pt>
+    <en>Steel wool velocity</en>
+    <es>Velocidad de la lana</es>
+  </message>
+  <message id="relation.flywheel.inertia_eq.effect">
+    <pt>A tampa e a membrana contribuem para a inércia do mecanismo.</pt>
+    <en>The cap and diaphragm contribute to the mechanism’s inertia.</en>
+    <es>La tapa y la membrana contribuyen a la inercia del mecanismo.</es>
+  </message>
+  <message id="relation.flywheel.inertia_eq.title">
+    <pt>Inércia equivalente</pt>
+    <en>Equivalent inertia</en>
+    <es>Inercia equivalente</es>
+  </message>
+  <message id="relation.flywheel.kinetic.effect">
+    <pt>A energia cinética usa a velocidade angular deste instante.</pt>
+    <en>Kinetic energy depends on the angular speed at this instant.</en>
+    <es>La energía cinética depende de la velocidad angular en este instante.</es>
+  </message>
+  <message id="relation.flywheel.kinetic.title">
+    <pt>Energia do eixo e CD</pt>
+    <en>Shaft and disc energy</en>
+    <es>Energía del eje y del CD</es>
+  </message>
+  <message id="relation.flywheel.rim.effect">
+    <pt>A borda percorre um arco proporcional ao raio do CD.</pt>
+    <en>The rim travels an arc proportional to the disc radius.</en>
+    <es>El borde recorre un arco proporcional al radio del CD.</es>
+  </message>
+  <message id="relation.flywheel.rim.title">
+    <pt>Velocidade da borda</pt>
+    <en>Rim speed</en>
+    <es>Velocidad del borde</es>
+  </message>
+  <message id="relation.flywheel.rim_acc.effect">
+    <pt>A aceleração angular determina a componente tangencial na borda.</pt>
+    <en>Angular acceleration determines tangential acceleration at the rim.</en>
+    <es>La aceleración angular determina la componente tangencial en el borde.</es>
+  </message>
+  <message id="relation.flywheel.rim_acc.title">
+    <pt>Aceleração tangencial</pt>
+    <en>Tangential acceleration</en>
+    <es>Aceleración tangencial</es>
+  </message>
+  <message id="relation.flywheel.rotation.effect">
+    <pt>O integrador acumula a rotação com sinal, inclusive nas inversões.</pt>
+    <en>The integrator tracks signed rotation, including reversals.</en>
+    <es>El integrador acumula la rotación con su signo, incluso al invertirse el giro.</es>
+  </message>
+  <message id="relation.flywheel.rotation.title">
+    <pt>Ângulo percorrido</pt>
+    <en>Angular travel</en>
+    <es>Desplazamiento angular</es>
+  </message>
+  <message id="relation.gas.efficiency.effect">
+    <pt>Razão acumulada desde a partida. Energia inicial e calor armazenado também podem alimentar o freio. Requer consumo de combustível.</pt>
+    <en>This ratio accumulates from startup and requires fuel consumption. Initial energy and stored heat can also supply the brake.</en>
+    <es>Esta razón se acumula desde el arranque y requiere consumo de combustible. La energía inicial y el calor almacenado también pueden alimentar el freno.</es>
+  </message>
+  <message id="relation.gas.efficiency.title">
+    <pt>Combustível e freio</pt>
+    <en>Fuel and brake</en>
+    <es>Combustible y freno</es>
+  </message>
+  <message id="relation.gas.energy_rate.effect">
+    <pt>A variação de energia inclui calor líquido e trabalho de fronteira com pressão absoluta.</pt>
+    <en>The energy change includes net heat and boundary work at absolute pressure.</en>
+    <es>La variación de energía incluye el calor neto y el trabajo de frontera a presión absoluta.</es>
+  </message>
+  <message id="relation.gas.energy_rate.title">
+    <pt>Primeira lei</pt>
+    <en>First law</en>
+    <es>Primera ley</es>
+  </message>
+  <message id="relation.gas.moles.effect">
+    <pt>A carga permanece selada enquanto o gás passa pela palha.</pt>
+    <en>The charge stays sealed as gas passes through the wool.</en>
+    <es>La carga permanece sellada mientras el gas atraviesa la lana.</es>
+  </message>
+  <message id="relation.gas.moles.title">
+    <pt>Carga de gás</pt>
+    <en>Gas charge</en>
+    <es>Carga de gas</es>
+  </message>
+  <message id="relation.gas.pressure.effect">
+    <pt>Volumes e temperaturas das duas regiões determinam a pressão comum.</pt>
+    <en>The volumes and temperatures of both regions determine their common pressure.</en>
+    <es>Los volúmenes y las temperaturas de ambas regiones determinan su presión común.</es>
+  </message>
+  <message id="relation.gas.pressure.title">
+    <pt>Pressão do gás</pt>
+    <en>Gas pressure</en>
+    <es>Presión del gas</es>
+  </message>
+  <message id="relation.gas.work.effect">
+    <pt>A trajetória pressão–volume percorre as amostras em ordem temporal. As temperaturas podem mudar ao longo de uma volta.</pt>
+    <en>The pressure–volume trace follows the samples in time order. Temperatures can change during a revolution.</en>
+    <es>La curva presión–volumen sigue las muestras en orden temporal. Las temperaturas pueden cambiar durante una vuelta.</es>
+  </message>
+  <message id="relation.gas.work.title">
+    <pt>Trabalho de fronteira</pt>
+    <en>Boundary work</en>
+    <es>Trabajo de frontera</es>
+  </message>
+  <message id="relation.hot.hot_heat.effect">
+    <pt>O sentido da troca depende das temperaturas deste instante.</pt>
+    <en>The direction of heat flow depends on the temperatures at this instant.</en>
+    <es>El sentido del intercambio depende de las temperaturas en este instante.</es>
+  </message>
+  <message id="relation.hot.hot_heat.title">
+    <pt>Calor para o gás</pt>
+    <en>Heat flow to gas</en>
+    <es>Calor hacia el gas</es>
+  </message>
+  <message id="relation.hot.hot_net.effect">
+    <pt>O saldo térmico da base inclui o calor recebido da chama e da pluma.</pt>
+    <en>The base heat balance includes heat received from the flame and plume.</en>
+    <es>El balance térmico de la base incluye el calor recibido de la llama y la pluma.</es>
+  </message>
+  <message id="relation.hot.hot_net.title">
+    <pt>Potência armazenada</pt>
+    <en>Net heat storage rate</en>
+    <es>Potencia térmica almacenada</es>
+  </message>
+  <message id="relation.hot.hot_rate.effect">
+    <pt>A taxa responde à chama, à condução e às trocas com gás e ambiente.</pt>
+    <en>The rate depends on the flame, conduction and heat exchange with the gas and surroundings.</en>
+    <es>La tasa depende de la llama, la conducción y el intercambio con el gas y el ambiente.</es>
+  </message>
+  <message id="relation.hot.hot_rate.title">
+    <pt>Aquecimento da base</pt>
+    <en>Base heating</en>
+    <es>Calentamiento de la base</es>
+  </message>
+  <message id="relation.hot.hot_resistance.effect">
+    <pt>A película limita a troca entre a base e o gás.</pt>
+    <en>The film limits heat exchange between the base and the gas.</en>
+    <es>La película limita el intercambio de calor entre la base y el gas.</es>
+  </message>
+  <message id="relation.hot.hot_resistance.title">
+    <pt>Resistência de película</pt>
+    <en>Film resistance</en>
+    <es>Resistencia de película</es>
+  </message>
+  <message id="relation.lower_shell.oxygen.effect">
+    <pt>A fração mássica de oxigênio limita a queima.</pt>
+    <en>The oxygen mass fraction limits combustion.</en>
+    <es>La fracción másica de oxígeno limita la combustión.</es>
+  </message>
+  <message id="relation.lower_shell.oxygen.title">
+    <pt>Oxigênio admitido</pt>
+    <en>Oxygen intake</en>
+    <es>Oxígeno admitido</es>
+  </message>
+  <message id="relation.lower_shell.stand_power.effect">
+    <pt>Os gases da vela aquecem a lata perfurada, que troca calor com a base e o ambiente.</pt>
+    <en>Combustion gases heat the perforated can, which exchanges heat with the base and its surroundings.</en>
+    <es>Los gases de la vela calientan la lata perforada, que intercambia calor con la base y el ambiente.</es>
+  </message>
+  <message id="relation.lower_shell.stand_power.title">
+    <pt>Energia do suporte</pt>
+    <en>Support energy</en>
+    <es>Energía del soporte</es>
+  </message>
+  <message id="relation.lower_shell.stand_rate.effect">
+    <pt>A capacidade da chapa determina a variação da sua temperatura.</pt>
+    <en>The sheet’s heat capacity determines how its temperature changes.</en>
+    <es>La capacidad térmica de la chapa determina cómo varía su temperatura.</es>
+  </message>
+  <message id="relation.lower_shell.stand_rate.title">
+    <pt>Aquecimento da lata</pt>
+    <en>Can heating</en>
+    <es>Calentamiento de la lata</es>
+  </message>
+  <message id="relation.lower_shell.vent_area.effect">
+    <pt>A admissão regula a área aberta do banco de furos.</pt>
+    <en>The inlet controls the open area of the vent holes.</en>
+    <es>La admisión regula el área abierta del grupo de orificios.</es>
+  </message>
+  <message id="relation.lower_shell.vent_area.title">
+    <pt>Área de ventilação</pt>
+    <en>Vent area</en>
+    <es>Área de ventilación</es>
+  </message>
+  <message id="relation.nylon.extension.effect">
+    <pt>A altura da guia define o limite do fio sem alongamento.</pt>
+    <en>Guide height sets the limit for the unstretched cord.</en>
+    <es>La altura de la guía fija el límite del hilo sin estirar.</es>
+  </message>
+  <message id="relation.nylon.extension.title">
+    <pt>Alongamento do nylon</pt>
+    <en>Nylon extension</en>
+    <es>Alargamiento del nailon</es>
+  </message>
+  <message id="relation.nylon.rel_v.effect">
+    <pt>O amortecimento depende do movimento relativo entre a guia e a palha.</pt>
+    <en>Damping depends on relative motion between the guide and the wool.</en>
+    <es>El amortiguamiento depende del movimiento relativo entre la guía y la lana.</es>
+  </message>
+  <message id="relation.nylon.rel_v.title">
+    <pt>Velocidade relativa</pt>
+    <en>Relative velocity</en>
+    <es>Velocidad relativa</es>
+  </message>
+  <message id="relation.nylon.tension.effect">
+    <pt>Com alongamento positivo aplica-se a expressão. Com fio frouxo a tração é zero.</pt>
+    <en>The expression applies when the cord stretches. Tension is zero when it goes slack.</en>
+    <es>La expresión se aplica cuando el hilo se estira. Si está flojo, la tensión es cero.</es>
+  </message>
+  <message id="relation.nylon.tension.title">
+    <pt>Tração transmitida</pt>
+    <en>Transmitted tension</en>
+    <es>Tensión transmitida</es>
+  </message>
+  <message id="relation.nylon.wool.effect">
+    <pt>A palha tem movimento próprio e pode afastar-se do limite do fio.</pt>
+    <en>The steel wool moves independently and can move away from the cord limit.</en>
+    <es>La lana tiene movimiento propio y puede alejarse del límite del hilo.</es>
+  </message>
+  <message id="relation.nylon.wool.title">
+    <pt>Posição do deslocador</pt>
+    <en>Displacer position</en>
+    <es>Posición del desplazador</es>
+  </message>
+  <message id="relation.nylon.wool_force.effect">
+    <pt>Peso, tração, arrasto e contato determinam a aceleração.</pt>
+    <en>Weight, tension, drag and contact determine acceleration.</en>
+    <es>El peso, la tensión, el arrastre y el contacto determinan la aceleración.</es>
+  </message>
+  <message id="relation.nylon.wool_force.title">
+    <pt>Resultante na palha</pt>
+    <en>Net force on wool</en>
+    <es>Fuerza neta sobre la lana</es>
+  </message>
+  <message id="relation.open">
+    <pt>{0}. {1}: abrir gráficos</pt>
+    <en>{0}. {1}: open charts</en>
+    <es>{0}. {1}: abrir gráficas</es>
+  </message>
+  <message id="relation.piston.area.effect">
+    <pt>O raio efetivo estima a área central carregada pela tampa.</pt>
+    <en>The effective radius estimates the central area loaded by the cap.</en>
+    <es>El radio efectivo estima el área central cargada por la tapa.</es>
+  </message>
+  <message id="relation.piston.area.title">
+    <pt>Área efetiva</pt>
+    <en>Effective area</en>
+    <es>Área efectiva</es>
+  </message>
+  <message id="relation.piston.force.effect">
+    <pt>Uma pressão interna abaixo da atmosférica inverte a força.</pt>
+    <en>The force reverses when internal pressure falls below atmospheric pressure.</en>
+    <es>La fuerza se invierte cuando la presión interna cae por debajo de la atmosférica.</es>
+  </message>
+  <message id="relation.piston.force.title">
+    <pt>Força da pressão</pt>
+    <en>Pressure force</en>
+    <es>Fuerza de presión</es>
+  </message>
+  <message id="relation.piston.indicated.effect">
+    <pt>A integral acumula o trabalho transmitido pelo gás ao mecanismo desde a partida.</pt>
+    <en>The integral tracks work transferred from the gas to the mechanism since startup.</en>
+    <es>La integral acumula el trabajo transmitido por el gas al mecanismo desde el arranque.</es>
+  </message>
+  <message id="relation.piston.indicated.title">
+    <pt>Trabalho manométrico</pt>
+    <en>Gauge-pressure work</en>
+    <es>Trabajo manométrico</es>
+  </message>
+  <message id="relation.piston.power.effect">
+    <pt>A potência instantânea também pode ser calculada no eixo.</pt>
+    <en>Instantaneous power can also be calculated at the shaft.</en>
+    <es>La potencia instantánea también se puede calcular en el eje.</es>
+  </message>
+  <message id="relation.piston.power.title">
+    <pt>Potência na membrana</pt>
+    <en>Diaphragm power</en>
+    <es>Potencia en la membrana</es>
+  </message>
+  <message id="relation.piston.volume.effect">
+    <pt>A membrana varia o volume total. A palha redistribui o gás entre regiões.</pt>
+    <en>The diaphragm changes total volume. The wool redistributes gas between regions.</en>
+    <es>La membrana cambia el volumen total. La lana redistribuye el gas entre las regiones.</es>
+  </message>
+  <message id="relation.piston.volume.title">
+    <pt>Volume do gás</pt>
+    <en>Gas volume</en>
+    <es>Volumen del gas</es>
+  </message>
+  <message id="relation.upper_shell.bearing_opposite.effect">
+    <pt>O esforço recebido pelo suporte tem sentido oposto à reação no conjunto.</pt>
+    <en>The force on the support opposes the reaction on the assembly.</en>
+    <es>La fuerza recibida por el soporte es opuesta a la reacción sobre el conjunto.</es>
+  </message>
+  <message id="relation.upper_shell.bearing_opposite.title">
+    <pt>Reação do suporte</pt>
+    <en>Support reaction</en>
+    <es>Reacción del soporte</es>
+  </message>
+  <message id="relation.upper_shell.brake_power.effect">
+    <pt>O freio viscoso retira energia em ambos os sentidos de rotação.</pt>
+    <en>The viscous brake removes energy in both directions of rotation.</en>
+    <es>El freno viscoso extrae energía en ambos sentidos de giro.</es>
+  </message>
+  <message id="relation.upper_shell.brake_power.title">
+    <pt>Carga aplicada ao eixo</pt>
+    <en>Applied shaft load</en>
+    <es>Carga aplicada al eje</es>
+  </message>
+  <message id="relation.upper_shell.zero.effect">
+    <pt>A montagem fixa os mancais no espaço.</pt>
+    <en>The assembly holds the bearings in place.</en>
+    <es>El montaje mantiene los cojinetes en su sitio.</es>
+  </message>
+  <message id="relation.upper_shell.zero.title">
+    <pt>Suporte fixo</pt>
+    <en>Fixed support</en>
+    <es>Soporte fijo</es>
+  </message>
+  <message id="relation.wires.height.effect">
+    <pt>A junta inferior acompanha a geometria da biela.</pt>
+    <en>The lower joint follows the rod geometry.</en>
+    <es>La articulación inferior sigue la geometría de la biela.</es>
+  </message>
+  <message id="relation.wires.height.title">
+    <pt>Altura da membrana</pt>
+    <en>Diaphragm height</en>
+    <es>Altura de la membrana</es>
+  </message>
+  <message id="relation.wires.incline.effect">
+    <pt>O desvio lateral inclina o arame em relação à vertical.</pt>
+    <en>Lateral offset tilts the wire away from vertical.</en>
+    <es>El desplazamiento lateral inclina el alambre respecto a la vertical.</es>
+  </message>
+  <message id="relation.wires.incline.title">
+    <pt>Inclinação da biela</pt>
+    <en>Rod inclination</en>
+    <es>Inclinación de la biela</es>
+  </message>
+  <message id="relation.wires.rod.effect">
+    <pt>A distância entre os dois pinos é fixa.</pt>
+    <en>The distance between the two pins stays fixed.</en>
+    <es>La distancia entre ambos pasadores es fija.</es>
+  </message>
+  <message id="relation.wires.rod.title">
+    <pt>Comprimento da biela</pt>
+    <en>Rod length</en>
+    <es>Longitud de la biela</es>
+  </message>
+  <message id="relation.wires.rody.effect">
+    <pt>As duas bielas repartem a carga vertical.</pt>
+    <en>The two rods share the vertical load.</en>
+    <es>Las dos bielas se reparten la carga vertical.</es>
+  </message>
+  <message id="relation.wires.rody.title">
+    <pt>Componente vertical</pt>
+    <en>Vertical component</en>
+    <es>Componente vertical</es>
+  </message>
+  <message id="relation.wires.velocity.effect">
+    <pt>A derivada angular converte a rotação em velocidade vertical.</pt>
+    <en>The angular derivative converts rotation to vertical velocity.</en>
+    <es>La derivada angular convierte la rotación en velocidad vertical.</es>
+  </message>
+  <message id="relation.wires.velocity.title">
+    <pt>Velocidade da junta</pt>
+    <en>Joint velocity</en>
+    <es>Velocidad de la articulación</es>
+  </message>
+  <message id="scene.displacer">
+    <pt>Palha de aço</pt>
+    <en>Steel wool</en>
+    <es>Lana de acero</es>
+  </message>
+  <message id="scene.highlight">
+    <pt>{0}: destacar peça, equações e gráficos</pt>
+    <en>{0}: highlight component, equations and charts</en>
+    <es>{0}: destacar pieza, ecuaciones y gráficas</es>
+  </message>
+  <message id="scene.hot">
+    <pt>Fonte quente · vela</pt>
+    <en>Hot source · candle</en>
+    <es>Foco caliente · vela</es>
+  </message>
+  <message id="settings.air">
+    <pt>Admissão de ar</pt>
+    <en>Air inlet</en>
+    <es>Admisión de aire</es>
+  </message>
+  <message id="settings.brake">
+    <pt>Freio</pt>
+    <en>Brake</en>
+    <es>Freno</es>
+  </message>
+  <message id="settings.cold">
+    <pt>Fria · em repouso</pt>
+    <en>Cold · at rest</en>
+    <es>En frío · en reposo</es>
+  </message>
+  <message id="settings.cutaway">
+    <pt>Mostrar modelo em corte</pt>
+    <en>Show cutaway view</en>
+    <es>Mostrar el modelo en corte</es>
+  </message>
+  <message id="settings.export">
+    <pt>Exportar histórico CSV</pt>
+    <en>Export history as CSV</en>
+    <es>Exportar historial en CSV</es>
+  </message>
+  <message id="settings.extinguish">
+    <pt>Apagar vela</pt>
+    <en>Extinguish candle</en>
+    <es>Apagar la vela</es>
+  </message>
+  <message id="settings.fullscreen">
+    <pt>Tela cheia</pt>
+    <en>Full screen</en>
+    <es>Pantalla completa</es>
+  </message>
+  <message id="settings.kick">
+    <pt>Impulso no CD</pt>
+    <en>Spin the disc</en>
+    <es>Dar un impulso al CD</es>
+  </message>
+  <message id="settings.light">
+    <pt>Acender vela</pt>
+    <en>Light candle</en>
+    <es>Encender la vela</es>
+  </message>
+  <message id="settings.recording">
+    <pt>Gravação · 1 impulso</pt>
+    <en>Recording · 1 impulse</en>
+    <es>Grabación · 1 impulso</es>
+  </message>
+  <message id="settings.reset">
+    <pt>Reiniciar</pt>
+    <en>Reset</en>
+    <es>Reiniciar</es>
+  </message>
+  <message id="settings.speed">
+    <pt>Reprodução</pt>
+    <en>Playback speed</en>
+    <es>Velocidad de reproducción</es>
+  </message>
+  <message id="settings.start">
+    <pt>Partida</pt>
+    <en>Starting condition</en>
+    <es>Arranque</es>
+  </message>
+  <message id="settings.title">
+    <pt>Ajustes do ensaio</pt>
+    <en>Run settings</en>
+    <es>Ajustes del ensayo</es>
+  </message>
+  <message id="settings.warm">
+    <pt>Pré-aquecida · em repouso</pt>
+    <en>Preheated · at rest</en>
+    <es>Precalentado · en reposo</es>
+  </message>
+  <message id="stage.advance">
+    <pt>Avançar: {0}</pt>
+    <en>Advance to {0}</en>
+    <es>Avanzar a {0}</es>
+  </message>
+  <message id="stage.button">
+    <pt>Etapa {0}, {1} graus, {2}</pt>
+    <en>Stage {0}, {1} degrees, {2}</en>
+    <es>Etapa {0}, {1} grados, {2}</es>
+  </message>
+  <message id="stage.choose">
+    <pt>{0}° · {1} — Escolher etapa</pt>
+    <en>{0}° · {1} — Choose stage</en>
+    <es>{0}° · {1} — Elegir etapa</es>
+  </message>
+  <message id="stage.count">
+    <pt>Gravação {0}/12</pt>
+    <en>Recording {0}/12</en>
+    <es>Grabación {0}/12</es>
+  </message>
+  <message id="stage.position">
+    <pt>Etapa {0} de {1}: {2}</pt>
+    <en>Stage {0} of {1}: {2}</en>
+    <es>Etapa {0} de {1}: {2}</es>
+  </message>
+  <message id="stage.recording">
+    <pt>Gravação</pt>
+    <en>Recording</en>
+    <es>Grabación</es>
+  </message>
+  <message id="stage.run">
+    <pt>Ensaio</pt>
+    <en>Live run</en>
+    <es>Ensayo</es>
+  </message>
+  <message id="state.advancing">
+    <pt>Avançando à próxima explicação</pt>
+    <en>Advancing to the next explanation</en>
+    <es>Avanzando a la siguiente explicación</es>
+  </message>
+  <message id="state.changed">
+    <pt>Modo contínuo alterado</pt>
+    <en>Continuous playback changed</en>
+    <es>Modo continuo actualizado</es>
+  </message>
+  <message id="state.chart">
+    <pt>Gráfico da fórmula aberto.</pt>
+    <en>Formula chart opened.</en>
+    <es>Gráfica de la fórmula abierta.</es>
+  </message>
+  <message id="state.formula">
+    <pt>Fórmula selecionada.</pt>
+    <en>Formula selected.</en>
+    <es>Fórmula seleccionada.</es>
+  </message>
+  <message id="state.list">
+    <pt>Lista de fórmulas.</pt>
+    <en>Formula list.</en>
+    <es>Lista de fórmulas.</es>
+  </message>
+  <message id="state.overview">
+    <pt>Visão geral do motor.</pt>
+    <en>Engine overview.</en>
+    <es>Vista general del motor.</es>
+  </message>
+  <message id="state.paused">
+    <pt>Pausado</pt>
+    <en>Paused</en>
+    <es>En pausa</es>
+  </message>
+  <message id="state.playing">
+    <pt>Ciclo em reprodução</pt>
+    <en>Cycle playing</en>
+    <es>Ciclo en reproducción</es>
+  </message>
+  <message id="state.previous">
+    <pt>Parada anterior</pt>
+    <en>Previous stop</en>
+    <es>Parada anterior</es>
+  </message>
+  <message id="state.reset">
+    <pt>Demonstração reiniciada</pt>
+    <en>Demonstration reset</en>
+    <es>Demostración reiniciada</es>
+  </message>
+  <message id="state.selected">
+    <pt>Peça selecionada. Equações e gráficos em destaque.</pt>
+    <en>Component selected. Equations and charts are available.</en>
+    <es>Pieza seleccionada. Ecuaciones y gráficas disponibles.</es>
+  </message>
+  <message id="state.stepping">
+    <pt>Avançando para a próxima explicação</pt>
+    <en>Advancing to the next explanation</en>
+    <es>Avanzando a la siguiente explicación</es>
+  </message>
+  <message id="temperature.base">
+    <pt>Base</pt>
+    <en>Base</en>
+    <es>Base</es>
+  </message>
+  <message id="temperature.gases">
+    <pt>Gases da chama</pt>
+    <en>Flame gases</en>
+    <es>Gases de la llama</es>
+  </message>
+  <message id="temperature.gases_hint">
+    <pt>Temperatura média dos gases de combustão na lata</pt>
+    <en>Mean combustion gas temperature inside the can</en>
+    <es>Temperatura media de los gases de combustión en la lata</es>
+  </message>
+  <message id="temperature.region">
+    <pt>Temperaturas do ensaio</pt>
+    <en>Run temperatures</en>
+    <es>Temperaturas del ensayo</es>
+  </message>
+  <message id="temperature.water">
+    <pt>Água</pt>
+    <en>Water</en>
+    <es>Agua</es>
+  </message>
+  <message id="transport.choose">
+    <pt>Escolher etapa do ciclo</pt>
+    <en>Choose a cycle stage</en>
+    <es>Elegir una etapa del ciclo</es>
+  </message>
+  <message id="transport.ideal_note">
+    <pt>As quatro etapas do ciclo ideal orientam a leitura por ângulo. Na montagem, a temperatura e o volume podem variar ao longo de cada etapa.</pt>
+    <en>The four stages of the ideal cycle guide the reading by angle. In the model, temperature and volume can vary within each stage.</en>
+    <es>Las cuatro etapas del ciclo ideal guían la lectura por ángulo. En el montaje, la temperatura y el volumen pueden variar durante cada etapa.</es>
+  </message>
+  <message id="transport.next">
+    <pt>Próxima etapa</pt>
+    <en>Next stage</en>
+    <es>Siguiente etapa</es>
+  </message>
+  <message id="transport.pause">
+    <pt>Pausar</pt>
+    <en>Pause</en>
+    <es>Pausar</es>
+  </message>
+  <message id="transport.phases">
+    <pt>Fases do ciclo</pt>
+    <en>Cycle phases</en>
+    <es>Fases del ciclo</es>
+  </message>
+  <message id="transport.position">
+    <pt>Posição no ciclo</pt>
+    <en>Cycle position</en>
+    <es>Posición en el ciclo</es>
+  </message>
+  <message id="transport.previous">
+    <pt>Etapa anterior</pt>
+    <en>Previous stage</en>
+    <es>Etapa anterior</es>
+  </message>
+  <message id="transport.recorded_stages">
+    <pt>Etapas do ensaio registrado</pt>
+    <en>Recorded run stages</en>
+    <es>Etapas del ensayo registrado</es>
+  </message>
+  <message id="transport.region">
+    <pt>Reprodução e etapas</pt>
+    <en>Playback and stages</en>
+    <es>Reproducción y etapas</es>
+  </message>
+  <message id="transport.run">
+    <pt>Rodar</pt>
+    <en>Run</en>
+    <es>Iniciar</es>
+  </message>
+  <message id="transport.stall">
+    <pt>O eixo não alcançou a etapa em 3 s. Continue o aquecimento ou dê um impulso.</pt>
+    <en>The shaft did not reach the stage in 3 s. Continue heating or give it an impulse.</en>
+    <es>El eje no alcanzó la etapa en 3 s. Continúa el calentamiento o aplica un impulso.</es>
+  </message>
+  <message id="error.export">
+    <pt>Falha ao exportar o histórico.</pt>
+    <en>Unable to export the run history.</en>
+    <es>No se pudo exportar el historial del ensayo.</es>
+  </message>
+</messages>

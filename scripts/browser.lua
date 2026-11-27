@@ -1,0 +1,539 @@
+local sys = require("scripts.lib.system")
+local json = require("scripts.lib.json")
+local Driver = require("scripts.lib.webdriver")
+local uv = sys.uv
+local enter, escape, home, finish =
+   utf8.char(0xe007), utf8.char(0xe00c), utf8.char(0xe011), utf8.char(0xe010)
+--- Start a browser driver and retain its process handle.
+local function browser_child(program, args)
+   local h
+   h = assert(
+      uv.spawn(program, { args = args, stdio = { nil, nil, 2 } }, function()
+         h:close()
+      end)
+   )
+   return h
+end
+--- Poll the local service until it accepts a request.
+local function browser_waitHttp(url)
+   for _ = 1, 150 do
+      local _, _, code = sys.SYSTEM_spawn(
+         { "curl", "-fsS", "--max-time", "1", url },
+         { allow_failure = true }
+      )
+      if code == 0 then
+         return
+      end
+      uv.sleep(100)
+   end
+   error("Service did not start at " .. url)
+end
+--- Serve the built site for the duration of a callback.
+local function browser_withServer(fn, fixtures)
+   local server, url = require("scripts.serve").SERVE_start(0, fixtures)
+   local ok, err = xpcall(function()
+      fn(url)
+   end, debug.traceback)
+   server:close()
+   if not ok then
+      error(err, 0)
+   end
+end
+local sizes = {
+   { 320, 667 },
+   { 390, 667 },
+   { 844, 390 },
+   { 1366, 768 },
+   { 1600, 900 },
+   {
+      390,
+      900,
+   },
+   {
+      1280,
+      900,
+   },
+}
+--- Build a fixture with selectable CSS viewport dimensions.
+local function browser_viewportFixture()
+   local options, css = {}, {}
+   for i, size in ipairs(sizes) do
+      options[i] = ("<input type=radio name=size id=s%d %s>"):format(
+         i,
+         i == 6 and "checked" or ""
+      )
+      css[i] = ("#s%d:checked ~ iframe{width:%dpx;height:%dpx}"):format(
+         i,
+         size[1],
+         size[2]
+      )
+   end
+   return "<!doctype html><meta charset=utf-8><title>Viewport fixture</title><style>body{margin:0}iframe{display:block;border:0}"
+      .. table.concat(css)
+      .. "</style>"
+      .. table.concat(options)
+      .. "<iframe src='./'></iframe>"
+end
+--- Switch the browsing context to the requested viewport.
+local function browser_viewport(d, index)
+   d:WEBDRIVER_request("POST", "/frame", { id = json.null })
+   d:WEBDRIVER_click("#s" .. index)
+   d:WEBDRIVER_request("POST", "/frame", { id = 0 })
+   d:WEBDRIVER_wait(function()
+      return math.abs(d:WEBDRIVER_rect("html").width - sizes[index][1]) < 1
+   end, "Incorrect CSS viewport")
+end
+--- Check readable chart labels, header dimensions and plot alignment.
+local function browser_readable(d)
+   local hdr, panel =
+      d:WEBDRIVER_rect(".inspector-header"), d:WEBDRIVER_rect("#formula-scroll")
+   assert(
+      math.abs(hdr.height - 88) < 1
+         and math.abs(hdr.y + hdr.height - panel.y) < 1,
+      "Inspector header moved"
+   )
+   local tab = d:WEBDRIVER_rect("#tab-formulas")
+   assert(
+      tab.height >= 43.99
+         and tonumber(
+               d:WEBDRIVER_element("#tab-formulas", "GET", "css/font-size")
+                  :match("[%d.]+")
+            )
+            >= 14
+   )
+   assert(d:WEBDRIVER_count("#temperatures dd") == 3)
+   if d:WEBDRIVER_count("[data-chart]") == 0 then
+      return
+   end
+   local left, right, legend =
+      d:WEBDRIVER_rect("[data-experiment-chart]"),
+      d:WEBDRIVER_rect("[data-cycle-chart]"),
+      d:WEBDRIVER_rect("[data-cycle-legend]")
+   assert(
+      left.x + left.width <= right.x + 1 and math.abs(left.y - right.y) <= 1,
+      "Charts overlap or lost alignment"
+   )
+   assert(
+      legend.y >= right.y + right.height - 1
+         and legend.y + legend.height <= panel.y + panel.height + 1,
+      "Cycle legend exceeds its reader"
+   )
+   assert(d:WEBDRIVER_count("[data-phase-label][data-current='true']") == 1)
+   local svg = d:WEBDRIVER_rect("#scene-panel")
+   assert(
+      d:WEBDRIVER_element("#formula-scroll", "GET", "property/scrollWidth")
+         <= panel.width + 1,
+      "Horizontal overflow"
+   )
+   local texts = d:WEBDRIVER_request(
+      "POST",
+      "/elements",
+      { using = "css selector", value = "#scene-panel [data-chart] text" }
+   )
+   local visible = 0
+   for _, node in ipairs(texts) do
+      local path = "/element/" .. node["element-6066-11e4-a52e-4f735466cecf"]
+      local bounds = d:WEBDRIVER_request("GET", path .. "/rect")
+      if
+         bounds.height > 0
+         and bounds.y >= panel.y
+         and bounds.y + bounds.height <= panel.y + panel.height
+      then
+         local font = tonumber(
+            d:WEBDRIVER_request("GET", path .. "/css/font-size"):match("[%d.]+")
+         )
+         assert(
+            font * svg.width / 660 >= 11.99,
+            "Chart labels shrank below the reading threshold"
+         )
+         visible = visible + 1
+      end
+   end
+   assert(visible > 0, "No visible chart text")
+end
+--- Activate the focused control using the Enter key.
+local function browser_activate(d, selector)
+   d:WEBDRIVER_press(selector, enter)
+end
+--- Exercise the live interface and compare displayed readings with CSV.
+local function browser_scenario(d, url, index, download)
+   d:WEBDRIVER_request("POST", "/url", { url = url .. "viewport-test.html" })
+   d:WEBDRIVER_request("POST", "/frame", { id = 0 })
+   browser_viewport(d, index)
+   d:WEBDRIVER_has("#physics-panel")
+   assert(
+      d:WEBDRIVER_count(".component-label-hit") == 14
+         and d:WEBDRIVER_count("#stage-progress button") == 12
+   )
+   assert(
+      d:WEBDRIVER_attr("link[rel=icon]", "href")
+         == "./assets/icons/stirling-favicon.ico"
+   )
+   assert(d:WEBDRIVER_element("#speed", "GET", "property/value") == "0.05")
+   browser_readable(d)
+   local paused = d:WEBDRIVER_attr("#engine-interaction", "data-time")
+   for _, locale in ipairs({
+      { "en", "Language", "Engine overview", "Isothermal expansion" },
+      { "es", "Idioma", "Resumen del motor", "Expansión isotérmica" },
+      { "pt-BR", "Idioma", "Resumo do motor", "Expansão isotérmica" },
+   }) do
+      d:WEBDRIVER_click("#language-picker option[value='" .. locale[1] .. "']")
+      d:WEBDRIVER_wait(function()
+         return d:WEBDRIVER_attr("html", "lang") == locale[1]
+            and d:WEBDRIVER_attr("[data-phase-label='0']", "aria-label")
+               == locale[4]
+      end, "Translated cycle legend")
+      assert(
+         d:WEBDRIVER_element("#language-picker", "GET", "computedrole")
+            == "combobox"
+      )
+      assert(
+         d:WEBDRIVER_element("#language-picker", "GET", "computedlabel")
+            == locale[2]
+      )
+      assert(
+         d:WEBDRIVER_element("#component-title", "GET", "property/textContent")
+            == locale[3]
+      )
+      assert(d:WEBDRIVER_attr("#engine-interaction", "data-time") == paused)
+   end
+   if d.engine == "chrome" then
+      local tree = d:WEBDRIVER_request(
+         "POST",
+         "/goog/cdp/execute",
+         { cmd = "Page.getFrameTree", params = json.JSON_object() }
+      )
+      local frame = assert(tree.frameTree.childFrames[1]).frame.id
+      local ax = d:WEBDRIVER_request(
+         "POST",
+         "/goog/cdp/execute",
+         { cmd = "Accessibility.getFullAXTree", params = { frameId = frame } }
+      )
+      sys.SYSTEM_write(
+         download
+            .. "/chromium-"
+            .. sizes[index][1]
+            .. "-accessibility-tree.json",
+         json.JSON_encode(ax) .. "\n"
+      )
+      local named = {}
+      for _, node in ipairs(ax.nodes) do
+         if not node.ignored and node.role and node.name then
+            named[node.role.value .. "/" .. node.name.value] = true
+         end
+      end
+      assert(
+         named["combobox/Idioma"]
+            and named["tab/Fórmulas"]
+            and named["navigation/Reprodução e etapas"],
+         "Missing simulator accessibility landmarks or controls"
+      )
+   end
+   --- Select a component through the interactive overlay.
+   local function browser_part(key)
+      if sizes[index][1] < 900 then
+         d:WEBDRIVER_click("#component-picker option[value='" .. key .. "']")
+      else
+         browser_activate(
+            d,
+            ".component-label-hit[data-component='" .. key .. "']"
+         )
+      end
+      d:WEBDRIVER_has("#physics-panel[data-selected='" .. key .. "']")
+   end
+   browser_part("gas")
+   d:WEBDRIVER_has("[data-formula='1']")
+   browser_activate(d, "[data-formula='1']")
+   d:WEBDRIVER_has("[data-cycle-chart]")
+   d:WEBDRIVER_click("#inspector-back")
+   d:WEBDRIVER_has("[data-selected='overview']")
+   local stamp = d:WEBDRIVER_attr("#engine-interaction", "data-time")
+   --- Read the drawing surface in the active viewport.
+   local function browser_canvas()
+      return d:WEBDRIVER_element("#scene-canvas", "GET", "screenshot")
+   end
+   local before = browser_canvas()
+   d:WEBDRIVER_click("#settings-toggle")
+   d:WEBDRIVER_click("#cutaway")
+   d:WEBDRIVER_has("#engine-interaction[data-view=exterior]")
+   assert(
+      d:WEBDRIVER_attr("#engine-interaction", "data-time") == stamp
+         and browser_canvas() ~= before,
+      "Exterior view lost time or geometry"
+   )
+   d:WEBDRIVER_click("#cutaway")
+   d:WEBDRIVER_has("#engine-interaction[data-view=cutaway]")
+   assert(browser_canvas() == before)
+   d:WEBDRIVER_press("#cutaway", escape)
+   d:WEBDRIVER_click("#tab-angles")
+   d:WEBDRIVER_has("[data-crank-wheel]")
+   assert(d:WEBDRIVER_count("[data-crank-wheel]") == 3)
+   local header = d:WEBDRIVER_rect(".inspector-header").y
+   local strip = d:WEBDRIVER_rect("#temperatures").y
+   browser_activate(d, "[data-formula='8']")
+   d:WEBDRIVER_has("[data-formula-view='8']")
+   assert(
+      d:WEBDRIVER_attr("#formula-scroll", "data-layout") == "scroll"
+         and d:WEBDRIVER_rect(".inspector-header").y == header
+         and d:WEBDRIVER_rect("#temperatures").y == strip
+   )
+   d:WEBDRIVER_press("[data-formula='all']", escape)
+   d:WEBDRIVER_has("[data-formula='8']:focus")
+   d:WEBDRIVER_click("#legend-toggle")
+   d:WEBDRIVER_has("#symbol-dialog[open]")
+   assert(d:WEBDRIVER_count("#legend-content dd") > 0)
+   d:WEBDRIVER_press("#legend-close", escape)
+   d:WEBDRIVER_has("#legend-toggle:focus")
+   d:WEBDRIVER_press("#tab-angles", utf8.char(0xe012))
+   d:WEBDRIVER_has("#tab-formulas:focus")
+   browser_part("crank")
+   browser_activate(d, "[data-formula='0']")
+   d:WEBDRIVER_has("[data-torque-diagram]")
+   for i, a in ipairs({ 0, 45, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360 }) do
+      d:WEBDRIVER_click("#cycle-toggle")
+      d:WEBDRIVER_click("#stage-" .. (i - 1))
+      d:WEBDRIVER_has("#stage-" .. (i - 1) .. "[aria-current=step]")
+      assert(
+         (
+            tonumber(d:WEBDRIVER_attr("#engine-interaction", "data-angle"))
+            - a
+            + 360
+         )
+               % 360
+            < 1
+      )
+      assert(
+         d:WEBDRIVER_attr("[data-cycle-chart]", "data-time")
+            == d:WEBDRIVER_attr("#engine-interaction", "data-time")
+      )
+   end
+   if index == 7 then
+      local count = 0
+      for id, component in
+         pairs(
+            json.JSON_decode(
+               sys.SYSTEM_read("crates/lesson/content/equations.json")
+            ).parts
+         )
+      do
+         browser_part(id)
+         for i = 0, #component.relations - 1 do
+            browser_activate(d, "#scene-panel [data-formula='" .. i .. "']")
+            d:WEBDRIVER_has("#physics-panel[data-formula-view='" .. i .. "']")
+            assert(
+               d:WEBDRIVER_count("#scene-panel [data-experiment-chart]") == 1
+                  and d:WEBDRIVER_count("#scene-panel [data-cycle-chart]")
+                     == 1
+            )
+            browser_activate(d, "#scene-panel [data-formula='all']")
+            d:WEBDRIVER_has("#physics-panel[data-formula-view=list]")
+            count = count + 1
+         end
+      end
+      assert(count == 63)
+   end
+   d:WEBDRIVER_click("#settings-toggle")
+   d:WEBDRIVER_click("#reset")
+   d:WEBDRIVER_press("#reset", escape)
+   browser_part("gas")
+   browser_activate(d, "[data-formula='3']")
+   d:WEBDRIVER_has("[data-cycle-chart]")
+   for i = 1, #sizes do
+      browser_viewport(d, i)
+      d:WEBDRIVER_wait(function()
+         browser_readable(d)
+         return true
+      end, "Responsive inspector", 5000)
+   end
+   browser_viewport(d, index)
+   d:WEBDRIVER_click("#run")
+   d:WEBDRIVER_click("#settings-toggle")
+   d:WEBDRIVER_click("#kick")
+   d:WEBDRIVER_press("#air", home)
+   assert(d:WEBDRIVER_element("#light", "GET", "enabled") == false)
+   d:WEBDRIVER_press("#air", finish)
+   d:WEBDRIVER_click("#light")
+   d:WEBDRIVER_press("#brake", finish)
+   d:WEBDRIVER_click("#run")
+   d:WEBDRIVER_has("#lesson-panel[data-state=paused]")
+   stamp = d:WEBDRIVER_attr("[data-cycle-chart]", "data-time")
+   uv.sleep(170)
+   assert(
+      tonumber(stamp) > 0
+         and stamp == d:WEBDRIVER_attr("#engine-interaction", "data-time")
+   )
+   local csv = download .. "/ensaio-stirling.csv"
+   os.remove(csv)
+   d:WEBDRIVER_click("#export-csv")
+   d:WEBDRIVER_wait(function()
+      return uv.fs_stat(csv)
+   end, "CSV download")
+   local content = sys.SYSTEM_read(csv)
+   local cols, values = {}, {}
+   for key in content:match("^[^\r\n]+"):gmatch("[^,]+") do
+      cols[#cols + 1] = key
+   end
+   local last = content:match("([^\r\n]+)%s*$")
+   local i = 0
+   for field in (last .. ","):gmatch("(.-),") do
+      i = i + 1
+      values[cols[i]] = tonumber(field)
+   end
+   assert(values["time [s]"] == tonumber(stamp))
+   assert(
+      math.abs(
+         values["pressure [Pa]"] / 1000
+            - tonumber(
+               d:WEBDRIVER_attr("[data-cycle-marker]", "data-pressure-kpa")
+            )
+      ) < 1e-8
+   )
+   assert(
+      math.abs(
+         values["volume [m³]"] * 1e6
+            - tonumber(
+               d:WEBDRIVER_attr("[data-cycle-marker]", "data-volume-cm3")
+            )
+      ) < 1e-8
+   )
+   assert(
+      values["work [J]"]
+         == tonumber(d:WEBDRIVER_attr("[data-live-marker]", "data-value"))
+   )
+   for label, column in pairs({
+      base = "hot_wall",
+      plume = "plume",
+      water = "water",
+   }) do
+      local k = assert(values[column .. " [K]"])
+      assert(
+         d:WEBDRIVER_element("#" .. label .. "-k", "GET", "text")
+            == ("%.3f K"):format(k):gsub("%.", ",")
+      )
+      assert(
+         d:WEBDRIVER_element("#" .. label .. "-c", "GET", "text")
+            == ("(%.2f °C)"):format(k - 273.15):gsub("%.", ",")
+      )
+   end
+   assert(d:WEBDRIVER_attr("#player-error", "hidden") ~= json.null)
+   local binary = sys.SYSTEM_spawn(
+      { "base64", "--decode" },
+      { input = d:WEBDRIVER_element("html", "GET", "screenshot") }
+   )
+   sys.SYSTEM_write(
+      download .. "/" .. d.engine .. "-" .. sizes[index][1] .. "-experiment.png",
+      binary
+   )
+end
+--- Discover and invoke the tools through the active document's native registry.
+local function browser_webmcp(d, url)
+   d:WEBDRIVER_request("POST", "/url", { url = url })
+   d:WEBDRIVER_has("html[data-webmcp-status=ready]")
+   local function query(body, args)
+      return d:WEBDRIVER_request("POST", "/execute/sync", {
+         script = "const ctx = document.modelContext || navigator.modelContext; "
+            .. body,
+         args = args or {},
+      })
+   end
+   local names = query(
+      "return Promise.resolve(ctx.getTools()).then(tools => tools.map(t => t.name).sort());"
+   )
+   assert(
+      table.concat(names, ",")
+         == "list_equations,read_experiment,select_equation",
+      "Unexpected native WebMCP tool list"
+   )
+   local function invoke(name, input)
+      local result = query(
+         "const [name, input] = arguments; "
+            .. "if (ctx.invokeTool) return ctx.invokeTool(name, input); "
+            .. "return ctx.getTools().then(tools => ctx.executeTool(tools.find(t => t.name === name), input));",
+         { name, input or json.JSON_object() }
+      )
+      return type(result) == "string" and json.JSON_decode(result) or result
+   end
+   local before = invoke("read_experiment")
+   assert(type(before.pressure_pa) == "number" and before.pressure_pa > 0)
+   local gas
+   for _, component in ipairs(invoke("list_equations")) do
+      if component.component == "gas" then
+         gas = assert(component.equations[1])
+      end
+   end
+   local after = invoke(
+      "select_equation",
+      { component = "gas", equation = assert(gas).index }
+   )
+   assert(
+      after.component == "gas"
+         and after.equation == gas.index
+         and after.time_s == before.time_s
+   )
+   assert(
+      d:WEBDRIVER_element("#component-picker", "GET", "property/value") == "gas"
+   )
+end
+
+local M = { BROWSER_withServer = browser_withServer }
+--- Run the configured task to completion.
+function M.BROWSER_run()
+   sys.SYSTEM_mkdir("temp/reports/browser")
+   browser_withServer(function(url)
+      for _, engine in ipairs({ "chrome", "firefox" }) do
+         local download = assert(uv.fs_realpath("temp/reports/browser"))
+         local port = engine == "chrome" and 9515 or 4444
+         local driver = engine == "chrome"
+               and browser_child("chromedriver", { "--port=" .. port })
+            or browser_child("geckodriver", { "--port", tostring(port) })
+         local d
+         local passed, why = xpcall(function()
+            browser_waitHttp("http://127.0.0.1:" .. port .. "/status")
+            d = Driver.WEBDRIVER_new(engine, port, download)
+            browser_webmcp(d, url)
+            d:WEBDRIVER_request(
+               "POST",
+               "/window/rect",
+               { width = 1780, height = 1050 }
+            )
+            for _, i in ipairs({ 6, 7 }) do
+               browser_scenario(d, url, i, download)
+            end
+            d:WEBDRIVER_request(
+               "POST",
+               "/url",
+               { url = url .. "benchmark.html" }
+            )
+            d:WEBDRIVER_has("#start:enabled")
+            d:WEBDRIVER_click("#start")
+            d:WEBDRIVER_wait(function()
+               return d:WEBDRIVER_attr("#download", "hidden") == json.null
+            end, "Browser benchmark", 150000)
+            local path = download .. "/stirling-browser-performance.json"
+            os.remove(path)
+            d:WEBDRIVER_click("#download")
+            d:WEBDRIVER_wait(function()
+               return uv.fs_stat(path)
+            end, "Benchmark download")
+            local report = json.JSON_decode(sys.SYSTEM_read(path))
+            assert(#report.rows == 4 and report.pausedCallbacksIn500Ms == 0)
+            assert(
+               uv.fs_rename(
+                  path,
+                  download .. "/" .. engine .. "-performance.json"
+               )
+            )
+         end, debug.traceback)
+         if d then
+            pcall(d.WEBDRIVER_close, d)
+         end
+         if not driver:is_closing() then
+            driver:kill("sigterm")
+         end
+         assert(passed, why)
+      end
+   end, { ["/viewport-test.html"] = browser_viewportFixture() })
+end
+return M
+
+-- EOF

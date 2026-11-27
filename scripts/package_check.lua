@@ -1,0 +1,78 @@
+--- Rebuild the exact source archive that will be published.
+local sys = require("scripts.lib.system")
+local uv = sys.uv
+local package_check = {}
+
+--- Check that each relative page dependency resolves in the assembled site.
+local function package_check_page(site, name)
+   local html = sys.SYSTEM_read(site .. "/" .. name)
+   for _, attribute in ipairs({ "href", "src" }) do
+      for uri in html:gmatch(attribute .. '="([^"]+)"') do
+         local file = uri:match("^%./([^?#]+)")
+         if file then
+            assert(
+               uv.fs_stat(site .. "/" .. file),
+               "Missing page asset: " .. uri
+            )
+         end
+      end
+   end
+end
+
+--- Run release tests and build a deployable WASM site from a clean extraction.
+function package_check.PACKAGE_CHECK_rebuild()
+   local root = assert(uv.fs_realpath(sys.SYSTEM_scratch("package-check")))
+   local archive = assert(uv.fs_realpath("release/stirling-sources.zip"))
+   print("Checking extracted release in " .. root)
+   local options = { cwd = root, echo = true }
+   sys.SYSTEM_spawn({ "unzip", "-q", archive, "-d", root })
+   sys.SYSTEM_spawn(
+      { "cargo", "test", "--release", "--workspace", "--locked" },
+      options
+   )
+   sys.SYSTEM_spawn(
+      { arg[-1] or "lua", "scripts/stirling.lua", "build" },
+      options
+   )
+   assert(
+      sys.SYSTEM_sha(
+         root .. "/apps/stirling/web/assets/icons/stirling-favicon.ico"
+      )
+         == sys.SYSTEM_sha(
+            root .. "/release/dist/assets/icons/stirling-favicon.ico"
+         ),
+      "Published icon differs from source"
+   )
+   assert(
+      uv.fs_stat(root .. "/release/dist/assets/wasm/stirling_ranim_bg.wasm").size
+         > 0,
+      "Missing WASM module"
+   )
+   assert(
+      sys.SYSTEM_read(root .. "/release/specs/ui.xml")
+         == sys.SYSTEM_read(root .. "/crates/lesson/locales/ui.xml")
+   )
+   local site = root .. "/release/dist"
+   package_check_page(site, "index.html")
+   package_check_page(site, "benchmark.html")
+   assert(
+      sys.SYSTEM_read(site .. "/assets/js/stirling_ranim.js")
+         :find("../wasm/stirling_ranim_bg.wasm", 1, true)
+   )
+   for _, name in ipairs({ "equations.json", "manifest.json" }) do
+      assert(
+         sys.SYSTEM_read(root .. "/release/specs/" .. name)
+            == sys.SYSTEM_read(root .. "/crates/lesson/content/" .. name)
+      )
+   end
+   local suffix = string.sub(package.config, 1, 1) == "\\" and ".exe" or ""
+   for _, name in ipairs({ "experiment", "benchmark", "render_review" }) do
+      assert(uv.fs_stat(root .. "/release/bin/" .. name .. suffix))
+   end
+   sys.SYSTEM_remove(root)
+   print("Verified clean source build and all release paths.")
+end
+
+return package_check
+
+-- EOF

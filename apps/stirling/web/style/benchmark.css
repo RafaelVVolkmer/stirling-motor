@@ -1,0 +1,8 @@
+main { padding-block: 24px; }
+h1 { margin-bottom: 16px; }
+#status { min-height: 2em; }
+.test-stage { overflow: auto; border-block: 1px solid var(--border); }
+iframe { display: block; border: 0; background: var(--bg); }
+table { width: 100%; border-collapse: collapse; margin-block: 24px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+.results { overflow-x: auto; }

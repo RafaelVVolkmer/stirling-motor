@@ -1,0 +1,12 @@
+[package]
+name = "stirling-experiment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+stirling-engine.workspace = true

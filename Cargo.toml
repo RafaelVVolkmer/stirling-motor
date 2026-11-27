@@ -1,0 +1,58 @@
+[workspace]
+resolver = "3"
+members = ["apps/stirling", "crates/*"]
+exclude = ["tests/wasm", "tests/verification/fuzz"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+stirling-engine = { path = "crates/engine" }
+stirling-experiment = { path = "crates/experiment" }
+stirling-lesson = { path = "crates/lesson" }
+stirling-scene = { path = "crates/scene" }
+stirling-inspector = { path = "crates/inspector" }
+ranim-core = { version = "=0.2.1" }
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = "1.0"
+flate2 = "1.1"
+
+
+web-sys = { version = "=0.3.107", features = [
+  "Storage", "SvgGraphicsElement", "SvgRect", "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
+  "CanvasRenderingContext2d", "CanvasGradient", "Path2d", "Node", "NodeList",
+  "Event", "EventTarget", "MouseEvent", "KeyboardEvent", "HtmlButtonElement",
+  "HtmlInputElement", "HtmlSelectElement", "HtmlDialogElement", "Blob", "Url", "DomRect", "DomTokenList",
+  "CssStyleDeclaration", "Performance", "console", "SvgElement", "SvgsvgElement", "HtmlIFrameElement", "Location", "Navigator", "MediaQueryList"
+] }
+
+[workspace.lints.rust]
+warnings = { level = "deny", priority = -2 }
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+non_ascii_idents = "deny"
+unreachable_pub = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+bare_urls = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+overflow-checks = true
+strip = "debuginfo"
