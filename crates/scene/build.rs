@@ -7,6 +7,7 @@ use prediction::{Prediction, SCALE};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
+    collections::HashMap,
     env, fs,
     io::{Read, Write},
     path::Path,
@@ -53,15 +54,23 @@ impl Writer {
         self.size(points.len());
         self.numbers(points.iter().flatten().copied());
     }
-    fn shape(&mut self, s: &Surface) {
+    fn shape(&mut self, s: &Surface, colors: [usize; 2]) {
         self.prediction.begin_sample();
         self.size(s.p.len());
         for path in &s.p {
-            self.points(path);
+            // Consecutive cubics usually repeat the previous endpoint exactly.
+            let joined = (4..path.len())
+                .step_by(4)
+                .all(|i| path[i].map(f64::to_bits) == path[i - 1].map(f64::to_bits));
+            self.size(path.len() * 2 + usize::from(joined));
+            for (i, point) in path.iter().enumerate() {
+                if !joined || i == 0 || i % 4 != 0 {
+                    self.numbers(*point);
+                }
+            }
         }
-        for colors in [&s.f, &s.s] {
-            self.size(colors.len());
-            self.numbers(colors.iter().flatten().copied());
+        for id in colors {
+            self.size(id);
         }
         self.numbers(s.g.iter().flatten().copied());
         self.numbers([s.w, s.z]);
@@ -100,6 +109,30 @@ fn vectors() {
     let scene: Scene = load("assets/motor.vectors.json.gz");
     let mut out = Writer::default();
     out.bytes.extend_from_slice(&scene.angle_step.to_le_bytes());
+    // Store each fill or stroke once. Use the bits as the identity so even
+    // signed zero and the exact imported gradient stops survive the round trip.
+    let mut palettes = Vec::new();
+    let mut ids = HashMap::new();
+    let colors: Vec<_> = scene
+        .shapes
+        .iter()
+        .map(|shape| {
+            [&shape.f, &shape.s].map(|stops| {
+                let bits: Vec<_> = stops.iter().map(|c| c.map(f64::to_bits)).collect();
+                *ids.entry(bits).or_insert_with(|| {
+                    palettes.push(stops);
+                    palettes.len() - 1
+                })
+            })
+        })
+        .collect();
+    out.size(palettes.len());
+    for stops in palettes {
+        out.size(stops.len());
+        for value in stops.iter().flatten() {
+            out.bytes.extend_from_slice(&value.to_le_bytes());
+        }
+    }
     out.size(scene.shapes.len());
     out.size(scene.objects.len());
     let mut written = vec![false; scene.shapes.len()];
@@ -114,13 +147,13 @@ fn vectors() {
             if index < 0 || std::mem::replace(&mut written[index as usize], true) {
                 continue;
             }
-            out.shape(&scene.shapes[index as usize]);
+            out.shape(&scene.shapes[index as usize], colors[index as usize]);
         }
     }
     out.prediction.begin_track();
-    for (shape, stored) in scene.shapes.iter().zip(written) {
+    for ((shape, stored), colors) in scene.shapes.iter().zip(written).zip(colors) {
         if !stored {
-            out.shape(shape);
+            out.shape(shape, colors);
         }
     }
     out.finish("vectors.bin.gz");

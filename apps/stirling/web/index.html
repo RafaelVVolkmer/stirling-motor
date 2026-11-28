@@ -7,9 +7,10 @@
   <meta name="description" data-i18n-content="page.description" content="{{page.description}}">
   <title data-i18n="page.title">{{page.title}}</title>
   <link rel="icon" type="image/x-icon" href="./assets/icons/stirling-favicon.ico">
-  <style>/* player-styles */</style>
+  <link rel="preload" as="image" href="./assets/images/opening-engine.webp" fetchpriority="high">
   <link rel="modulepreload" href="{{asset.module}}">
   <link rel="preload" href="{{asset.wasm}}" as="fetch" type="application/wasm" crossorigin>
+  <style>/* player-styles */</style>
 </head>
 <body>
   <main id="stirling-player" class="page" data-opening>

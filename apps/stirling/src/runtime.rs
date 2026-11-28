@@ -429,9 +429,19 @@ where
     };
     attr(&host, "class", "page")?;
     if host
-        .query_selector("#lesson-panel[data-shell='4']")?
+        .query_selector("#lesson-panel[data-shell='5']")?
         .is_none()
     {
+        // A cached Pages document can load the current module through its
+        // recovery URL. Its embedded stylesheet belongs to the previous shell.
+        if host.query_selector("#lesson-panel")?.is_some()
+            && let Some(head) = document.query_selector("head")?
+        {
+            let link = document.create_element("link")?;
+            attr(&link, "rel", "stylesheet")?;
+            attr(&link, "href", "./assets/css/player.css?shell=5")?;
+            head.append_child(&link)?;
+        }
         host.set_inner_html(SHELL);
     }
     let manifest = Manifest::bundled().map_err(|e| err(e.to_string()))?;
@@ -567,6 +577,7 @@ where
     for (toggle, modal) in [
         ("legend-toggle", "symbol-dialog"),
         ("diagram-toggle", "diagram-dialog"),
+        ("theory-toggle", "theory-dialog"),
     ] {
         let doc = document.clone();
         on(&el(&document, toggle)?, "click", move |event| {
@@ -696,11 +707,14 @@ where
     {
         let runtime = runtime.clone();
         let listener = Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
-            if ["symbol-dialog", "diagram-dialog"].iter().any(|id| {
-                el(&runtime.borrow().document, id)
-                    .ok()
-                    .is_some_and(|e| e.get_attribute("open").is_some())
-            }) {
+            if ["symbol-dialog", "diagram-dialog", "theory-dialog"]
+                .iter()
+                .any(|id| {
+                    el(&runtime.borrow().document, id)
+                        .ok()
+                        .is_some_and(|e| e.get_attribute("open").is_some())
+                })
+            {
                 return;
             }
             if drawing.borrow_mut().key(&event) {

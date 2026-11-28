@@ -2830,4 +2830,94 @@
     <en>Volume stays constant as the gas heats up.</en>
     <es>El volumen permanece constante mientras el gas se calienta.</es>
   </message>
+  <message id="theory.title">
+    <pt>Roteiro de física</pt>
+    <en>Physics guide</en>
+    <es>Guía de física</es>
+  </message>
+  <message id="theory.pressure">
+    <pt>3.1 Força e pressão</pt>
+    <en>3.1 Force and pressure</en>
+    <es>3.1 Fuerza y presión</es>
+  </message>
+  <message id="theory.gases">
+    <pt>3.2 Comportamento dos gases ideais</pt>
+    <en>3.2 Ideal gas behavior</en>
+    <es>3.2 Comportamiento de los gases ideales</es>
+  </message>
+  <message id="theory.laws">
+    <pt>3.3 As leis da termodinâmica</pt>
+    <en>3.3 The laws of thermodynamics</en>
+    <es>3.3 Las leyes de la termodinámica</es>
+  </message>
+  <message id="theory.hot">
+    <pt>quente</pt>
+    <en>hot</en>
+    <es>caliente</es>
+  </message>
+  <message id="theory.cold">
+    <pt>frio</pt>
+    <en>cold</en>
+    <es>frío</es>
+  </message>
+  <message id="theory.force.body">
+    <pt>Uma pressão uniforme p, em pascals, atuando sobre uma área A, em metros quadrados, exerce uma força normal F, em newtons. Um pascal equivale a um newton por metro quadrado.</pt>
+    <en>A uniform pressure p, in pascals, acting on an area A, in square metres, exerts a normal force F in newtons. One pascal is one newton per square metre.</en>
+    <es>Una presión uniforme p, en pascales, que actúa sobre un área A, en metros cuadrados, ejerce una fuerza normal F en newtons. Un pascal equivale a un newton por metro cuadrado.</es>
+  </message>
+  <message id="theory.force.observe">
+    <pt>Na membrana, o gás pressiona uma face e a atmosfera pressiona a outra. Selecione a membrana e abra a fórmula da força. O motor usa F = (p − pₐₜₘ) · A. Quando a pressão interna supera a externa, a força de pressão aponta para cima. A biela transmite essa força ao virabrequim, e o torque depende também da posição da manivela.</pt>
+    <en>The gas presses on one face of the membrane and the atmosphere on the other. Select the membrane and open its force equation. The engine uses F = (p − pₐₜₘ) · A. When internal pressure exceeds external pressure, the pressure force points upwards. The connecting rod transmits this force to the crankshaft, and the torque also depends on the crank position.</en>
+    <es>El gas presiona una cara de la membrana y la atmósfera presiona la otra. Selecciona la membrana y abre la fórmula de la fuerza. El motor usa F = (p − pₐₜₘ) · A. Cuando la presión interna supera la externa, la fuerza de presión apunta hacia arriba. La biela transmite esa fuerza al cigüeñal, y el par depende también de la posición de la manivela.</es>
+  </message>
+  <message id="theory.gas.body">
+    <pt>Na equação de Clapeyron, p é a pressão absoluta em Pa, V é o volume em m³, n é a quantidade de gás em mol, R é a constante universal dos gases e T é a temperatura absoluta em K. Para a mesma quantidade de ar, aquecer a volume constante eleva a pressão. Se o ar puder expandir a pressão constante, o volume aumenta com a temperatura.</pt>
+    <en>In the ideal gas law, p is absolute pressure in Pa, V is volume in m³, n is the amount of gas in mol, R is the universal gas constant and T is absolute temperature in K. For a fixed amount of air, heating at constant volume raises pressure. If the air can expand at constant pressure, its volume increases with temperature.</en>
+    <es>En la ecuación de Clapeyron, p es la presión absoluta en Pa, V es el volumen en m³, n es la cantidad de gas en mol, R es la constante universal de los gases y T es la temperatura absoluta en K. Para una misma cantidad de aire, calentarlo a volumen constante eleva la presión. Si el aire puede expandirse a presión constante, su volumen aumenta con la temperatura.</es>
+  </message>
+  <message id="theory.gas.observe">
+    <pt>Selecione o gás e avance pelos estágios. O deslocador redistribui o mesmo ar entre a base quente e a região fria. A lei vale em cada região com sua temperatura e quantidade de gás. A pressão é comum às duas e o volume total também varia com a membrana. Acompanhe o ponto no gráfico p–V.</pt>
+    <en>Select the gas and step through the stages. The displacer moves the same air between the hot base and the cold region. The law applies to each region at its own temperature and amount of gas. Both share the same pressure, and total volume also changes with the membrane. Follow the point on the p–V plot.</en>
+    <es>Selecciona el gas y avanza por las etapas. El desplazador redistribuye el mismo aire entre la base caliente y la región fría. La ley se aplica en cada región con su temperatura y cantidad de gas. Ambas comparten la presión y el volumen total también varía con la membrana. Sigue el punto en el gráfico p–V.</es>
+  </message>
+  <message id="theory.first.body">
+    <pt>A primeira lei acompanha a energia do gás entre dois estados. ΔU é a variação de sua energia interna, associada ao movimento microscópico das moléculas. Q é o calor líquido recebido pelo gás e W é o trabalho realizado por ele. As três grandezas são medidas em joules.</pt>
+    <en>The first law tracks the gas energy between two states. ΔU is the change in its internal energy, associated with the microscopic motion of its molecules. Q is the net heat received by the gas and W is the work it does. All three quantities are measured in joules.</en>
+    <es>La primera ley sigue la energía del gas entre dos estados. ΔU es la variación de su energía interna, asociada al movimiento microscópico de sus moléculas. Q es el calor neto recibido por el gas y W es el trabajo que realiza. Las tres magnitudes se miden en julios.</es>
+  </message>
+  <message id="theory.first.observe">
+    <pt>Na expansão, o gás realiza trabalho positivo ao mover a membrana. Se receber mais calor do que o trabalho que realiza, sua energia interna aumenta. Na compressão, o volume diminui e o trabalho realizado pelo gás é negativo.</pt>
+    <en>During expansion the gas does positive work as it moves the membrane. If it receives more heat than the work it does, its internal energy increases. During compression the volume decreases and the work done by the gas is negative.</en>
+    <es>Durante la expansión el gas realiza trabajo positivo al mover la membrana. Si recibe más calor que el trabajo que realiza, su energía interna aumenta. En la compresión el volumen disminuye y el trabajo realizado por el gas es negativo.</es>
+  </message>
+  <message id="theory.cycle.body">
+    <pt>Quando o gás volta ao estado inicial, ΔU = 0. Num ciclo entre duas fontes, Qquente é a energia recebida como calor da fonte quente e Qfrio é a energia cedida como calor à fonte fria. Ambas são contadas como magnitudes positivas. A diferença é W, o trabalho líquido do gás por ciclo, em joules.</pt>
+    <en>When the gas returns to its initial state, ΔU = 0. In a cycle between two reservoirs, Qhot is the heat received from the hot reservoir and Qcold is the heat rejected to the cold reservoir. Both are positive magnitudes. Their difference is W, the net work done by the gas per cycle, in joules.</en>
+    <es>Cuando el gas vuelve al estado inicial, ΔU = 0. En un ciclo entre dos focos, Qcaliente es el calor recibido del foco caliente y Qfrío es el calor cedido al foco frío. Ambos se cuentan como magnitudes positivas. Su diferencia es W, el trabajo neto realizado por el gas por ciclo, en julios.</es>
+  </message>
+  <message id="theory.cycle.observe">
+    <pt>Siga uma volta no gráfico p–V. A área orientada do laço fechado é W = ∮ p dV. Durante o aquecimento inicial, o eixo pode completar uma volta enquanto a energia interna do gás ainda varia. Nesse caso, mantenha o termo ΔU no balanço.</pt>
+    <en>Follow one revolution on the p–V plot. The signed area of a closed loop is W = ∮ p dV. During warm-up the shaft can complete a revolution while the internal energy of the gas is still changing. Keep ΔU in the balance in that case.</en>
+    <es>Sigue una vuelta en el gráfico p–V. El área con signo del lazo cerrado es W = ∮ p dV. Durante el calentamiento inicial, el eje puede completar una vuelta mientras la energía interna del gas todavía varía. En ese caso, conserva ΔU en el balance.</es>
+  </message>
+  <message id="theory.efficiency.body">
+    <pt>A eficiência térmica η é a fração do calor recebido da fonte quente que se converte em trabalho líquido no ciclo. Divida W por Qquente usando a mesma unidade de energia. O resultado é adimensional. Multiplique por 100 para expressá-lo em porcentagem.</pt>
+    <en>Thermal efficiency η is the fraction of heat received from the hot reservoir that becomes net work over the cycle. Divide W by Qhot using the same energy unit for both. The result is dimensionless. Multiply by 100 to express it as a percentage.</en>
+    <es>La eficiencia térmica η es la fracción del calor recibido del foco caliente que se convierte en trabajo neto en el ciclo. Divide W por Qcaliente usando la misma unidad de energía para ambos. El resultado es adimensional. Multiplícalo por 100 para expresarlo como porcentaje.</es>
+  </message>
+  <message id="theory.efficiency.observe">
+    <pt>Se o gás recebe 10 J e cede 7 J em um ciclo, produz 3 J de trabalho e sua eficiência é 30%. A segunda lei exige rejeição de calor ao operar em ciclo entre fontes a temperaturas positivas. No motor, o atrito e a resistência da membrana reduzem o trabalho disponível no eixo.</pt>
+    <en>If the gas receives 10 J and rejects 7 J in one cycle, it does 3 J of work and its efficiency is 30%. The second law requires heat rejection for cyclic operation between reservoirs at positive absolute temperatures. In the engine, friction and membrane resistance reduce the work available at the shaft.</en>
+    <es>Si el gas recibe 10 J y cede 7 J en un ciclo, realiza 3 J de trabajo y su eficiencia es del 30%. La segunda ley exige ceder calor al operar en ciclo entre focos a temperaturas absolutas positivas. En el motor, la fricción y la resistencia de la membrana reducen el trabajo disponible en el eje.</es>
+  </message>
+  <message id="theory.carnot.body">
+    <pt>Tf e Tq são as temperaturas absolutas das fontes fria e quente, em kelvin, com Tq maior que Tf. Para o ciclo Stirling ideal e reversível, com regeneração perfeita, η atinge o limite de Carnot. O regenerador armazena calor durante o resfriamento do gás e o devolve durante o aquecimento.</pt>
+    <en>Tf and Tq are the absolute temperatures of the cold and hot reservoirs in kelvins, with Tq greater than Tf. For an ideal reversible Stirling cycle with perfect regeneration, η reaches the Carnot limit. The regenerator stores heat as the gas cools and returns it as the gas warms.</en>
+    <es>Tf y Tq son las temperaturas absolutas de los focos frío y caliente en kelvin, con Tq mayor que Tf. En el ciclo Stirling ideal y reversible, con regeneración perfecta, η alcanza el límite de Carnot. El regenerador almacena calor mientras el gas se enfría y lo devuelve mientras se calienta.</es>
+  </message>
+  <message id="theory.carnot.observe">
+    <pt>Com fontes a 300 K e 400 K, o limite é 25%. Se a fonte fria aquecer até 320 K e a quente permanecer a 400 K, ele cai a 20%. No simulador, experimente retirar a água e acompanhe a rotação. A eficiência real também depende das perdas e das trocas de calor ao longo do ciclo.</pt>
+    <en>With reservoirs at 300 K and 400 K, the limit is 25%. If the cold reservoir warms to 320 K while the hot one stays at 400 K, the limit falls to 20%. Try removing the water in the simulator and watch the rotation. Actual efficiency also depends on losses and on heat transfer throughout the cycle.</en>
+    <es>Con focos a 300 K y 400 K, el límite es del 25%. Si el foco frío se calienta hasta 320 K y el caliente permanece a 400 K, baja al 20%. Prueba a retirar el agua en el simulador y observa la rotación. La eficiencia real también depende de las pérdidas y de los intercambios de calor durante el ciclo.</es>
+  </message>
 </messages>

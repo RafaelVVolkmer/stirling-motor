@@ -31,6 +31,7 @@ pub struct Engine {
     lit: bool,
     water_present: bool,
     inlet: f64,
+    inlet_area: f64,
     load: f64, // viscous brake, N m s/rad
     remainder: f64,
 }
@@ -80,6 +81,7 @@ impl Engine {
             water_present: true,
             load: 0.,
             inlet: 1.,
+            inlet_area: combustion::free_area(1.),
             remainder: 0.,
         })
     }
@@ -215,6 +217,7 @@ impl Engine {
     pub fn set_inlet(&mut self, level: f64) {
         if level.is_finite() {
             self.inlet = level.clamp(0., 1.);
+            self.inlet_area = combustion::free_area(self.inlet);
             if self.inlet == 0. {
                 self.lit = false;
             }

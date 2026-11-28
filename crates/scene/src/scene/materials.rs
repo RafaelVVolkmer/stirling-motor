@@ -525,16 +525,16 @@ pub(super) fn prepare(id: &str, s: &mut Shape) {
     }
 }
 
-pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
+pub(super) fn apply(id: &str, mut s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
     if !actuated(id) {
         return Some(s);
     }
     if id == "/0/68" {
-        let mut tray = (*s).clone();
+        let tray = Arc::make_mut(&mut s);
         tray.cacheable = false;
         tray.f = Arc::new(tray_colors(p.flame_fraction));
         tray.s = tray.f.clone();
-        return Some(Arc::new(tray));
+        return Some(s);
     }
     if let Some(temps) = p.gas_temperatures {
         match group(id) {
@@ -544,7 +544,7 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
                 let hot = part == "11";
                 let temperature = temps[usize::from(!hot)];
                 let strength = ((temperature - 275.) / 120.).clamp(0., 1.);
-                let mut mist = (*s).clone();
+                let mist = Arc::make_mut(&mut s);
                 // The source is a projected vertical strip. Attach its inner
                 // edge to the independently moving wool; the wall end stays put.
                 let path = Arc::make_mut(&mut mist.p)
@@ -578,7 +578,7 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
                 mist.w = 0.;
                 mist.bounds = None;
                 mist.cacheable = false;
-                return Some(Arc::new(mist));
+                return Some(s);
             }
             // The source arrows depict a prescribed isothermal cycle. The
             // experiment reports instantaneous signed heat rates in the inspector.
@@ -593,13 +593,13 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
         return None;
     }
     if id == "/22" {
-        let mut placed = (*s).clone();
+        let placed = Arc::make_mut(&mut s);
         placed.offset_y += p.wool_offset;
         placed.z += p.wool_offset * 1.7;
-        return Some(Arc::new(placed));
+        return Some(s);
     }
     if id == "/23/12" && p.wool_offset.abs() > 1e-9 {
-        let mut rope = (*s).clone();
+        let rope = Arc::make_mut(&mut s);
         rope.cacheable = false;
         rope.bounds = None;
         let curve = Arc::make_mut(&mut rope.p);
@@ -609,7 +609,7 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
                 path.copy_from_slice(&moved);
             }
         }
-        return Some(Arc::new(rope));
+        return Some(s);
     }
     let Some(piece) = id
         .strip_prefix("/25/")
@@ -623,14 +623,15 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
     if drop < 1e-9 && piece == 43 {
         return Some(s);
     }
-    let mut shape = (*s).clone();
+    let shape = Arc::make_mut(&mut s);
     if piece != 43 {
         // Keep the projected ellipse at the foot; only the top of the wax recedes.
-        let base =
-            s.p.iter()
-                .flatten()
-                .map(|v| v[1])
-                .fold(f64::INFINITY, f64::min);
+        let base = shape
+            .p
+            .iter()
+            .flatten()
+            .map(|v| v[1])
+            .fold(f64::INFINITY, f64::min);
         let place = |y: f64| {
             if piece < 42 {
                 base + (y - base) * p.wax_fraction
@@ -653,7 +654,7 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
     } else {
         shape.offset_y = -drop;
     }
-    Some(Arc::new(shape))
+    Some(s)
 }
 
 #[cfg(test)]

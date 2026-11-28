@@ -962,6 +962,13 @@ local function browser_stability(d, url, download)
       end
       d:WEBDRIVER_click("#chapter-count")
       local tray = d:WEBDRIVER_rect("#stage-tray")
+      browser_activate(d, "#theory-toggle")
+      d:WEBDRIVER_has("#theory-dialog[open]")
+      assert(d:WEBDRIVER_count("#theory-dialog details") == 6)
+      browser_activate(d, "#theory-dialog summary")
+      d:WEBDRIVER_has("#theory-dialog details[open]")
+      browser_activate(d, "#theory-dialog form button")
+      d:WEBDRIVER_has("#theory-toggle:focus")
       for _, stage in ipairs({ 10, 3, 0 }) do
          d:WEBDRIVER_click("#stage-" .. stage)
          d:WEBDRIVER_has("#stage-" .. stage .. "[aria-current=step]")

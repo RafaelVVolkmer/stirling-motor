@@ -30,6 +30,7 @@ pub fn start() -> Result<(), JsValue> {
     let mut previous_language = Language::current();
     let mut previous_selection = None::<(Option<String>, Option<usize>, player::InspectorView)>;
     let mut panel_renderer = None;
+    let mut reader = None;
     let mut list_scroll = 0;
     let mut previous_layout = None;
     let document = web_sys::window().unwrap().document().unwrap();
@@ -84,6 +85,9 @@ pub fn start() -> Result<(), JsValue> {
                 request.formula,
                 request.inspector_view,
             );
+            let viewport =
+                reader.get_or_insert_with(|| document.get_element_by_id("formula-scroll").unwrap());
+            let viewport_height = viewport.client_height();
             let panel_state = (
                 selection.clone(),
                 request.panel_width,
@@ -92,10 +96,7 @@ pub fn start() -> Result<(), JsValue> {
                 request.reference_phase,
                 request.elapsed_seconds.to_bits(),
                 request.guided,
-                document
-                    .get_element_by_id("formula-scroll")
-                    .unwrap()
-                    .client_height(),
+                viewport_height,
             );
             if previous_panel.as_ref() != Some(&panel_state) {
                 let panel = panel_renderer.get_or_insert_with(|| {
@@ -107,13 +108,13 @@ pub fn start() -> Result<(), JsValue> {
                     panels::inspector_svg(&request)
                 });
                 let root = document.get_element_by_id("scene-panel").unwrap();
-                let inspector_had_focus = document.active_element().is_some_and(|item| {
-                    item.closest("#scene-panel, #inspector-back")
-                        .ok()
-                        .flatten()
-                        .is_some()
-                });
-                let viewport = document.get_element_by_id("formula-scroll").unwrap();
+                let inspector_had_focus = previous_selection.as_ref() != Some(&selection)
+                    && document.active_element().is_some_and(|item| {
+                        item.closest("#scene-panel, #inspector-back")
+                            .ok()
+                            .flatten()
+                            .is_some()
+                    });
                 let opening = previous_selection.as_ref().is_some_and(|p| {
                     p.0 == selection.0
                         && p.2 == selection.2
@@ -136,7 +137,7 @@ pub fn start() -> Result<(), JsValue> {
                     detail,
                     height.to_bits(),
                     request.panel_width,
-                    viewport.client_height(),
+                    viewport_height,
                     selection.clone(),
                 );
                 if previous_layout.as_ref() != Some(&layout) {

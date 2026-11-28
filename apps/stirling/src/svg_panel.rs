@@ -144,13 +144,17 @@ impl<T: PanelTarget> RetainedPanel<T> {
     }
 }
 
-fn unescape(value: &str) -> String {
+fn unescape(value: &str) -> std::borrow::Cow<'_, str> {
+    if !value.contains('&') {
+        return value.into();
+    }
     value
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
         .replace("&apos;", "'")
         .replace("&amp;", "&")
+        .into()
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -284,7 +288,7 @@ mod tests {
                 .map(|n| {
                     n.attrs
                         .iter()
-                        .map(|(k, v)| (k.to_string(), unescape(v)))
+                        .map(|(k, v)| (k.to_string(), unescape(v).into_owned()))
                         .collect()
                 })
                 .collect();

@@ -66,12 +66,26 @@ impl<'a> Reader<'a> {
     fn list<T>(&mut self, mut item: impl FnMut(&mut Self) -> T) -> Vec<T> {
         (0..self.uint()).map(|_| item(self)).collect()
     }
-    fn shape(&mut self) -> Shape {
+    fn path(&mut self) -> Vec<Point> {
+        let header = self.uint();
+        let count = (header >> 1) as usize;
+        let mut points = Vec::with_capacity(count);
+        for i in 0..count {
+            let point = if header & 1 != 0 && i > 0 && i % 4 == 0 {
+                points[i - 1]
+            } else {
+                self.array()
+            };
+            points.push(point);
+        }
+        points
+    }
+    fn shape(&mut self, palettes: &[Arc<Vec<Color>>]) -> Shape {
         self.prediction.begin_sample();
         Shape {
-            p: Arc::new(self.list(|r| r.list(Self::array))),
-            f: Arc::new(self.list(Self::array)),
-            s: Arc::new(self.list(Self::array)),
+            p: Arc::new(self.list(Self::path)),
+            f: palettes[self.uint() as usize].clone(),
+            s: palettes[self.uint() as usize].clone(),
             g: [self.array(), self.array()],
             w: self.number(),
             z: self.number(),
@@ -104,6 +118,7 @@ pub(super) fn vectors() -> Result<VectorAssets, String> {
     let raw = inflate(include_bytes!(concat!(env!("OUT_DIR"), "/vectors.bin.gz")))?;
     let mut r = Reader::new(&raw);
     let angle_step = r.float();
+    let palettes = r.list(|r| Arc::new(r.list(|r| std::array::from_fn(|_| r.float()))));
     let mut shapes = vec![None; r.uint() as usize];
     let objects = r.list(|r| {
         let id = r.string();
@@ -115,7 +130,7 @@ pub(super) fn vectors() -> Result<VectorAssets, String> {
             let index = r.uint() as i32 - 1;
             samples.resize(samples.len() + len, index);
             if index >= 0 {
-                shapes[index as usize].get_or_insert_with(|| Arc::new(r.shape()));
+                shapes[index as usize].get_or_insert_with(|| Arc::new(r.shape(&palettes)));
             }
         }
         ObjectTrack {
@@ -127,7 +142,7 @@ pub(super) fn vectors() -> Result<VectorAssets, String> {
     r.prediction.begin_track();
     let shapes = shapes
         .into_iter()
-        .map(|s| s.unwrap_or_else(|| Arc::new(r.shape())))
+        .map(|s| s.unwrap_or_else(|| Arc::new(r.shape(&palettes))))
         .collect();
     assert!(r.bytes.is_empty());
     let mut assets = VectorAssets {

@@ -357,30 +357,14 @@ impl Overlay {
     ) -> Result<(), JsValue> {
         let changed_view = self.cutaway != cutaway;
         let dy = pose.wool_offset;
-        if !changed_view
-            && self.previous_angle == Some((angle, dy))
-            && self.previous_selection.as_deref() == selected
-        {
+        let geometry_changed = self.previous_angle != Some((angle, dy));
+        if !changed_view && !geometry_changed && self.previous_selection.as_deref() == selected {
             return Ok(());
         }
         let n = angle.rem_euclid(360.0) / 360.0 * (self.data.frames.len() - 1) as f64;
         let index = n.floor() as usize;
         let next = (index + 1).min(self.data.frames.len() - 1);
         let fraction = n - index as f64;
-        // The steel wool is a procedural fiber mass. Its hit region and
-        // highlighted edge come from that same geometry, not the old can.
-        let mut wool_outline = crate::steel_wool::outline_pixels(angle);
-        for p in &mut wool_outline {
-            p[1] -= 100. * dy;
-        }
-        if wool_outline.len() < 3
-            || wool_outline
-                .iter()
-                .any(|p| !p[0].is_finite() || !p[1].is_finite())
-        {
-            return Err(err("Contorno da palha de aço inválido"));
-        }
-        let wool_path = fmt_path(&wool_outline, &[], 0.0, true, 0.);
         for meta in &self.data.parts {
             let node = &self.nodes[&meta.key];
             let fa = self.data.part(index, &meta.key).unwrap();
@@ -396,7 +380,13 @@ impl Overlay {
                 )?;
                 clip_part(&node.hit, &meta.key, cutaway)?;
             }
-            if !meta.fixed || !self.initialized || changed_view {
+            if !self.initialized
+                || changed_view
+                || (geometry_changed
+                    && !meta.fixed
+                    && exterior.is_none()
+                    && (cutaway || exterior_visible(&meta.key)))
+            {
                 if let Some(surface) = exterior {
                     attr(
                         &node.closed,
@@ -418,7 +408,21 @@ impl Overlay {
                     attr(&node.closed, "d", path)?;
                     attr(&node.open, "d", "")?;
                 } else if meta.key == "displacer" {
-                    attr(&node.closed, "d", &wool_path)?;
+                    // The steel wool is a procedural fiber mass. Its hit region and
+                    // highlighted edge come from that same geometry, not the old can.
+                    let mut wool_outline = crate::steel_wool::outline_pixels(angle);
+                    for p in &mut wool_outline {
+                        p[1] -= 100. * dy;
+                    }
+                    if wool_outline.len() < 3
+                        || wool_outline
+                            .iter()
+                            .any(|p| !p[0].is_finite() || !p[1].is_finite())
+                    {
+                        return Err(err("Contorno da palha de aço inválido"));
+                    }
+                    let wool_path = fmt_path(&wool_outline, &[], 0.0, true, 0.);
+                    attr(&node.closed, "d", wool_path)?;
                     attr(&node.open, "d", "")?;
                 } else if meta.key == "nylon" {
                     let points =
@@ -520,9 +524,7 @@ impl Overlay {
                     "d",
                     paths(&surface.outline, &surface.outline, 0., None),
                 )?;
-            } else if key == "displacer" {
-                attr(&self.selected.outline, "d", &wool_path)?;
-            } else if key == "gas" && cutaway {
+            } else if key == "displacer" || (key == "gas" && cutaway) {
                 attr(
                     &self.selected.outline,
                     "d",

@@ -66,47 +66,59 @@ pub fn shape_bounds(shape: &Shape) -> [f64; 4] {
     b
 }
 
-fn pixel_cells(b: [f64; 4], cell: f64, cols: usize, rows: usize) -> impl Iterator<Item = usize> {
+fn pixel_rows(
+    b: [f64; 4],
+    cell: f64,
+    cols: usize,
+    rows: usize,
+) -> impl Iterator<Item = std::ops::Range<usize>> + Clone {
     let x0 = (b[0] / cell).floor().max(0.) as usize;
     let y0 = (b[1] / cell).floor().max(0.) as usize;
     let x1 = (b[2] / cell).floor().min((cols - 1) as f64);
     let y1 = (b[3] / cell).floor().min((rows - 1) as f64);
-    let empty = !b.iter().all(|v| v.is_finite()) || x1 < 0. || y1 < 0. || x0 >= cols || y0 >= rows;
+    let empty = !b.iter().all(|v| v.is_finite()) || x1 < x0 as f64 || y1 < y0 as f64;
     let (xend, yend) = if empty {
         (x0, y0)
     } else {
         (x1 as usize + 1, y1 as usize + 1)
     };
-    (y0..yend).flat_map(move |y| (x0..xend).map(move |x| y * cols + x))
+    (y0..yend).map(move |y| (y * cols + x0)..(y * cols + xend))
 }
 
 /// Commute only disjoint paint operations. The last group touching each tile
 /// is a barrier: a surface cannot move before anything sharing its footprint.
 /// This joins static surfaces and wool fibers without changing visible depth.
 fn coalesce_paint(shapes: Vec<Arc<Shape>>) -> Vec<Arc<Shape>> {
-    use std::collections::HashMap;
     const COLS: usize = 200;
     const ROWS: usize = 88;
-    let mut barrier = vec![None::<usize>; COLS * ROWS];
-    let mut latest = HashMap::new();
+    // One-based group numbers leave zero for untouched tiles.
+    let mut barrier = vec![0usize; COLS * ROWS];
+    let mut latest = Vec::new();
     let mut groups: Vec<Vec<Arc<Shape>>> = Vec::new();
     for shape in shapes {
         let class = (shape.cacheable, shape.offset_y.to_bits());
-        let bounds = shape_bounds(&shape);
-        let candidate = latest.get(&class).copied().filter(|&group| {
-            pixel_cells(bounds, 8., COLS, ROWS)
-                .all(|i| barrier[i].is_none_or(|previous| previous <= group))
+        let rows = pixel_rows(shape_bounds(&shape), 8., COLS, ROWS);
+        let entry = latest.iter().position(|&(key, _)| key == class);
+        let candidate = entry.map(|i| latest[i].1).filter(|&group| {
+            group == groups.len()
+                || rows
+                    .clone()
+                    .all(|row| barrier[row].iter().all(|&last| last <= group))
         });
         let group = candidate.unwrap_or_else(|| {
             groups.push(Vec::new());
-            let index = groups.len() - 1;
-            latest.insert(class, index);
-            index
+            let group = groups.len();
+            if let Some(i) = entry {
+                latest[i].1 = group;
+            } else {
+                latest.push((class, group));
+            }
+            group
         });
-        for i in pixel_cells(bounds, 8., COLS, ROWS) {
-            barrier[i] = Some(group);
+        for row in rows {
+            barrier[row].fill(group);
         }
-        groups[group].push(shape);
+        groups[group - 1].push(shape);
     }
     groups.into_iter().flatten().collect()
 }
@@ -126,30 +138,18 @@ impl PaintGrid {
             depth: vec![f64::INFINITY; Self::COLS * Self::ROWS],
         }
     }
-    fn cells(b: [f64; 4]) -> impl Iterator<Item = usize> {
-        let x0 = (b[0] / Self::CELL).floor().max(0.) as usize;
-        let y0 = (b[1] / Self::CELL).floor().max(0.) as usize;
-        let x1 = (b[2] / Self::CELL).floor().min((Self::COLS - 1) as f64);
-        let y1 = (b[3] / Self::CELL).floor().min((Self::ROWS - 1) as f64);
-        let empty = !b.iter().all(|v| v.is_finite())
-            || x1 < 0.
-            || y1 < 0.
-            || x0 >= Self::COLS
-            || y0 >= Self::ROWS;
-        let (xend, yend) = if empty {
-            (x0, y0)
-        } else {
-            (x1 as usize + 1, y1 as usize + 1)
-        };
-        (y0..yend).flat_map(move |y| (x0..xend).map(move |x| y * Self::COLS + x))
+    fn rows(bounds: [f64; 4]) -> impl Iterator<Item = std::ops::Range<usize>> {
+        pixel_rows(bounds, Self::CELL, Self::COLS, Self::ROWS)
     }
     fn insert(&mut self, bounds: [f64; 4], depth: f64) {
-        for i in Self::cells(bounds) {
-            self.depth[i] = self.depth[i].min(depth);
+        for row in Self::rows(bounds) {
+            for previous in &mut self.depth[row] {
+                *previous = previous.min(depth);
+            }
         }
     }
     fn precedes(&self, bounds: [f64; 4], depth: f64) -> bool {
-        Self::cells(bounds).any(|i| self.depth[i] <= depth)
+        Self::rows(bounds).any(|row| self.depth[row].iter().any(|&previous| previous <= depth))
     }
 }
 
@@ -587,6 +587,12 @@ fn interpolate(a: &Shape, b: &Shape, t: f64) -> Shape {
             .collect::<Vec<_>>()
             .into()
     };
+    let fill = blend_colors(&a.f, &b.f);
+    let stroke = if Arc::ptr_eq(&a.s, &a.f) && Arc::ptr_eq(&b.s, &b.f) {
+        fill.clone()
+    } else {
+        blend_colors(&a.s, &b.s)
+    };
     Shape {
         p: Arc::new(
             a.p.iter()
@@ -594,8 +600,8 @@ fn interpolate(a: &Shape, b: &Shape, t: f64) -> Shape {
                 .map(|(a, b)| a.iter().zip(b).map(|(&a, &b)| mix_point(a, b, t)).collect())
                 .collect(),
         ),
-        f: blend_colors(&a.f, &b.f),
-        s: blend_colors(&a.s, &b.s),
+        f: fill,
+        s: stroke,
         w: mix(a.w, b.w, t),
         g: [mix_point(a.g[0], b.g[0], t), mix_point(a.g[1], b.g[1], t)],
         z: mix(a.z, b.z, t),
@@ -797,7 +803,7 @@ mod tests {
             let frame = scene.frame(angle);
             let mut depth = vec![f64::NEG_INFINITY; PaintGrid::COLS * PaintGrid::ROWS];
             for shape in frame.all_shapes() {
-                for cell in PaintGrid::cells(shape_bounds(shape)) {
+                for cell in PaintGrid::rows(shape_bounds(shape)).flatten() {
                     assert!(depth[cell] <= shape.z);
                     depth[cell] = shape.z;
                 }
@@ -862,7 +868,7 @@ mod tests {
             // must still see nondecreasing depth, including all wool poses.
             let mut depth = vec![f64::NEG_INFINITY; PaintGrid::COLS * PaintGrid::ROWS];
             for shape in frame.all_shapes() {
-                for cell in PaintGrid::cells(shape_bounds(shape)) {
+                for cell in PaintGrid::rows(shape_bounds(shape)).flatten() {
                     assert!(
                         depth[cell] <= shape.z,
                         "depth inversion at {angle}°, cell {cell}"

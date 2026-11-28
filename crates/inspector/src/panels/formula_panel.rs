@@ -1,5 +1,6 @@
 use super::*;
 use stirling_experiment::quantities::Quantity;
+use stirling_lesson::i18n::Language;
 
 fn math_fit(out: &mut String, x: f64, y: f64, size: f64, width: f64, label: &str, color: &str) {
     math(
@@ -249,6 +250,59 @@ fn equation_row(
     out.push_str("</g>");
     h + if req.formula_expanded { dy } else { 0. }
 }
+#[derive(PartialEq)]
+struct CardLayout {
+    part: &'static str,
+    selected: Option<usize>,
+    expanded: bool,
+    y: f64,
+    width: i32,
+    compact: bool,
+    language: Language,
+}
+
+fn equation_cards(
+    out: &mut String,
+    part: &'static Part,
+    selected: Option<usize>,
+    top: f64,
+    req: &RenderRequest,
+) -> f64 {
+    // The card text and positions depend only on the reader. Keep one layout
+    // while the engine and plots advance, replacing it on navigation or resize.
+    thread_local! {
+        static LAST: std::cell::RefCell<Option<(CardLayout, String, f64)>> = const { std::cell::RefCell::new(None) };
+    }
+    let layout = CardLayout {
+        part: &part.title,
+        selected,
+        expanded: req.formula_expanded,
+        y: top,
+        width: req.panel_width,
+        compact: req.compact,
+        language: Language::current(),
+    };
+    LAST.with_borrow_mut(|last| {
+        if let Some((cached, markup, bottom)) = last
+            && *cached == layout
+        {
+            out.push_str(markup);
+            return *bottom;
+        }
+        let mut markup = String::new();
+        let mut y = top;
+        if let Some(i) = selected {
+            y += equation_row(&mut markup, part, i, y, req, true) + 32.;
+        } else {
+            for i in 0..part.relations.len() {
+                y += equation_row(&mut markup, part, i, y, req, false) + 4.;
+            }
+        }
+        out.push_str(&markup);
+        *last = Some((layout, markup, y));
+        y
+    })
+}
 /// Explain the physical symbols shown on the engine overview.
 pub fn overview_legend() -> String {
     let mut html = String::new();
@@ -345,7 +399,7 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
         esc(key),if compact{"compact"}else{"wide"},request.inspector_view.as_str(),index.map_or_else(||"list".into(),|i|i.to_string()),request.reading.state.elapsed).unwrap();
     let mut y = 16.;
     if let Some(i) = index {
-        y += equation_row(&mut out, part, i, y, request, true) + 32.;
+        y = equation_cards(&mut out, part, index, y, request);
         y += live_plot::draw(&mut out, y, request, relation.result);
         let reading = &request.reading;
         if key == "crank" && i < 2 {
@@ -366,9 +420,7 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
         out.push_str("</g>");
     }
     if index.is_none() {
-        for i in 0..part.relations.len() {
-            y += equation_row(&mut out, part, i, y, request, false) + 4.;
-        }
+        y = equation_cards(&mut out, part, None, y, request);
     }
     out.push_str("</g>");
     (out, (y + 12.).ceil())
@@ -413,7 +465,9 @@ mod localization_tests {
                         svg.contains(&format!("data-time='{:.9}'", request.reading.state.elapsed))
                     );
                     assert!(svg.contains("aria-expanded='false'"));
-                    assert!(legend_html(part, Some(i)).contains(&esc(tr(&relation.effect))));
+                    assert!(
+                        legend_html(part, Some(i)).contains(esc(tr(&relation.effect)).as_ref())
+                    );
                     for width in [320, 660, 930] {
                         request.panel_width = width;
                         request.compact = width < 620;

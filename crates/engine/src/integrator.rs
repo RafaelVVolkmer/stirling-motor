@@ -5,8 +5,8 @@ use std::f64::consts::TAU;
 impl Engine {
     // Keep the sliding direction fixed during a trial that brackets a stop.
     // A step starting at rest can stick or break away under the midpoint drive.
-    fn midpoint(&self, start: &State, dt: f64) -> State {
-        let mid = start.advance(&self.derivative(start), dt * 0.5);
+    fn midpoint(&self, start: &State, initial_rates: &State, dt: f64) -> State {
+        let mid = start.advance(initial_rates, dt * 0.5);
         let slip = if start.omega == 0. {
             mid.omega
         } else {
@@ -19,22 +19,25 @@ impl Engine {
     }
 
     pub(super) fn next_state(&self, dt: f64) -> State {
-        let next = self.midpoint(&self.s, dt);
+        // A bracket changes the trial duration, but each trial starts from
+        // exactly the same state and therefore has the same initial rates.
+        let initial_rates = self.derivative(&self.s);
+        let next = self.midpoint(&self.s, &initial_rates, dt);
         if self.s.omega * next.omega >= 0. {
             return next;
         }
         let (mut lo, mut hi) = (0., dt);
         for _ in 0..32 {
             let t = (lo + hi) * 0.5;
-            if self.midpoint(&self.s, t).omega * self.s.omega > 0. {
+            if self.midpoint(&self.s, &initial_rates, t).omega * self.s.omega > 0. {
                 lo = t;
             } else {
                 hi = t;
             }
         }
-        let mut stopped = self.midpoint(&self.s, hi);
+        let mut stopped = self.midpoint(&self.s, &initial_rates, hi);
         stopped.omega = 0.;
-        self.midpoint(&stopped, dt - hi)
+        self.midpoint(&stopped, &self.derivative(&stopped), dt - hi)
     }
 
     /// Advance a clock tick of at most one second. Fractional steps carry over.

@@ -206,7 +206,8 @@ impl CanvasBackend {
         } else {
             None
         };
-        let stroke = if shape.w > 0. && visible(&shape.s) {
+        let shared_stroke = shape.w > 0. && shape.s == shape.f;
+        let stroke = if shape.w > 0. && !shared_stroke && visible(&shape.s) {
             Some(self.paint(&shape.s, shape.g)?)
         } else {
             None
@@ -214,7 +215,11 @@ impl CanvasBackend {
         self.draw_paint(
             shape,
             fill.as_ref(),
-            stroke.as_ref(),
+            if shared_stroke {
+                fill.as_ref()
+            } else {
+                stroke.as_ref()
+            },
             self.texture(shape)?.as_ref(),
             None,
         );

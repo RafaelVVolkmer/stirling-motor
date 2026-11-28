@@ -15,7 +15,7 @@ impl Engine {
         } else {
             0.
         };
-        let flame = combustion::flame(s, self.lit, self.inlet, &self.params);
+        let flame = combustion::flame(s, self.lit, self.inlet_area, &self.params);
         let torque = (pressure - ATM) * self.params.membrane_area() * link.dy;
         Sample {
             water_present: self.water_present,

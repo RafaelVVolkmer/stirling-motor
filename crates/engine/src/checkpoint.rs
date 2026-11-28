@@ -43,6 +43,7 @@ impl Engine {
             lit: c.lit,
             water_present: c.water_present,
             inlet: c.inlet,
+            inlet_area: crate::combustion::free_area(c.inlet),
             load: c.load,
             remainder: c.remainder,
         };

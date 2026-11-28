@@ -114,14 +114,15 @@ pub(super) fn draw(
         y: Scale::from_values(samples().map(pressure), 0.05),
     };
     let active = sector(r.state.angle.to_degrees());
-    let summary = esc(&message(
+    let summary = message(
         "chart.summary",
         &[
             tr(IDEAL_PHASES[active].0),
             &graph::number(pressure(r)),
             &graph::number(volume(r)),
         ],
-    ));
+    );
+    let summary = esc(&summary);
     write!(out, "<g data-cycle-chart='pv' role='img' aria-label='{summary}' data-phase='{active}' data-time='{}'>",r.state.elapsed).unwrap();
     text(out, left, title_y, size + 1., TEXT, tr("chart.cycle"), true);
     let note = work

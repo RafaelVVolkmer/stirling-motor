@@ -38,12 +38,16 @@ fn reader_font(req: &RenderRequest) -> f64 {
     (14. * 660. / f64::from(req.panel_width.max(1))).clamp(14., 31.)
 }
 
-fn esc(s: &str) -> String {
+fn esc(s: &str) -> std::borrow::Cow<'_, str> {
+    if !s.contains(['&', '<', '>', '"', '\'']) {
+        return s.into();
+    }
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
         .replace('\'', "&apos;")
+        .into()
 }
 
 fn text(out: &mut String, x: f64, y: f64, size: f64, color: &str, label: &str, bold: bool) {

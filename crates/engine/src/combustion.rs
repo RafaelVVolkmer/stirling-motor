@@ -12,14 +12,24 @@ pub(super) struct Flame {
     pub(super) plume_base: f64,
     pub(super) air_flow: f64,
 }
-/// Evaluate oxygen-limited heat release, flame geometry and transfer to the base.
-pub(super) fn flame(s: &State, lit: bool, inlet: f64, params: &crate::PhysicalParameters) -> Flame {
-    // Effective inlet speed combines entrainment in still air with the draft
-    // of the warm support can. The two equal banks of vents act in series.
+/// The two equal banks of vents act in series. Their effective area changes
+/// only when the operator moves the inlet.
+pub(super) fn free_area(inlet: f64) -> f64 {
     let vent_area = (VENTS as f64) * PI * VENT_RADIUS.powi(2);
+    vent_area * inlet / (1. + inlet.powi(2)).sqrt()
+}
+
+/// Evaluate oxygen-limited heat release, flame geometry and transfer to the base.
+pub(super) fn flame(
+    s: &State,
+    lit: bool,
+    free_area: f64,
+    params: &crate::PhysicalParameters,
+) -> Flame {
+    // Effective inlet speed combines entrainment in still air with the draft
+    // of the warm support can.
     let draft =
         (0.16_f64.powi(2) + 2. * G * (-CANDLE_FOOT) * (1. - AMBIENT / s.plume).max(0.)).sqrt();
-    let free_area = vent_area * inlet / (1. + inlet.powi(2)).sqrt();
     let air_flow = 0.62 * free_area * draft * 1.19;
     let burn_rate = if lit {
         (params.burn_rate * ((s.wick - 400.) / 120.).clamp(0., 1.)).min(air_flow * 0.232 / 3.46)
@@ -28,7 +38,13 @@ pub(super) fn flame(s: &State, lit: bool, inlet: f64, params: &crate::PhysicalPa
     };
     let flame_w = burn_rate * PCI * 0.97;
     let wax_height = s.wax.max(0.) / (params.wax_density * PI * CANDLE_RADIUS.powi(2));
-    let free_flame = 0.042 * (burn_rate / params.burn_rate).powf(0.4);
+    let free_flame = if burn_rate == params.burn_rate {
+        0.042
+    } else if burn_rate == 0. {
+        0.
+    } else {
+        0.042 * (burn_rate / params.burn_rate).powf(0.4)
+    };
     let distance = -(CANDLE_FOOT + wax_height);
     // Finite circular receiver, effective point-source coupling at the flame centroid.
     let flame_height = free_flame.min(distance.max(0.));

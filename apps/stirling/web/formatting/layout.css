@@ -36,14 +36,21 @@
 .inspector-tabs button { font-size: clamp(.875rem, 1.1vw, 1.25rem); letter-spacing: .01em; }
 .inspector-tabs button:hover, .legend-toggle:hover { background: var(--surface-raised); }
 .inspector-header :focus-visible, #formula-scroll:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
-:is(#symbol-dialog, #diagram-dialog) { padding: 0; width: min(29rem, calc(100% - 32px)); max-height: min(32rem, 80svh); background: var(--surface); color: var(--ink); border: 1px solid #656565; }
-:is(#symbol-dialog, #diagram-dialog)::backdrop { background: rgb(0 0 0 / 62%); }
+:is(#symbol-dialog, #diagram-dialog, #theory-dialog) { padding: 0; width: min(29rem, calc(100% - 32px)); max-height: min(32rem, 80svh); background: var(--surface); color: var(--ink); border: 1px solid #656565; }
+:is(#symbol-dialog, #diagram-dialog, #theory-dialog)::backdrop { background: rgb(0 0 0 / 62%); }
 .dialog-heading { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid #525252; padding: 8px 16px; }
 .dialog-heading h2 { margin: 0; font-size: 1.25rem; }
 .dialog-heading button { padding-inline: 10px; }
 #legend-content { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; padding: 16px 20px; margin: 0; }
 #legend-content dt { color: var(--work); }
 #legend-content dd { margin: 0; overflow-wrap: anywhere; }
+.theory-sections { padding: 0 20px 16px; line-height: 1.5; }
+.theory-sections h3 { margin: 16px 0 4px; font-size: 1rem; }
+.theory-sections details { border-bottom: 1px solid var(--border); }
+.theory-sections summary { padding: 10px 4px; cursor: pointer; }
+.theory-sections summary:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.theory-sections var { color: var(--link); font-style: normal; }
+.theory-sections p { margin: 0 4px 12px; }
 #event-status { position: absolute; bottom: 100%; z-index: 4; margin: 4px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
 .settings select { max-width: 70%; }
 @media (orientation: landscape) and (max-width: 950px) {
