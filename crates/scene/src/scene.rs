@@ -437,6 +437,7 @@ impl VectorAssets {
         let f = position - i as f64;
         let count = self.moving.as_ref().map_or(self.objects.len(), Vec::len);
         let mut moving = Vec::with_capacity(count + 1800);
+        let mut gas_edges = GasEdges::default();
         for position in 0..count {
             let order = self
                 .moving
@@ -477,13 +478,33 @@ impl VectorAssets {
             {
                 continue;
             }
-            if let Some(p) = pose {
-                if let Some(shape) = materials::apply(&track.id, shape, p) {
-                    moving.push((order, shape));
-                }
+            let shape = if let Some(pose) = pose {
+                let Some(shape) = materials::apply(&track.id, shape, pose) else {
+                    continue;
+                };
+                shape
             } else {
-                moving.push((order, shape));
+                shape
+            };
+            let cell = if track.id.starts_with("/11/") {
+                Some(0)
+            } else if track.id.starts_with("/12/") {
+                Some(1)
+            } else {
+                None
+            };
+            if let Some(cell) = cell
+                && let Some(strip) = shape.p.first().filter(|strip| strip.len() == 16)
+            {
+                // Strips are authored from left to right. Join their outer edges
+                // after applying the very same displacement used for painting.
+                let edges = &mut gas_edges[cell];
+                if edges.is_empty() {
+                    edges.push([strip[0], strip[11]]);
+                }
+                edges.push([strip[3], strip[7]]);
             }
+            moving.push((order, shape));
         }
         if !self.exterior {
             if let Some(p) = pose.filter(|p| p.gas_temperatures.is_some()) {
@@ -528,6 +549,7 @@ impl VectorAssets {
         shapes.extend(fixed.map(|(_, shape)| shape.clone()));
         let shapes = coalesce_paint(shapes);
         Frame {
+            gas_edges,
             degrees,
             shapes: shapes.into(),
             background: background.clone(),
@@ -587,8 +609,12 @@ fn interpolate(a: &Shape, b: &Shape, t: f64) -> Shape {
     }
 }
 
+/// Lower and upper endpoints of each projected gas-strip boundary, hot cell first.
+pub type GasEdges = [Vec<[Point; 2]>; 2];
+
 #[derive(Clone, Debug)]
 pub struct Frame {
+    pub gas_edges: GasEdges,
     pub degrees: f64,
     pub shapes: Arc<Vec<Arc<Shape>>>,
     pub background: Arc<Vec<Arc<Shape>>>,

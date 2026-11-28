@@ -29,7 +29,10 @@ fn snapshot(markup: &str) -> Option<Vec<Node<'_>>> {
         let mut attrs = head.trim_end_matches('/').trim_end();
         let tag_end = attrs.find(char::is_whitespace).unwrap_or(attrs.len());
         let tag = &attrs[..tag_end];
-        if !matches!(tag, "g" | "path" | "circle" | "rect" | "text") {
+        if !matches!(
+            tag,
+            "g" | "path" | "circle" | "rect" | "text" | "foreignObject"
+        ) {
             return None;
         }
         attrs = &attrs[tag_end..];
@@ -51,10 +54,15 @@ fn snapshot(markup: &str) -> Option<Vec<Node<'_>>> {
             attributes.push((name, &attrs[..end]));
             attrs = &attrs[end + 1..];
         }
-        let text = if tag == "text" && !closed {
-            let end = rest.find("</text>")?;
+        let leaf_end = match tag {
+            "text" => Some("</text>"),
+            "foreignObject" => Some("</foreignObject>"),
+            _ => None,
+        };
+        let text = if let Some(close) = leaf_end.filter(|_| !closed) {
+            let end = rest.find(close)?;
             let text = &rest[..end];
-            rest = &rest[end + 7..];
+            rest = &rest[end + close.len()..];
             Some(text)
         } else {
             None
@@ -65,7 +73,7 @@ fn snapshot(markup: &str) -> Option<Vec<Node<'_>>> {
             attrs: attributes,
             text,
         });
-        if !closed && tag != "text" {
+        if !closed && leaf_end.is_none() {
             stack.push(nodes.len() - 1);
         }
     }
@@ -170,7 +178,9 @@ mod browser {
         fn rebuild(&mut self, markup: &str) -> Result<(), JsValue> {
             self.root.set_inner_html(markup);
             // Exclude tspans: a text element's rich content is one leaf value.
-            let nodes = self.root.query_selector_all("g,path,circle,rect,text")?;
+            let nodes = self
+                .root
+                .query_selector_all("g,path,circle,rect,text,foreignObject")?;
             self.elements = (0..nodes.length())
                 .map(|i| nodes.item(i).unwrap().dyn_into())
                 .collect::<Result<Vec<Element>, _>>()?;

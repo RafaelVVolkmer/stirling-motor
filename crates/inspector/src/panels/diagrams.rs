@@ -21,8 +21,10 @@ fn arrow(out: &mut String, a: (f64, f64), b: (f64, f64), color: &str, width: f64
     write!(out,"<path d='M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2}' fill='none' stroke='{color}' stroke-width='{width:.2}'/>",b.0-size*u+4.*v,b.1-size*v-4.*u,b.0,b.1,b.0-size*u-4.*v,b.1-size*v+4.*u).unwrap();
     out.push_str("</g>");
 }
-pub(super) fn wheels(out: &mut String, angle: f64, top: f64, compact: bool) -> f64 {
-    let h = if compact { 478. } else { 400. };
+pub(super) fn wheels(out: &mut String, req: &RenderRequest, top: f64) -> f64 {
+    let angle = req.angle_deg;
+    let compact = req.compact;
+    let h = if compact { 438. } else { 400. };
     text(
         out,
         24.,
@@ -130,22 +132,12 @@ pub(super) fn wheels(out: &mut String, angle: f64, top: f64, compact: bool) -> f
         }
         out.push_str("</g>");
     }
-    for (i, row) in wrap(tr("diagram.axes"), if compact { 46 } else { 84 })
-        .iter()
-        .enumerate()
-    {
-        text(
-            out,
-            24.,
-            top + 365. + i as f64 * if compact { 30. } else { 18. },
-            if compact { 23. } else { 13. },
-            MUTED,
-            row,
-            false,
-        );
-    }
+    let caption = tr("diagram.axes");
     if compact {
-        text(out, 24., top + 456., 23., MUTED, tr("diagram.phase"), false);
+        write!(out, "<foreignObject x='24' y='{}' width='612' height='65' font-size='{}'><div xmlns='http://www.w3.org/1999/xhtml' class='wheel-caption' tabindex='0'>{}</div></foreignObject>", top + 341., reader_font(req), esc(caption)).unwrap();
+        text(out, 24., top + 416., 23., MUTED, tr("diagram.phase"), false);
+    } else {
+        text(out, 24., top + 365., 13., MUTED, caption, false);
     }
     h
 }

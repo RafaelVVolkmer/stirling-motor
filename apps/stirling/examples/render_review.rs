@@ -230,6 +230,7 @@ fn main() {
         let mut sorted: Vec<_> = frame.all_shapes().cloned().collect();
         sorted.sort_by(|a, b| a.z.total_cmp(&b.z));
         let depth_frame = Frame {
+            gas_edges: frame.gas_edges.clone(),
             degrees: angle,
             background: Arc::default(),
             shapes: Arc::new(sorted),
@@ -261,6 +262,7 @@ fn main() {
         let mut depth_order: Vec<_> = frame.all_shapes().cloned().collect();
         depth_order.sort_by(|a, b| a.z.total_cmp(&b.z));
         let reference = Frame {
+            gas_edges: frame.gas_edges.clone(),
             degrees: angle,
             shapes: Arc::new(depth_order),
             background: Arc::default(),

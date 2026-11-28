@@ -30,7 +30,8 @@ fn equation_row(
     };
     let size = reader_font(req);
     let title_size = size * 1.18;
-    let stacked = req.panel_width < 570 || equation.chars().count() > 31;
+    let gas_pressure = relation.result.key == "pressure";
+    let stacked = !gas_pressure && (req.panel_width < 570 || equation.chars().count() > 39);
     let words = if stacked { 555. } else { 240. };
     let titles = wrap(&title, (words / (title_size * 0.56)) as usize);
     let effects = wrap(tr(&relation.effect), (words / (size * 0.52)) as usize);
@@ -93,6 +94,41 @@ fn equation_row(
             false,
         );
         text(out, integral + em * 0.98, eq_y, em, BLUE, "ω(τ) dτ", false);
+    } else if gas_pressure
+        && req.panel_width < 570
+        && let Some((numerator, denominator)) = equation.split_once(" / (")
+        && let Some((lhs, numerator)) = numerator.split_once(" = ")
+    {
+        let em = size.min(26.);
+        text(out, x, eq_y, em, BLUE, &format!("{lhs} ="), false);
+        let left = x + em * 1.9;
+        let right = x + space;
+        centered(
+            out,
+            (left + right) / 2.,
+            eq_y - em * 0.55,
+            em,
+            BLUE,
+            numerator,
+        );
+        line(
+            out,
+            (left, eq_y - em * 0.26),
+            (right, eq_y - em * 0.26),
+            BLUE,
+            1.4,
+            1.,
+        );
+        let denominator = denominator.trim_end_matches(')');
+        let fit = em.min((right - left) / (denominator.chars().count() as f64 * 0.55));
+        centered(
+            out,
+            (left + right) / 2.,
+            eq_y + em * 0.76,
+            fit,
+            BLUE,
+            denominator,
+        );
     } else {
         math_fit(out, x, eq_y, size * 1.5, space, &equation, BLUE);
     }
@@ -118,27 +154,84 @@ fn equation_row(
         }
     )
     .unwrap();
-    let mut paragraphs = Vec::new();
-    if rotation {
-        paragraphs.push(tr("relation.flywheel.rotation.explain").into());
-        paragraphs.push(tr("relation.flywheel.rotation.symbols").into());
-    } else {
-        let mut seen = Vec::new();
-        for q in relation.expression.quantities() {
-            if !seen.contains(&q.key) {
-                paragraphs.push(format!("{} · {} ({})", q.symbol, tr(q.label_key), q.unit));
-                seen.push(q.key);
-            }
-        }
-    }
     let mut body = String::new();
     let mut dy = 12.;
-    for paragraph in &paragraphs {
-        for line in wrap(paragraph, (585. / (size * 0.54)) as usize) {
-            text(&mut body, 34., y + h + dy + size, size, TEXT, &line, false);
+    for row in wrap(tr(&relation.explanation), (582. / (size * 0.56)) as usize) {
+        text(&mut body, 34., y + h + dy + size, size, TEXT, &row, false);
+        dy += leading;
+    }
+    dy += 10.;
+
+    let mut definitions = Vec::new();
+    let mut add = |symbol: &str, meaning: String| {
+        if !definitions.iter().any(|(s, _)| s == symbol) {
+            definitions.push((symbol.to_owned(), meaning));
+        }
+    };
+    for q in relation.expression.quantities() {
+        add(q.symbol, format!("{} ({})", tr(q.label_key), q.unit));
+    }
+    if rotation {
+        for (symbol, key) in [
+            ("θ(t)", "legend.current_angle"),
+            ("θ₀", "legend.initial_angle"),
+            ("τ", "legend.integration_time"),
+        ] {
+            add(symbol, tr(key).into());
+        }
+    }
+    if equation.contains('θ') && !rotation {
+        add("θ", format!("{} (rad)", tr("quantity.angle")));
+    }
+    for (symbol, key) in [
+        ("π", "legend.pi"),
+        ("yd(0)", "legend.height"),
+        ("vd(0)", "legend.velocity"),
+        ("∫", "legend.integral"),
+    ] {
+        if equation.contains(symbol) {
+            add(symbol, tr(key).into());
+        }
+    }
+    if equation.contains("pV̇") {
+        for key in ["pressure", "flow_volume"] {
+            let q = stirling_experiment::quantities::get(key).unwrap();
+            add(q.symbol, format!("{} ({})", tr(q.label_key), q.unit));
+        }
+    }
+    for (notation, key) in [
+        ("dτ", "legend.time_step"),
+        ("dt", "legend.time_step"),
+        ("dV", "legend.volume_step"),
+    ] {
+        if equation.contains('∫') && equation.contains(notation) {
+            add(notation, tr(key).into());
+        }
+    }
+    let col = if req.compact { 120. } else { 94. };
+    for (symbol, meaning) in definitions {
+        math_fit(
+            &mut body,
+            34.,
+            y + h + dy + size,
+            size,
+            col - 12.,
+            &symbol,
+            BLUE,
+        );
+        for row in wrap(&meaning, ((582. - col) / (size * 0.56)) as usize) {
+            text(
+                &mut body,
+                34. + col,
+                y + h + dy + size,
+                size,
+                MUTED,
+                &row,
+                false,
+            );
             dy += leading;
         }
-        dy += if rotation { 9. } else { 2. };
+        dy += 2.;
     }
     rect(
         out,
@@ -269,7 +362,7 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
     }
     if angles {
         out.push_str("<g>");
-        y += diagrams::wheels(&mut out, request.angle_deg, y, compact) + 12.;
+        y += diagrams::wheels(&mut out, request, y) + 12.;
         out.push_str("</g>");
     }
     if index.is_none() {

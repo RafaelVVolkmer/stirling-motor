@@ -211,6 +211,41 @@ mod tests {
         );
     }
     #[test]
+    fn gas_boundaries_follow_the_rendered_strips_when_the_wool_moves_independently() {
+        let scene = super::super::VectorAssets::bundled().unwrap();
+        let pose = crate::Pose::from(&stirling_experiment::Experiment::prepared().reading());
+        for angle in [0., 82.5, 181., 357.5] {
+            let initial = scene.evaluate_pose(angle, Some(pose));
+            let lift = 0.19;
+            let moved = scene.evaluate_pose(
+                angle,
+                Some(crate::Pose {
+                    wool_offset: pose.wool_offset + lift,
+                    ..pose
+                }),
+            );
+            for (cell, rgb) in [[1., 0.24, 0.20], [0.18, 0.56, 1.]].into_iter().enumerate() {
+                let edges = &moved.gas_edges[cell];
+                let strips: Vec<_> = moved
+                    .all_shapes()
+                    .filter(|s| s.f.len() == 4 && s.f[0][..3] == rgb)
+                    .collect();
+                assert_eq!(edges.len(), 15);
+                assert_eq!(strips.len(), edges.len() - 1);
+                for pair in edges.windows(2) {
+                    assert!(strips.iter().any(|s| {
+                        let p = &s.p[0];
+                        pair == [[p[0], p[11]], [p[3], p[7]]]
+                    }));
+                }
+                for (before, after) in initial.gas_edges[cell].iter().zip(edges) {
+                    assert_eq!(after[cell], before[cell]);
+                    assert!((after[1 - cell][1] - before[1 - cell][1] - lift).abs() < 1e-12);
+                }
+            }
+        }
+    }
+    #[test]
     fn tracer_tails_flip_with_flow_and_stay_short_at_rest() {
         for passage in PASSAGES {
             let tail = |speed| {

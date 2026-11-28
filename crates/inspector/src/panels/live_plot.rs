@@ -143,37 +143,77 @@ fn tick(out: &mut String, x: f64, y: f64, size: f64, anchor: &str, v: f64) {
 mod cycle;
 mod time;
 
-fn readings(out: &mut String, top: f64, req: &RenderRequest, size: f64) -> f64 {
+fn readings(
+    out: &mut String,
+    top: f64,
+    req: &RenderRequest,
+    size: f64,
+    q: &Quantity,
+    current: Option<f64>,
+    unit: &str,
+) -> f64 {
     let r = &req.reading;
     let items = [
-        ("chart.speed", r.state.omega, "rad/s"),
-        ("chart.pressure", r.sample.pressure / 1000., "kPa"),
+        (q.key, tr(q.label_key), current, unit),
         (
-            "chart.volume_value",
-            (r.sample.vc + r.sample.vh) * 1e6,
+            "pressure",
+            tr("chart.pressure"),
+            Some(r.sample.pressure / 1000.),
+            "kPa",
+        ),
+        (
+            "volume",
+            tr("chart.volume_value"),
+            Some((r.sample.vc + r.sample.vh) * 1e6),
             "cm³",
         ),
     ];
+    let labels = items.map(|(_, label, _, _)| wrap(label, (187. / (size * 0.54)) as usize));
+    let lines = labels.iter().map(Vec::len).max().unwrap_or(1);
     let value_size = if req.compact {
         (size * 1.85).min(43.)
     } else {
         38.
     };
-    let baseline = top + size + value_size + 10.;
+    let baseline = top + size + (lines - 1) as f64 * size * 1.25 + value_size + 10.;
     let end = baseline + size + 14.;
     out.push_str("<g data-readings='live'>");
-    for (i, (label, value, unit)) in items.iter().enumerate() {
+    for (i, (key, _, value, unit)) in items.into_iter().enumerate() {
         let start = 20. + i as f64 * 620. / 3.;
         if i > 0 {
             line(out, (start, top), (start, end), BORDER, 1., 1.);
         }
-        text(out, start + 10., top + size, size, MUTED, tr(label), false);
-        let number = decimal(format!("{value:.2}"));
+        write!(
+            out,
+            "<g data-reading='{key}' data-value='{}'>",
+            value.map(|v| v.to_string()).unwrap_or_default()
+        )
+        .unwrap();
+        for (j, label) in labels[i].iter().enumerate() {
+            math_fit_label(
+                out,
+                start + 10.,
+                top + size + j as f64 * size * 1.25,
+                size,
+                label,
+            );
+        }
+        let number = match value {
+            Some(v) if i == 0 || key == "pressure" => graph::number(v),
+            Some(v) => decimal(format!("{v:.2}")),
+            None => tr("chart.undefined").into(),
+        };
         math_fit_value(out, start + 10., baseline, value_size, &number);
-        text(out, start + 10., end - 2., size, MUTED, unit, false);
+        math_fit_label(out, start + 10., end - 2., size, unit);
+        out.push_str("</g>");
     }
     out.push_str("</g>");
     end + 20.
+}
+
+fn math_fit_label(out: &mut String, x: f64, y: f64, size: f64, label: &str) {
+    let fit = size.min(185. / (label.chars().count().max(1) as f64 * 0.56));
+    text(out, x, y, fit, MUTED, label, false);
 }
 
 fn math_fit_value(out: &mut String, x: f64, y: f64, size: f64, value: &str) {
@@ -181,19 +221,23 @@ fn math_fit_value(out: &mut String, x: f64, y: f64, size: f64, value: &str) {
     text(out, x, y, fitted, TEXT, value, true);
 }
 
-pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, result: &Quantity) -> f64 {
-    let angular_displacement = result.key == "rotation";
-    let q = if angular_displacement {
-        stirling_experiment::quantities::get("omega").unwrap()
-    } else {
-        result
-    };
+pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, q: &Quantity) -> f64 {
     let data = &req.history;
     let r = &req.reading;
     let size = reader_font(req);
     let stacked = req.panel_width < 560;
     let half = if stacked { 620. } else { 300. };
-    let chart_y = readings(out, top, req, size);
+    let pressure = q.key == "pressure";
+    let unit = if pressure { "kPa" } else { q.unit };
+    let value = |r: &Reading| {
+        if pressure {
+            Some(r.sample.pressure / 1000.)
+        } else {
+            q.value(r)
+        }
+    };
+    let current = value(r);
+    let chart_y = readings(out, top, req, size, q, current, unit);
     line(out, (20., chart_y), (640., chart_y), BORDER, 1., 1.);
     let title_y = chart_y + size + 26.;
     let label = tr(q.label_key);
@@ -212,16 +256,6 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, result: &Qua
         w: half - pad - 8.,
         h: if stacked { 185. + size * 2. } else { 190. },
     };
-    let pressure = q.key == "pressure";
-    let unit = if pressure { "kPa" } else { q.unit };
-    let value = |r: &Reading| {
-        if pressure {
-            Some(r.sample.pressure / 1000.)
-        } else {
-            q.value(r)
-        }
-    };
-    let current = value(r);
     let display = current
         .map(graph::number)
         .unwrap_or_else(|| tr("chart.undefined").into());
@@ -255,24 +289,8 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, result: &Qua
             &[&decimal(format!("{:.2}", r.state.elapsed))],
         ),
     );
-    let axis = if matches!(q.key, "omega" | "pressure" | "volume") {
-        format!("{} ({unit})", q.symbol)
-    } else {
-        format!("{} = {display} {unit}", q.symbol)
-    };
+    let axis = format!("{} ({unit})", q.symbol);
     text(out, bounds.x, axis_y, size * 0.92, MUTED, &axis, false);
-    if angular_displacement {
-        let rotation = r.state.rotation;
-        write!(out, "<g data-result='rotation' data-value='{rotation}'>").unwrap();
-        end_text(
-            out,
-            bounds.x + bounds.w,
-            axis_y,
-            size * 0.91,
-            &format!("Δθ = {}", sample_label(rotation, "rad")),
-        );
-        out.push_str("</g>");
-    }
     let first = data.front().unwrap().state.elapsed;
     let plot = Plot {
         bounds,
@@ -306,31 +324,13 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, result: &Qua
         y: bounds.y + delta,
         ..bounds
     };
-    let mut end = cycle::draw(
+    let end = cycle::draw(
         out,
         req,
         pv,
         (right, title_y + delta, status_y + delta),
         size,
     );
-    if req.inspector_view == InspectorView::Formulas
-        && req.selected.as_deref() == Some("gas")
-        && req.formula != Some(3)
-    {
-        end += size + 10.;
-        text(
-            out,
-            20.,
-            end,
-            size,
-            MUTED,
-            &decimal(format!(
-                "Tq = {:.2} K    Tf = {:.2} K",
-                r.sample.gas_hot, r.sample.gas_cold
-            )),
-            false,
-        );
-    }
     out.push_str("</g>");
     write!(out,"<g id='sample-probe' visibility='hidden' pointer-events='none' aria-hidden='true'><path stroke='{MUTED}' stroke-dasharray='3 3'/><circle r='3.6' fill='{TEAL}'/><rect fill='{TEXT}'/><text font-size='{size}' fill='{BG}'/></g>").unwrap();
     end - top + 16.

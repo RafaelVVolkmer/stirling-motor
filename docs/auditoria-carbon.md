@@ -1,5 +1,18 @@
 # Auditoria da interface do simulador
 
+## Revisão das equações e da seleção dos gases
+
+O detector do Impeccable encontrou dois avisos no HTML e no CSS distribuídos. Um aponta o uso de uma única família tipográfica e o outro, a proximidade entre os tamanhos de texto. Mantivemos a IBM Plex Sans do Carbon. Nos cartões de pressão rasterizados em 320 e 660 px, o peso distingue os valores dos rótulos e o azul identifica as variáveis na coluna do glossário.
+
+| Interação | Verificação |
+|---|---|
+| Selecionar o gás e mover o motor | Em quatro ângulos, um teste deslocou a palha mantendo o eixo parado e comparou as bordas das duas regiões com os vértices das superfícies pintadas. As bordas internas acompanharam a palha e as extremidades opostas mantiveram sua posição. No WASM, o caminho da seleção coincidiu com a área clicável nas cinco etapas verificadas. |
+| Abrir as equações | O teste de interação percorreu as 63 fórmulas dos componentes e as nove relações angulares em português, inglês e espanhol. Em 320, 660 e 930 px, a expansão apresentou a explicação e o glossário. O resultado do primeiro indicador coincidiu com a amostra atual da curva e os outros dois indicadores conservaram pressão e volume. |
+| Ler a equação de pressão | A descrição quebra na coluna da esquerda. A equação ocupa a coluna da direita, com numerador e denominador em linhas separadas no celular. A medição dos textos com a fonte distribuída respeitou os limites das colunas nas larguras verificadas de 320, 570 e 930 px. |
+| Ler a orientação das rodas | A legenda inteira ocupa uma linha. Em telas estreitas a própria legenda permite rolagem horizontal e recebe foco por teclado. |
+
+O WASM compilado foi exercitado em DOM simulado. O ambiente bloqueou a abertura do servidor local do `browser-smoke` com `EPERM`. A rolagem tátil e a renderização no Chromium continuam pendentes de verificação em navegador.
+
 ## Revisão do inspetor a partir de 1.png, 2.png e 3.png
 
 A imagem 2 orientou a leitura da fórmula recolhida. Na imagem 3, a mesma seta abre uma explicação acima dos indicadores. A imagem 1 mostra o painel após a rolagem, com a consulta de uma amostra no gráfico e a referência das fases do ciclo. A implementação usa as amostras do ensaio selecionado. Por isso, os números e o traçado variam com o estado do simulador.

@@ -68,6 +68,7 @@ pub struct Relation {
     pub title: String,
     pub expression: Expression,
     pub effect: String,
+    pub explanation: String,
 }
 impl Catalog {
     pub fn parse(json: &str) -> Result<Self, String> {

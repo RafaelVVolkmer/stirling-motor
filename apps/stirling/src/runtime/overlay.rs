@@ -22,7 +22,7 @@ struct SelectionNodes {
     cd_name: Element,
     cd_zero_name: Element,
 }
-pub(super) struct Overlay {
+pub(crate) struct Overlay {
     pub(super) data: Interaction,
     nodes: BTreeMap<String, PartNodes>,
     selected: SelectionNodes,
@@ -84,6 +84,10 @@ fn paths(a: &[Polyline], b: &[Polyline], fraction: f64, closed: Option<bool>) ->
         }
     }
     result
+}
+
+fn overlay_pixel([x, y]: [f64; 2]) -> [f64; 2] {
+    [800. + 100. * x, 450. - 100. * y]
 }
 
 fn exterior_visible(key: &str) -> bool {
@@ -343,12 +347,13 @@ impl Overlay {
         })
     }
 
-    pub(super) fn update(
+    pub(crate) fn update(
         &mut self,
         angle: f64,
         selected: Option<&str>,
         pose: crate::Pose,
         cutaway: bool,
+        gas_edges: &crate::scene::GasEdges,
     ) -> Result<(), JsValue> {
         let changed_view = self.cutaway != cutaway;
         let dy = pose.wool_offset;
@@ -398,6 +403,19 @@ impl Overlay {
                         "d",
                         paths(&surface.hit, &surface.hit, 0., Some(true)),
                     )?;
+                    attr(&node.open, "d", "")?;
+                } else if meta.key == "gas" && cutaway {
+                    let mut path = String::new();
+                    for edges in gas_edges.iter().filter(|edges| !edges.is_empty()) {
+                        let points: Vec<_> = edges
+                            .iter()
+                            .map(|p| p[1])
+                            .chain(edges.iter().rev().map(|p| p[0]))
+                            .map(overlay_pixel)
+                            .collect();
+                        path.push_str(&fmt_path(&points, &[], 0., true, 0.));
+                    }
+                    attr(&node.closed, "d", path)?;
                     attr(&node.open, "d", "")?;
                 } else if meta.key == "displacer" {
                     attr(&node.closed, "d", &wool_path)?;
@@ -451,7 +469,16 @@ impl Overlay {
                 attr(
                     &node.leader,
                     "d",
-                    if let Some(surface) = exterior {
+                    if meta.key == "gas"
+                        && cutaway
+                        && let Some(&[lo, hi]) = gas_edges[1].iter().rev().nth(1)
+                    {
+                        let mut leader = fa.leader.clone();
+                        if let Some(tip) = leader.last_mut() {
+                            *tip = overlay_pixel([(lo[0] + hi[0]) * 0.5, (lo[1] + hi[1]) * 0.5]);
+                        }
+                        fmt_path(&leader, &[], 0., false, 0.)
+                    } else if let Some(surface) = exterior {
                         fmt_path(&surface.leader, &[], 0., false, 0.)
                     } else {
                         fmt_path(&fa.leader, &fb.leader, fraction, false, tip_dy)
@@ -495,6 +522,15 @@ impl Overlay {
                 )?;
             } else if key == "displacer" {
                 attr(&self.selected.outline, "d", &wool_path)?;
+            } else if key == "gas" && cutaway {
+                attr(
+                    &self.selected.outline,
+                    "d",
+                    self.nodes[key]
+                        .closed
+                        .get_attribute("d")
+                        .unwrap_or_default(),
+                )?;
             } else if key == "nylon" {
                 attr(
                     &self.selected.outline,

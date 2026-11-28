@@ -440,6 +440,31 @@
     <en>Português</en>
     <es>Português</es>
   </message>
+  <message id="legend.current_angle">
+    <pt>Posição angular final, contando as voltas completas (rad)</pt>
+    <en>Final angular position, counting complete revolutions (rad)</en>
+    <es>Posición angular final, contando las vueltas completas (rad)</es>
+  </message>
+  <message id="legend.initial_angle">
+    <pt>Ângulo na partida (rad)</pt>
+    <en>Initial angle (rad)</en>
+    <es>Ángulo inicial (rad)</es>
+  </message>
+  <message id="legend.integration_time">
+    <pt>Instante em que se avalia a velocidade dentro da integral (s)</pt>
+    <en>Time at which velocity is evaluated within the integral (s)</en>
+    <es>Instante en que se evalúa la velocidad dentro de la integral (s)</es>
+  </message>
+  <message id="legend.time_step">
+    <pt>Intervalo infinitesimal de tempo (s)</pt>
+    <en>Infinitesimal time interval (s)</en>
+    <es>Intervalo infinitesimal de tiempo (s)</es>
+  </message>
+  <message id="legend.volume_step">
+    <pt>Variação infinitesimal de volume, positiva na expansão (m³)</pt>
+    <en>Infinitesimal volume change, positive during expansion (m³)</en>
+    <es>Variación infinitesimal de volumen, positiva durante la expansión (m³)</es>
+  </message>
   <message id="legend.height">
     <pt>Altura inicial da palha · m</pt>
     <en>Initial steel wool height · m</en>
@@ -1275,6 +1300,11 @@
     <en>Rigid support velocity</en>
     <es>Velocidad del apoyo rígido</es>
   </message>
+  <message id="relation.angles.cos.explain">
+    <pt>A diferença de altura localiza o pino em relação ao eixo. O sinal de menos corresponde à orientação deste motor, em que o ângulo zero põe o pino abaixo do eixo e o cosseno vale um.</pt>
+    <en>The height difference locates the pin relative to the shaft. The minus sign reflects this engine’s orientation. At zero angle the pin is below the shaft and the cosine equals one.</en>
+    <es>La diferencia de altura sitúa el pasador respecto al eje. El signo menos refleja la orientación de este motor. Con ángulo cero el pasador está por debajo del eje y el coseno vale uno.</es>
+  </message>
   <message id="relation.angles.cos.effect">
     <pt>Subtraia a altura do eixo da altura do pino. Em θ = 0, o pino está um raio abaixo do eixo, então o cosseno vale 1.</pt>
     <en>Subtract the shaft height from the pin height. At θ = 0 the pin is one radius below the shaft, so the cosine equals 1.</en>
@@ -1284,6 +1314,11 @@
     <pt>Cosseno</pt>
     <en>Cosine</en>
     <es>Coseno</es>
+  </message>
+  <message id="relation.angles.cot.explain">
+    <pt>A cotangente divide o cosseno pelo seno. Quando o seno se aproxima de zero, o módulo da razão cresce. Nas posições com seno zero, a cotangente é indefinida.</pt>
+    <en>Cotangent divides cosine by sine. As sine approaches zero the magnitude of the ratio grows. At positions where sine is zero, cotangent is undefined.</en>
+    <es>La cotangente divide el coseno por el seno. Cuando el seno se aproxima a cero, crece el módulo de la razón. En posiciones con seno cero, la cotangente es indefinida.</es>
   </message>
   <message id="relation.angles.cot.effect">
     <pt>A cotangente fica indefinida quando o seno se anula.</pt>
@@ -1295,6 +1330,11 @@
     <en>Cotangent</en>
     <es>Cotangente</es>
   </message>
+  <message id="relation.angles.csc.explain">
+    <pt>A cossecante é o inverso do seno. Tem o mesmo sinal que ele e cresce em módulo quando o seno se aproxima de zero. Com seno zero, a cossecante é indefinida.</pt>
+    <en>Cosecant is the reciprocal of sine. It has the same sign and grows in magnitude as sine approaches zero. At zero sine, cosecant is undefined.</en>
+    <es>La cosecante es la inversa del seno. Tiene el mismo signo y crece en magnitud cuando el seno se aproxima a cero. Con seno cero, la cosecante es indefinida.</es>
+  </message>
   <message id="relation.angles.csc.effect">
     <pt>A cossecante tem polos onde o seno é zero.</pt>
     <en>The cosecant has poles where the sine is zero.</en>
@@ -1305,6 +1345,11 @@
     <en>Cosecant</en>
     <es>Cosecante</es>
   </message>
+  <message id="relation.angles.degrees.explain">
+    <pt>Meia volta corresponde a π radianos ou 180 graus. Multiplicar o ângulo em radianos por essa razão muda a unidade e conserva a posição do eixo.</pt>
+    <en>Half a turn equals π radians or 180 degrees. Multiplying the angle in radians by this conversion factor changes its unit and preserves the shaft position.</en>
+    <es>Media vuelta equivale a π radianes o 180 grados. Multiplicar el ángulo en radianes por este factor cambia la unidad y conserva la posición del eje.</es>
+  </message>
   <message id="relation.angles.degrees.effect">
     <pt>O ângulo exibido acompanha a posição instantânea do eixo.</pt>
     <en>The displayed angle follows the instantaneous shaft position.</en>
@@ -1314,6 +1359,11 @@
     <pt>Orientação do CD</pt>
     <en>Disc orientation</en>
     <es>Orientación del CD</es>
+  </message>
+  <message id="relation.angles.identity.explain">
+    <pt>Seno e cosseno são as projeções de um raio de comprimento um. Pelo teorema de Pitágoras, a soma dos quadrados das projeções vale um em qualquer posição da manivela.</pt>
+    <en>Sine and cosine are the projections of a unit radius. By the Pythagorean theorem, the sum of their squares is one at every crank position.</en>
+    <es>Seno y coseno son las proyecciones de un radio de longitud uno. Por el teorema de Pitágoras, la suma de sus cuadrados es uno en cualquier posición de la manivela.</es>
   </message>
   <message id="relation.angles.identity.effect">
     <pt>As projeções são componentes de um vetor unitário.</pt>
@@ -1335,6 +1385,11 @@
     <en>Central crank</en>
     <es>Manivela central</es>
   </message>
+  <message id="relation.angles.sec.explain">
+    <pt>A secante é o inverso do cosseno. Tem o mesmo sinal que ele e cresce em módulo quando o cosseno se aproxima de zero. Com cosseno zero, a secante é indefinida.</pt>
+    <en>Secant is the reciprocal of cosine. It has the same sign and grows in magnitude as cosine approaches zero. At zero cosine, secant is undefined.</en>
+    <es>La secante es la inversa del coseno. Tiene el mismo signo y crece en magnitud cuando el coseno se aproxima a cero. Con coseno cero, la secante es indefinida.</es>
+  </message>
   <message id="relation.angles.sec.effect">
     <pt>A secante tem polos onde o cosseno é zero.</pt>
     <en>The secant has poles where the cosine is zero.</en>
@@ -1345,6 +1400,11 @@
     <en>Secant</en>
     <es>Secante</es>
   </message>
+  <message id="relation.angles.sin.explain">
+    <pt>O deslocamento lateral do pino dividido pelo raio dá o seno do ângulo. Ao cruzar o eixo vertical, o pino troca de lado e o seno muda de sinal.</pt>
+    <en>Lateral pin displacement divided by radius gives the sine of the angle. As the pin crosses the vertical axis, it changes sides and the sine changes sign.</en>
+    <es>El desplazamiento lateral del pasador dividido por el radio da el seno del ángulo. Al cruzar el eje vertical, el pasador cambia de lado y el seno cambia de signo.</es>
+  </message>
   <message id="relation.angles.sin.effect">
     <pt>A projeção lateral do pino acompanha o seno.</pt>
     <en>The pin’s lateral projection follows the sine.</en>
@@ -1354,6 +1414,11 @@
     <pt>Seno e projeção</pt>
     <en>Sine and projection</en>
     <es>Seno y proyección</es>
+  </message>
+  <message id="relation.angles.tan.explain">
+    <pt>A tangente compara a projeção do seno com a do cosseno. Perto de um quarto de volta, o cosseno se aproxima de zero e o módulo da tangente cresce. Com cosseno zero, ela é indefinida.</pt>
+    <en>Tangent compares the sine projection with the cosine projection. Near a quarter turn, cosine approaches zero and tangent grows in magnitude. At zero cosine, tangent is undefined.</en>
+    <es>La tangente compara la proyección del seno con la del coseno. Cerca de un cuarto de vuelta, el coseno se aproxima a cero y el módulo de la tangente crece. Con coseno cero, es indefinida.</es>
   </message>
   <message id="relation.angles.tan.effect">
     <pt>A tangente fica indefinida quando o cosseno se anula.</pt>
@@ -1370,6 +1435,11 @@
     <en>Back to equations for {0}</en>
     <es>Volver a las ecuaciones de {0}</es>
   </message>
+  <message id="relation.candle.chemical.explain">
+    <pt>Cada quilograma de cera libera a energia indicada pelo poder calorífico inferior. Multiplicá-la pela massa que queima por segundo dá a energia química liberada por segundo.</pt>
+    <en>Each kilogram of wax releases the energy specified by its lower heating value. Multiplying by the mass burned per second gives the chemical energy released per second.</en>
+    <es>Cada kilogramo de cera libera la energía indicada por su poder calorífico inferior. Multiplicarla por la masa que arde por segundo da la energía química liberada por segundo.</es>
+  </message>
   <message id="relation.candle.chemical.effect">
     <pt>O consumo de parafina determina a energia química liberada por segundo.</pt>
     <en>Wax consumption sets the chemical energy released per second.</en>
@@ -1379,6 +1449,11 @@
     <pt>Potência química</pt>
     <en>Chemical power</en>
     <es>Potencia química</es>
+  </message>
+  <message id="relation.candle.flame.explain">
+    <pt>O modelo atribui à chama 97% da potência química da cera consumida. Apagar a vela interrompe a queima e zera essa potência, enquanto a base ainda pode ceder o calor que armazenou.</pt>
+    <en>The model assigns 97% of the chemical power of burning wax to the flame. Extinguishing the candle ends combustion and drops flame power to zero while the base can still release stored heat.</en>
+    <es>El modelo atribuye a la llama el 97% de la potencia química de la cera consumida. Apagar la vela interrumpe la combustión y anula esa potencia, mientras la base aún puede ceder el calor almacenado.</es>
   </message>
   <message id="relation.candle.flame.effect">
     <pt>A queima depende da alimentação pelo pavio e do oxigênio disponível.</pt>
@@ -1390,6 +1465,11 @@
     <en>Flame power</en>
     <es>Potencia de la llama</es>
   </message>
+  <message id="relation.candle.fuel_energy.explain">
+    <pt>A área sob a curva de potência química acumula a energia da cera já consumida. Depois que a chama apaga, a potência cai a zero e o total deixa de crescer.</pt>
+    <en>The area under the chemical power curve accumulates the energy from wax already burned. Once the flame goes out, power drops to zero and the total stops growing.</en>
+    <es>El área bajo la curva de potencia química acumula la energía de la cera ya consumida. Al apagarse la llama, la potencia cae a cero y el total deja de crecer.</es>
+  </message>
   <message id="relation.candle.fuel_energy.effect">
     <pt>O acumulador começa na preparação do ensaio selecionado.</pt>
     <en>Energy accumulates from the preparation of the selected run.</en>
@@ -1399,6 +1479,11 @@
     <pt>Energia consumida</pt>
     <en>Energy consumed</en>
     <es>Energía consumida</es>
+  </message>
+  <message id="relation.candle.wax.explain">
+    <pt>A área circular da vela multiplicada pela altura de cera restante dá seu volume. Multiplicar pela densidade converte esse volume em massa, que diminui conforme a vela queima.</pt>
+    <en>The candle’s circular area times the remaining wax height gives its volume. Multiplying by density converts volume to mass, which decreases as the candle burns.</en>
+    <es>El área circular de la vela multiplicada por la altura de cera restante da su volumen. Multiplicar por la densidad convierte ese volumen en masa, que disminuye al arder la vela.</es>
   </message>
   <message id="relation.candle.wax.effect">
     <pt>A coluna de cera perde altura durante a queima.</pt>
@@ -1410,6 +1495,11 @@
     <en>Remaining wax</en>
     <es>Cera restante</es>
   </message>
+  <message id="relation.cap.accel.explain">
+    <pt>Mesmo com giro uniforme, a geometria da manivela faz a membrana acelerar e inverter o movimento. O segundo termo acrescenta o efeito de o próprio eixo acelerar ou frear.</pt>
+    <en>Even at constant shaft speed, crank geometry makes the diaphragm accelerate and reverse. The second term adds the effect of the shaft itself speeding up or slowing down.</en>
+    <es>Incluso con giro uniforme, la geometría de la manivela hace que la membrana acelere e invierta el movimiento. El segundo término añade el efecto de acelerar o frenar el propio eje.</es>
+  </message>
   <message id="relation.cap.accel.effect">
     <pt>A curvatura da biela e a aceleração do eixo contribuem para a aceleração da membrana.</pt>
     <en>Rod geometry and shaft acceleration both contribute to diaphragm acceleration.</en>
@@ -1419,6 +1509,11 @@
     <pt>Aceleração da tampa</pt>
     <en>Cap acceleration</en>
     <es>Aceleración de la tapa</es>
+  </message>
+  <message id="relation.cap.moving_force.explain">
+    <pt>Acelerar a massa ligada à tampa exige uma força proporcional à massa e à aceleração vertical. Quando a aceleração inverte o sentido, a força resultante também inverte.</pt>
+    <en>Accelerating the mass attached to the cap requires a force proportional to both mass and vertical acceleration. Reversing acceleration reverses the net force.</en>
+    <es>Acelerar la masa unida a la tapa requiere una fuerza proporcional a la masa y a la aceleración vertical. Cuando la aceleración cambia de sentido, también cambia la fuerza resultante.</es>
   </message>
   <message id="relation.cap.moving_force.effect">
     <pt>A massa móvel reúne tampa e membrana no balanço vertical.</pt>
@@ -1440,6 +1535,11 @@
     <en>Load per rod</en>
     <es>Carga por biela</es>
   </message>
+  <message id="relation.cap.stroke.explain">
+    <pt>O curso medido parte da altura de referência. Subtrair essa altura da posição atual dá o deslocamento vertical da membrana em relação à referência.</pt>
+    <en>Travel is measured from a reference height. Subtracting that height from the current position gives the diaphragm’s vertical displacement relative to the reference.</en>
+    <es>La carrera se mide desde una altura de referencia. Restar esa altura de la posición actual da el desplazamiento vertical de la membrana respecto a la referencia.</es>
+  </message>
   <message id="relation.cap.stroke.effect">
     <pt>A tampa acompanha a região central da membrana.</pt>
     <en>The cap follows the centre of the diaphragm.</en>
@@ -1449,6 +1549,11 @@
     <pt>Elevação da tampa</pt>
     <en>Cap rise</en>
     <es>Elevación de la tapa</es>
+  </message>
+  <message id="relation.chamber.cold_heat.explain">
+    <pt>A parede fria fornece calor ao gás quando está mais quente que ele. Se o gás estiver mais quente, o sinal se inverte. Uma área maior ou um coeficiente de troca maior intensifica a transferência.</pt>
+    <en>The cold wall supplies heat to the gas when it is warmer than the gas. When the gas is warmer, the sign reverses. A larger area or transfer coefficient increases the heat flow for the same temperature difference.</en>
+    <es>La pared fría cede calor al gas cuando está más caliente que él. Si el gas está más caliente, se invierte el signo. Una mayor área o un mayor coeficiente de intercambio intensifican la transferencia.</es>
   </message>
   <message id="relation.chamber.cold_heat.effect">
     <pt>O sinal positivo representa calor da parede para o gás.</pt>
@@ -1460,6 +1565,11 @@
     <en>Wall and cold gas</en>
     <es>Pared y gas frío</es>
   </message>
+  <message id="relation.chamber.cold_mol.explain">
+    <pt>A carga total permanece no motor. Subtrair os mols que estão na região quente dá os que ainda ocupam a região fria, inclusive quando o fluxo se inverte.</pt>
+    <en>The total charge stays in the engine. Subtracting the moles in the hot region gives the amount in the cold region, including when flow reverses.</en>
+    <es>La carga total permanece en el motor. Restar los moles de la región caliente da los que ocupan la región fría, incluso cuando se invierte el flujo.</es>
+  </message>
   <message id="relation.chamber.cold_mol.effect">
     <pt>A distribuição de mols muda quando o ar atravessa a palha.</pt>
     <en>The distribution of moles changes as air passes through the wool.</en>
@@ -1469,6 +1579,11 @@
     <pt>Gás da região fria</pt>
     <en>Gas in the cold region</en>
     <es>Gas en la región fría</es>
+  </message>
+  <message id="relation.chamber.delta_p.explain">
+    <pt>A membrana recebe a pressão do gás por dentro e a atmosférica por fora. A diferença é positiva quando o gás empurra para fora e é zero quando as pressões se equilibram.</pt>
+    <en>The diaphragm experiences gas pressure inside and atmospheric pressure outside. The difference is positive when the gas pushes outward and zero when the pressures balance.</en>
+    <es>La membrana recibe la presión del gas por dentro y la atmosférica por fuera. La diferencia es positiva cuando el gas empuja hacia fuera y es cero cuando las presiones se equilibran.</es>
   </message>
   <message id="relation.chamber.delta_p.effect">
     <pt>O lado externo da membrana está à pressão ambiente.</pt>
@@ -1490,6 +1605,11 @@
     <en>Diaphragm load</en>
     <es>Carga sobre la membrana</es>
   </message>
+  <message id="relation.chamber.hot_net.explain">
+    <pt>Multiplicar a capacidade térmica da base pela variação de temperatura por segundo dá a potência que ela acumula. Uma base que esfria tem potência líquida negativa.</pt>
+    <en>Multiplying base heat capacity by its temperature change per second gives the net power it stores. A cooling base has negative net power.</en>
+    <es>Multiplicar la capacidad térmica de la base por su cambio de temperatura por segundo da la potencia neta que almacena. Una base que se enfría tiene potencia neta negativa.</es>
+  </message>
   <message id="relation.chamber.hot_net.effect">
     <pt>A capacidade térmica da chapa converte a taxa de temperatura em potência.</pt>
     <en>The sheet’s heat capacity converts temperature change per second into power.</en>
@@ -1499,6 +1619,11 @@
     <pt>Energia na base</pt>
     <en>Energy in the base</en>
     <es>Energía en la base</es>
+  </message>
+  <message id="relation.cold.bath_power.explain">
+    <pt>Enquanto houver água, multiplicar a capacidade térmica do banho por sua taxa de aquecimento dá a potência líquida absorvida. Um banho que esfria apresenta valor negativo.</pt>
+    <en>While water is present, bath heat capacity times its warming rate gives net absorbed power. A cooling bath has a negative value.</en>
+    <es>Mientras haya agua, multiplicar la capacidad térmica del baño por su ritmo de calentamiento da la potencia neta absorbida. Un baño que se enfría presenta un valor negativo.</es>
   </message>
   <message id="relation.cold.bath_power.effect">
     <pt>Água e camisa compartilham uma temperatura e trocam calor com o ambiente.</pt>
@@ -1510,6 +1635,11 @@
     <en>Water and jacket</en>
     <es>Agua y camisa</es>
   </message>
+  <message id="relation.cold.water_heat.explain">
+    <pt>A referência de energia é a água à temperatura ambiente. Com a mesma quantidade de água, dobrar a diferença de temperatura dobra a energia armazenada em relação ao ambiente. Retirar a água remove essa reserva do modelo.</pt>
+    <en>Water at ambient temperature sets the energy reference. For the same amount of water, doubling the temperature difference doubles the energy stored relative to ambient. Removing the water removes this store from the model.</en>
+    <es>El agua a temperatura ambiente fija la referencia de energía. Con la misma cantidad de agua, duplicar la diferencia de temperatura duplica la energía almacenada respecto al ambiente. Al retirar el agua desaparece esa reserva del modelo.</es>
+  </message>
   <message id="relation.cold.water_heat.effect">
     <pt>A energia é expressa em relação à água na temperatura ambiente.</pt>
     <en>Energy is measured relative to water at ambient temperature.</en>
@@ -1519,6 +1649,11 @@
     <pt>Energia da água</pt>
     <en>Water energy</en>
     <es>Energía del agua</es>
+  </message>
+  <message id="relation.cold.water_in.explain">
+    <pt>O coeficiente de troca entre parede e água vale 320 W/(m²·K) no modelo. Uma área maior ou uma parede mais quente que a água aumenta a potência recebida pelo banho. A troca com a água cessa quando ela é retirada.</pt>
+    <en>The model uses a wall-to-water heat transfer coefficient of 320 W/(m²·K). A larger area or a larger wall temperature excess increases the power entering the bath. This transfer ends when the water is removed.</en>
+    <es>El modelo usa un coeficiente de intercambio entre pared y agua de 320 W/(m²·K). Una mayor área o una mayor diferencia de temperatura a favor de la pared aumenta la potencia que recibe el baño. Este intercambio cesa al retirar el agua.</es>
   </message>
   <message id="relation.cold.water_in.effect">
     <pt>O coeficiente de película adotado vale 320 W/(m²·K).</pt>
@@ -1530,6 +1665,11 @@
     <en>Heat flow to water</en>
     <es>Calor hacia el agua</es>
   </message>
+  <message id="relation.cold.water_rate.explain">
+    <pt>A potência líquida recebida pelo banho determina quanto sua temperatura sobe por segundo. Com a mesma potência, uma capacidade térmica maior faz a temperatura variar mais devagar.</pt>
+    <en>Net power entering the bath sets its temperature rise per second. At the same power, a larger heat capacity makes its temperature change more slowly.</en>
+    <es>La potencia neta que recibe el baño determina cuánto sube su temperatura por segundo. Con la misma potencia, una mayor capacidad térmica hace que su temperatura cambie más despacio.</es>
+  </message>
   <message id="relation.cold.water_rate.effect">
     <pt>A capacidade térmica finita determina a rapidez do aquecimento.</pt>
     <en>Finite heat capacity determines how quickly the system heats up.</en>
@@ -1539,6 +1679,11 @@
     <pt>Variação da temperatura</pt>
     <en>Temperature change</en>
     <es>Variación de temperatura</es>
+  </message>
+  <message id="relation.crank.force.explain">
+    <pt>A pressão interna empurra a membrana de um lado e a atmosfera empurra do outro. A diferença entre elas, multiplicada pela área, determina o módulo e o sentido da força.</pt>
+    <en>Internal pressure pushes on one face of the diaphragm and the atmosphere pushes on the other. Their difference times the area sets the magnitude and direction of the force.</en>
+    <es>La presión interna empuja una cara de la membrana y la atmósfera empuja la otra. La diferencia multiplicada por el área determina la magnitud y el sentido de la fuerza.</es>
   </message>
   <message id="relation.crank.force.effect">
     <pt>A atmosfera pressiona o lado externo da membrana.</pt>
@@ -1550,6 +1695,11 @@
     <en>Gas force</en>
     <es>Fuerza del gas</es>
   </message>
+  <message id="relation.crank.phase.explain">
+    <pt>A segunda manivela está um quarto de volta à frente da primeira. Quando o eixo gira, os dois ângulos avançam juntos e conservam essa defasagem.</pt>
+    <en>The second crank leads the first by a quarter turn. As the shaft turns, both angles advance together and keep this offset.</en>
+    <es>La segunda manivela está un cuarto de vuelta por delante de la primera. Al girar el eje, ambos ángulos avanzan juntos y conservan ese desfase.</es>
+  </message>
   <message id="relation.crank.phase.effect">
     <pt>As duas manivelas laterais acompanham o eixo. A central adianta um quarto de volta.</pt>
     <en>Both side cranks follow the shaft. The central crank leads by a quarter turn.</en>
@@ -1559,6 +1709,11 @@
     <pt>Fases das manivelas</pt>
     <en>Crank phases</en>
     <es>Fases de las manivelas</es>
+  </message>
+  <message id="relation.crank.pinz.explain">
+    <pt>O seno projeta o raio da manivela no eixo lateral. O pino alcança um raio de distância do centro a um quarto de volta e cruza o centro lateral meio giro depois de partir do zero.</pt>
+    <en>The sine projects the crank radius onto the lateral axis. The pin reaches one radius from the centre at a quarter turn and crosses the centreline again at half a turn.</en>
+    <es>El seno proyecta el radio de la manivela sobre el eje lateral. El pasador llega a un radio del centro al cuarto de vuelta y vuelve a cruzar la línea central a la media vuelta.</es>
   </message>
   <message id="relation.crank.pinz.effect">
     <pt>A projeção lateral muda de sinal a cada meia volta.</pt>
@@ -1570,6 +1725,11 @@
     <en>Pin projection</en>
     <es>Proyección del pasador</es>
   </message>
+  <message id="relation.crank.power.explain">
+    <pt>Para o mesmo torque, dobrar a velocidade angular dobra a potência. O produto é positivo quando o torque favorece o giro e negativo quando se opõe a ele.</pt>
+    <en>For a given torque, doubling angular speed doubles power. The product is positive when torque assists rotation and negative when it opposes rotation.</en>
+    <es>Con el mismo par, duplicar la velocidad angular duplica la potencia. El producto es positivo cuando el par favorece el giro y negativo cuando se opone a él.</es>
+  </message>
   <message id="relation.crank.power.effect">
     <pt>O sinal indica o sentido da troca de energia entre gás e mecanismo.</pt>
     <en>The sign shows which way energy flows between the gas and the mechanism.</en>
@@ -1579,6 +1739,11 @@
     <pt>Potência indicada</pt>
     <en>Indicated power</en>
     <es>Potencia indicada</es>
+  </message>
+  <message id="relation.crank.torque.explain">
+    <pt>A força da membrana produz mais torque onde a altura muda mais por radiano de giro. Nos pontos mortos, essa variação é zero e a mesma força não gera torque.</pt>
+    <en>The diaphragm force produces more torque where its height changes more per radian. At dead centre that change is zero, so the same force produces no torque.</en>
+    <es>La fuerza de la membrana produce más par donde su altura cambia más por radián. En los puntos muertos ese cambio es cero y la misma fuerza no genera par.</es>
   </message>
   <message id="relation.crank.torque.effect">
     <pt>A força do gás atua sobre a membrana. O braço efetivo varia com a orientação da biela.</pt>
@@ -1590,6 +1755,11 @@
     <en>Indicated torque</en>
     <es>Par indicado</es>
   </message>
+  <message id="relation.displacer.hot_mol.explain">
+    <pt>Pela lei dos gases ideais, um volume quente maior contém mais mols à mesma pressão e temperatura. Mantidos pressão e volume, uma temperatura absoluta maior corresponde a menos mols nessa região.</pt>
+    <en>By the ideal gas law, a larger hot volume contains more moles at the same pressure and temperature. At fixed pressure and volume, a higher absolute temperature corresponds to fewer moles in this region.</en>
+    <es>Según la ley del gas ideal, un volumen caliente mayor contiene más moles a la misma presión y temperatura. A presión y volumen fijos, una temperatura absoluta mayor corresponde a menos moles en esa región.</es>
+  </message>
   <message id="relation.displacer.hot_mol.effect">
     <pt>A transferência de gás entre as células conserva a carga total.</pt>
     <en>Gas transfer between cells preserves the total gas charge.</en>
@@ -1599,6 +1769,11 @@
     <pt>Gás na região quente</pt>
     <en>Gas in the hot region</en>
     <es>Gas en la región caliente</es>
+  </message>
+  <message id="relation.displacer.matrix_delta.explain">
+    <pt>Subtrair a temperatura da extremidade fria da temperatura da extremidade quente mede o desnível térmico na palha. O resultado chega a zero quando as duas extremidades estão à mesma temperatura.</pt>
+    <en>Subtracting the cold-end temperature from the hot-end temperature measures the temperature difference across the wool. It reaches zero when both ends have the same temperature.</en>
+    <es>Restar la temperatura del extremo frío de la del extremo caliente mide la diferencia térmica en la lana. El resultado llega a cero cuando los dos extremos están a la misma temperatura.</es>
   </message>
   <message id="relation.displacer.matrix_delta.effect">
     <pt>As duas faces do regenerador armazenam calor separadamente.</pt>
@@ -1620,6 +1795,11 @@
     <en>Height above the bottom</en>
     <es>Altura sobre el fondo</es>
   </message>
+  <message id="relation.displacer.wool_ke.explain">
+    <pt>A energia de translação da palha é proporcional à sua massa. Dobrar sua velocidade quadruplica a energia, tanto na subida quanto na descida.</pt>
+    <en>The wool’s translational kinetic energy is proportional to its mass. Doubling its speed quadruples the energy whether the wool is rising or falling.</en>
+    <es>La energía cinética de traslación de la lana es proporcional a su masa. Duplicar su rapidez cuadruplica la energía tanto al subir como al bajar.</es>
+  </message>
   <message id="relation.displacer.wool_ke.effect">
     <pt>O deslocador pode se mover mesmo quando o eixo está quase parado.</pt>
     <en>The displacer can move even when the shaft is nearly still.</en>
@@ -1629,6 +1809,11 @@
     <pt>Energia de translação</pt>
     <en>Translational energy</en>
     <es>Energía de traslación</es>
+  </message>
+  <message id="relation.displacer.wool_v.explain">
+    <pt>A área sob a curva de aceleração fornece a mudança de velocidade desde a partida. Somá-la à velocidade inicial dá a velocidade atual da palha.</pt>
+    <en>The area under the acceleration curve gives the change in velocity since startup. Adding it to the initial velocity gives the current wool velocity.</en>
+    <es>El área bajo la curva de aceleración da el cambio de velocidad desde el arranque. Sumado a la velocidad inicial, da la velocidad actual de la lana.</es>
   </message>
   <message id="relation.displacer.wool_v.effect">
     <pt>A velocidade responde às forças sobre a palha.</pt>
@@ -1640,6 +1825,11 @@
     <en>Steel wool velocity</en>
     <es>Velocidad de la lana</es>
   </message>
+  <message id="relation.flywheel.inertia_eq.explain">
+    <pt>O eixo também precisa acelerar a massa que sobe e desce. Sua contribuição cresce com o quadrado do deslocamento da membrana por radiano e desaparece nos pontos mortos.</pt>
+    <en>The shaft also has to accelerate the reciprocating mass. Its contribution grows with the square of diaphragm travel per radian and vanishes at dead centre.</en>
+    <es>El eje también debe acelerar la masa que sube y baja. Su contribución crece con el cuadrado del recorrido de la membrana por radián y se anula en los puntos muertos.</es>
+  </message>
   <message id="relation.flywheel.inertia_eq.effect">
     <pt>A tampa e a membrana contribuem para a inércia do mecanismo.</pt>
     <en>The cap and diaphragm contribute to the mechanism’s inertia.</en>
@@ -1649,6 +1839,11 @@
     <pt>Inércia equivalente</pt>
     <en>Equivalent inertia</en>
     <es>Inercia equivalente</es>
+  </message>
+  <message id="relation.flywheel.kinetic.explain">
+    <pt>Dobrar a velocidade angular quadruplica a energia armazenada no volante. Inverter o sentido do giro conserva essa energia se o módulo da velocidade for o mesmo.</pt>
+    <en>Doubling angular speed quadruples the energy stored in the flywheel. Reversing rotation preserves that energy if the speed has the same magnitude.</en>
+    <es>Duplicar la velocidad angular cuadruplica la energía almacenada en el volante. Invertir el giro conserva esa energía si la rapidez es la misma.</es>
   </message>
   <message id="relation.flywheel.kinetic.effect">
     <pt>A energia cinética usa a velocidade angular deste instante.</pt>
@@ -1660,6 +1855,11 @@
     <en>Shaft and disc energy</en>
     <es>Energía del eje y del CD</es>
   </message>
+  <message id="relation.flywheel.rim.explain">
+    <pt>Todos os pontos do CD giram pelo mesmo ângulo. Um ponto mais distante do eixo percorre um arco maior no mesmo tempo e tem maior velocidade tangencial.</pt>
+    <en>Every point on the disc turns through the same angle. A point farther from the shaft covers a longer arc in the same time and has a higher tangential speed.</en>
+    <es>Todos los puntos del disco giran el mismo ángulo. Un punto más alejado del eje recorre un arco mayor en el mismo tiempo y tiene mayor velocidad tangencial.</es>
+  </message>
   <message id="relation.flywheel.rim.effect">
     <pt>A borda percorre um arco proporcional ao raio do CD.</pt>
     <en>The rim travels an arc proportional to the disc radius.</en>
@@ -1669,6 +1869,11 @@
     <pt>Velocidade da borda</pt>
     <en>Rim speed</en>
     <es>Velocidad del borde</es>
+  </message>
+  <message id="relation.flywheel.rim_acc.explain">
+    <pt>Quando o eixo ganha ou perde velocidade, a velocidade tangencial da borda também muda. Para a mesma aceleração angular, um raio maior amplia essa mudança por segundo.</pt>
+    <en>When the shaft speeds up or slows down, the tangential velocity of its rim changes too. For the same angular acceleration, a larger radius increases that change per second.</en>
+    <es>Cuando el eje acelera o frena, también cambia la velocidad tangencial del borde. Con la misma aceleración angular, un radio mayor amplía ese cambio por segundo.</es>
   </message>
   <message id="relation.flywheel.rim_acc.effect">
     <pt>A aceleração angular determina a componente tangencial na borda.</pt>
@@ -1690,6 +1895,11 @@
     <en>Angular displacement</en>
     <es>Desplazamiento angular</es>
   </message>
+  <message id="relation.gas.efficiency.explain">
+    <pt>A razão compara o trabalho entregue ao freio com a energia química consumida no mesmo intervalo. Multiplicar por cem expressa a fração em porcentagem. Antes do consumo de combustível, a razão é indefinida.</pt>
+    <en>The ratio compares work delivered to the brake with chemical energy consumed over the same interval. Multiplying by one hundred expresses the fraction as a percentage. Before fuel is consumed the ratio is undefined.</en>
+    <es>La razón compara el trabajo entregado al freno con la energía química consumida durante el mismo intervalo. Multiplicar por cien expresa la fracción en porcentaje. Antes de consumir combustible la razón es indefinida.</es>
+  </message>
   <message id="relation.gas.efficiency.effect">
     <pt>Razão acumulada desde a partida. Energia inicial e calor armazenado também podem alimentar o freio. Requer consumo de combustível.</pt>
     <en>This ratio accumulates from startup and requires fuel consumption. Initial energy and stored heat can also supply the brake.</en>
@@ -1699,6 +1909,11 @@
     <pt>Combustível e freio</pt>
     <en>Fuel and brake</en>
     <es>Combustible y freno</es>
+  </message>
+  <message id="relation.gas.energy_rate.explain">
+    <pt>A energia interna cresce quando o gás recebe calor mais depressa do que realiza trabalho. Durante a compressão, o trabalho realizado sobre o gás também pode aumentar sua energia interna.</pt>
+    <en>Internal energy rises when heat enters the gas faster than the gas does work. During compression, work done on the gas can also increase its internal energy.</en>
+    <es>La energía interna crece cuando el gas recibe calor más deprisa de lo que realiza trabajo. Durante la compresión, el trabajo realizado sobre el gas también puede aumentar su energía interna.</es>
   </message>
   <message id="relation.gas.energy_rate.effect">
     <pt>A variação de energia inclui calor líquido e trabalho de fronteira com pressão absoluta.</pt>
@@ -1710,6 +1925,11 @@
     <en>First law</en>
     <es>Primera ley</es>
   </message>
+  <message id="relation.gas.moles.explain">
+    <pt>O motor é fechado. Cada mol que passa da região fria para a quente aumenta uma parcela e reduz a outra na mesma medida, conservando a quantidade total.</pt>
+    <en>The engine is sealed. Each mole passing from the cold region to the hot one increases one term and decreases the other equally, conserving the total amount.</en>
+    <es>El motor está sellado. Cada mol que pasa de la región fría a la caliente aumenta una parte y reduce la otra en igual medida, conservando la cantidad total.</es>
+  </message>
   <message id="relation.gas.moles.effect">
     <pt>A carga permanece selada enquanto o gás passa pela palha.</pt>
     <en>The charge stays sealed as gas passes through the wool.</en>
@@ -1719,6 +1939,11 @@
     <pt>Carga de gás</pt>
     <en>Gas charge</en>
     <es>Carga de gas</es>
+  </message>
+  <message id="relation.gas.pressure.explain">
+    <pt>O mesmo gás ocupa duas regiões à mesma pressão. Com volumes e quantidade total de gás fixos, aquecer uma região eleva a pressão comum. Com temperaturas fixas, aumentar um dos volumes reduz a pressão.</pt>
+    <en>The same gas occupies two regions at a common pressure. With fixed volumes and a fixed total amount of gas, heating either region raises the pressure. At fixed temperatures, enlarging either volume lowers it.</en>
+    <es>El mismo gas ocupa dos regiones a una presión común. Con volúmenes y cantidad total de gas fijos, calentar una región eleva la presión. A temperaturas fijas, aumentar uno de los volúmenes la reduce.</es>
   </message>
   <message id="relation.gas.pressure.effect">
     <pt>Volumes e temperaturas das duas regiões determinam a pressão comum.</pt>
@@ -1730,6 +1955,11 @@
     <en>Gas pressure</en>
     <es>Presión del gas</es>
   </message>
+  <message id="relation.gas.work.explain">
+    <pt>A expansão soma trabalho e a compressão o subtrai. Em um ciclo fechado, a área orientada entre esses dois caminhos no gráfico pressão–volume fornece o trabalho líquido do gás por volta.</pt>
+    <en>Expansion adds work and compression subtracts it. In a closed cycle, the signed area between those paths on the pressure–volume plot gives the net work done by the gas per turn.</en>
+    <es>La expansión suma trabajo y la compresión lo resta. En un ciclo cerrado, el área con signo entre ambos caminos en el gráfico presión–volumen da el trabajo neto del gas por vuelta.</es>
+  </message>
   <message id="relation.gas.work.effect">
     <pt>A trajetória pressão–volume percorre as amostras em ordem temporal. As temperaturas podem mudar ao longo de uma volta.</pt>
     <en>The pressure–volume trace follows the samples in time order. Temperatures can change during a revolution.</en>
@@ -1739,6 +1969,11 @@
     <pt>Trabalho de fronteira</pt>
     <en>Boundary work</en>
     <es>Trabajo de frontera</es>
+  </message>
+  <message id="relation.hot.hot_heat.explain">
+    <pt>Uma base mais quente que o gás fornece calor a ele. Para a mesma diferença de temperatura, dobrar a resistência térmica reduz pela metade a potência transferida.</pt>
+    <en>A base warmer than the gas supplies heat to it. At the same temperature difference, doubling thermal resistance halves the transferred power.</en>
+    <es>Una base más caliente que el gas le cede calor. Con la misma diferencia de temperatura, duplicar la resistencia térmica reduce a la mitad la potencia transferida.</es>
   </message>
   <message id="relation.hot.hot_heat.effect">
     <pt>O sentido da troca depende das temperaturas deste instante.</pt>
@@ -1760,6 +1995,11 @@
     <en>Net heat storage rate</en>
     <es>Potencia térmica almacenada</es>
   </message>
+  <message id="relation.hot.hot_rate.explain">
+    <pt>O saldo de potência na base faz sua temperatura variar. Para a mesma potência líquida, uma base de maior capacidade térmica leva mais tempo para aquecer ou esfriar um grau.</pt>
+    <en>Net power at the base changes its temperature. For the same net power, a base with greater heat capacity takes longer to warm up or cool down by one degree.</en>
+    <es>El balance de potencia en la base cambia su temperatura. Con la misma potencia neta, una base de mayor capacidad térmica tarda más en calentarse o enfriarse un grado.</es>
+  </message>
   <message id="relation.hot.hot_rate.effect">
     <pt>A taxa responde à chama, à condução e às trocas com gás e ambiente.</pt>
     <en>The rate depends on the flame, conduction and heat exchange with the gas and surroundings.</en>
@@ -1769,6 +2009,11 @@
     <pt>Aquecimento da base</pt>
     <en>Base heating</en>
     <es>Calentamiento de la base</es>
+  </message>
+  <message id="relation.hot.hot_resistance.explain">
+    <pt>O produto da área pelo coeficiente de troca mede a facilidade com que o calor passa da base ao gás. Sua inversa é a resistência térmica. Dobrar a área reduz essa resistência à metade.</pt>
+    <en>Area times the transfer coefficient measures how readily heat passes from the base to the gas. Its reciprocal is thermal resistance. Doubling the area halves that resistance.</en>
+    <es>El producto del área por el coeficiente de intercambio mide la facilidad con que el calor pasa de la base al gas. Su inversa es la resistencia térmica. Duplicar el área reduce esa resistencia a la mitad.</es>
   </message>
   <message id="relation.hot.hot_resistance.effect">
     <pt>A película limita a troca entre a base e o gás.</pt>
@@ -1780,6 +2025,11 @@
     <en>Film resistance</en>
     <es>Resistencia de película</es>
   </message>
+  <message id="relation.lower_shell.oxygen.explain">
+    <pt>O modelo considera que 23,2% da massa de ar admitida é oxigênio. Dobrar a vazão de ar dobra a massa de oxigênio disponível por segundo.</pt>
+    <en>The model takes oxygen to be 23.2% of the incoming air by mass. Doubling airflow doubles the mass of oxygen available each second.</en>
+    <es>El modelo considera que el oxígeno constituye el 23,2% de la masa de aire admitida. Duplicar el caudal de aire duplica la masa de oxígeno disponible por segundo.</es>
+  </message>
   <message id="relation.lower_shell.oxygen.effect">
     <pt>A fração mássica de oxigênio limita a queima.</pt>
     <en>The oxygen mass fraction limits combustion.</en>
@@ -1789,6 +2039,11 @@
     <pt>Oxigênio admitido</pt>
     <en>Oxygen intake</en>
     <es>Oxígeno admitido</es>
+  </message>
+  <message id="relation.lower_shell.stand_power.explain">
+    <pt>A capacidade térmica do suporte converte sua taxa de aquecimento em potência líquida acumulada. Se a temperatura cai, o suporte perde energia e a potência é negativa.</pt>
+    <en>The stand’s heat capacity converts its warming rate into net stored power. If temperature falls, the stand loses energy and the power is negative.</en>
+    <es>La capacidad térmica del soporte convierte su ritmo de calentamiento en potencia neta acumulada. Si baja la temperatura, el soporte pierde energía y la potencia es negativa.</es>
   </message>
   <message id="relation.lower_shell.stand_power.effect">
     <pt>Os gases da vela aquecem a lata perfurada, que troca calor com a base e o ambiente.</pt>
@@ -1800,6 +2055,11 @@
     <en>Support energy</en>
     <es>Energía del soporte</es>
   </message>
+  <message id="relation.lower_shell.stand_rate.explain">
+    <pt>Dividir a potência líquida pela capacidade térmica dá a variação de temperatura do suporte por segundo. Quando as perdas superam o calor recebido, a temperatura cai.</pt>
+    <en>Dividing net power by heat capacity gives the stand’s temperature change per second. When losses exceed incoming heat, the temperature falls.</en>
+    <es>Dividir la potencia neta por la capacidad térmica da el cambio de temperatura del soporte por segundo. Cuando las pérdidas superan el calor recibido, la temperatura baja.</es>
+  </message>
   <message id="relation.lower_shell.stand_rate.effect">
     <pt>A capacidade da chapa determina a variação da sua temperatura.</pt>
     <en>The sheet’s heat capacity determines how its temperature changes.</en>
@@ -1809,6 +2069,11 @@
     <pt>Aquecimento da lata</pt>
     <en>Can heating</en>
     <es>Calentamiento de la lata</es>
+  </message>
+  <message id="relation.lower_shell.vent_area.explain">
+    <pt>A área de cada furo circular cresce com o quadrado do raio. O número de furos dá a área total e a fração de abertura determina quanto dessa área deixa o ar passar.</pt>
+    <en>Each circular hole’s area grows with the square of its radius. The hole count gives the total area, and the opening fraction determines how much of that area admits air.</en>
+    <es>El área de cada orificio circular crece con el cuadrado del radio. El número de orificios da el área total y la fracción de apertura determina qué parte deja pasar aire.</es>
   </message>
   <message id="relation.lower_shell.vent_area.effect">
     <pt>A admissão regula a área aberta do banco de furos.</pt>
@@ -1820,6 +2085,11 @@
     <en>Vent area</en>
     <es>Área de ventilación</es>
   </message>
+  <message id="relation.nylon.extension.explain">
+    <pt>O fio estica quando a altura imposta pelo mecanismo supera a altura da palha. Se houver folga, a diferença seria negativa e o máximo com zero dá extensão nula.</pt>
+    <en>The line stretches when the height imposed by the linkage exceeds the wool height. With slack, the difference would be negative, so taking the maximum with zero gives zero extension.</en>
+    <es>El hilo se estira cuando la altura impuesta por el mecanismo supera la altura de la lana. Con holgura, la diferencia sería negativa y el máximo con cero da una extensión nula.</es>
+  </message>
   <message id="relation.nylon.extension.effect">
     <pt>A altura da guia define o limite do fio sem alongamento.</pt>
     <en>Guide height sets the limit for the unstretched cord.</en>
@@ -1829,6 +2099,11 @@
     <pt>Alongamento do nylon</pt>
     <en>Nylon extension</en>
     <es>Alargamiento del nailon</es>
+  </message>
+  <message id="relation.nylon.rel_v.explain">
+    <pt>A derivada da altura imposta pelo fio dá a velocidade desse limite. Se o limite sobe mais depressa que a palha, a diferença de alturas aumenta.</pt>
+    <en>The time derivative of the height imposed by the line gives the velocity of that limit. If the limit rises faster than the wool, the height difference grows.</en>
+    <es>La derivada temporal de la altura impuesta por el hilo da la velocidad de ese límite. Si el límite sube más deprisa que la lana, crece la diferencia de alturas.</es>
   </message>
   <message id="relation.nylon.rel_v.effect">
     <pt>O amortecimento depende do movimento relativo entre a guia e a palha.</pt>
@@ -1840,6 +2115,11 @@
     <en>Relative velocity</en>
     <es>Velocidad relativa</es>
   </message>
+  <message id="relation.nylon.tension.explain">
+    <pt>Com o fio esticado, a extensão gera uma força elástica e a velocidade relativa contribui pelo amortecimento. O máximo com zero impede que o fio empurre a palha. Com folga, a tração é zero.</pt>
+    <en>When the line is stretched, extension produces an elastic force and relative velocity contributes through damping. Taking the maximum with zero prevents the line from pushing the wool. A slack line has zero tension.</en>
+    <es>Con el hilo estirado, la extensión genera una fuerza elástica y la velocidad relativa contribuye por amortiguamiento. El máximo con cero impide que el hilo empuje la lana. Con holgura, la tensión es cero.</es>
+  </message>
   <message id="relation.nylon.tension.effect">
     <pt>Com alongamento positivo aplica-se a expressão. Com fio frouxo a tração é zero.</pt>
     <en>The expression applies when the cord stretches. Tension is zero when it goes slack.</en>
@@ -1850,6 +2130,11 @@
     <en>Transmitted tension</en>
     <es>Tensión transmitida</es>
   </message>
+  <message id="relation.nylon.wool.explain">
+    <pt>Cada intervalo de tempo acrescenta à altura inicial o deslocamento da palha nesse intervalo. A velocidade positiva soma altura e a negativa a reduz.</pt>
+    <en>Each time interval adds the wool’s displacement during that interval to its starting height. Positive velocity adds height and negative velocity subtracts it.</en>
+    <es>Cada intervalo añade a la altura inicial el desplazamiento de la lana durante ese tiempo. La velocidad positiva aumenta la altura y la negativa la reduce.</es>
+  </message>
   <message id="relation.nylon.wool.effect">
     <pt>A palha tem movimento próprio e pode afastar-se do limite do fio.</pt>
     <en>The steel wool moves independently and can move away from the cord limit.</en>
@@ -1859,6 +2144,11 @@
     <pt>Posição do deslocador</pt>
     <en>Displacer position</en>
     <es>Posición del desplazador</es>
+  </message>
+  <message id="relation.nylon.wool_force.explain">
+    <pt>A força resultante tem o sentido da aceleração da palha. Uma massa maior exige mais força para produzir a mesma variação de velocidade por segundo.</pt>
+    <en>Net force points in the direction of the wool’s acceleration. A larger mass needs more force to produce the same change in velocity per second.</en>
+    <es>La fuerza resultante tiene el sentido de la aceleración de la lana. Una masa mayor requiere más fuerza para producir el mismo cambio de velocidad por segundo.</es>
   </message>
   <message id="relation.nylon.wool_force.effect">
     <pt>Peso, tração, arrasto e contato determinam a aceleração.</pt>
@@ -1875,6 +2165,11 @@
     <en>{0}. {1}: open charts</en>
     <es>{0}. {1}: abrir gráficas</es>
   </message>
+  <message id="relation.piston.area.explain">
+    <pt>A área circular cresce com o quadrado do raio. Dobrar o raio quadruplica a superfície sobre a qual a diferença de pressão exerce força.</pt>
+    <en>The circular area grows with the square of the radius. Doubling the radius quadruples the surface on which the pressure difference exerts force.</en>
+    <es>El área circular crece con el cuadrado del radio. Duplicar el radio cuadruplica la superficie sobre la que actúa la diferencia de presión.</es>
+  </message>
   <message id="relation.piston.area.effect">
     <pt>O raio efetivo estima a área central carregada pela tampa.</pt>
     <en>The effective radius estimates the central area loaded by the cap.</en>
@@ -1884,6 +2179,11 @@
     <pt>Área efetiva</pt>
     <en>Effective area</en>
     <es>Área efectiva</es>
+  </message>
+  <message id="relation.piston.force.explain">
+    <pt>Cada unidade de área recebe a mesma diferença de pressão. Dobrar a área dobra a força total, e inverter a diferença de pressão inverte o sentido da força.</pt>
+    <en>Each unit of area experiences the same pressure difference. Doubling the area doubles the total force, and reversing the pressure difference reverses the force.</en>
+    <es>Cada unidad de área recibe la misma diferencia de presión. Duplicar el área duplica la fuerza total e invertir la diferencia de presión invierte la fuerza.</es>
   </message>
   <message id="relation.piston.force.effect">
     <pt>Uma pressão interna abaixo da atmosférica inverte a força.</pt>
@@ -1895,6 +2195,11 @@
     <en>Pressure force</en>
     <es>Fuerza de presión</es>
   </message>
+  <message id="relation.piston.indicated.explain">
+    <pt>A área sob a curva de potência indicada ao longo do tempo dá o trabalho indicado acumulado. Intervalos com potência negativa descontam trabalho do total.</pt>
+    <en>The area under the indicated power curve over time gives the accumulated indicated work. Intervals of negative power subtract work from the total.</en>
+    <es>El área bajo la curva de potencia indicada a lo largo del tiempo da el trabajo indicado acumulado. Los intervalos de potencia negativa restan trabajo al total.</es>
+  </message>
   <message id="relation.piston.indicated.effect">
     <pt>A integral acumula o trabalho transmitido pelo gás ao mecanismo desde a partida.</pt>
     <en>The integral tracks work transferred from the gas to the mechanism since startup.</en>
@@ -1904,6 +2209,11 @@
     <pt>Trabalho manométrico</pt>
     <en>Gauge-pressure work</en>
     <es>Trabajo manométrico</es>
+  </message>
+  <message id="relation.piston.power.explain">
+    <pt>Quando a força e a velocidade da membrana têm o mesmo sentido, a pressão fornece potência ao mecanismo. Em sentidos opostos, o mecanismo devolve energia ao gás.</pt>
+    <en>When diaphragm force and velocity point in the same direction, pressure delivers power to the mechanism. When they oppose each other, the mechanism returns energy to the gas.</en>
+    <es>Cuando la fuerza y la velocidad de la membrana tienen el mismo sentido, la presión entrega potencia al mecanismo. En sentidos opuestos, el mecanismo devuelve energía al gas.</es>
   </message>
   <message id="relation.piston.power.effect">
     <pt>A potência instantânea também pode ser calculada no eixo.</pt>
@@ -1915,6 +2225,11 @@
     <en>Diaphragm power</en>
     <es>Potencia en la membrana</es>
   </message>
+  <message id="relation.piston.volume.explain">
+    <pt>Somar os espaços quente e frio dá o volume ocupado pelo gás. Transferir volume de uma região para a outra, em quantidades iguais, conserva a soma. O movimento da membrana altera o total.</pt>
+    <en>Adding the hot and cold spaces gives the volume occupied by the gas. Transferring equal amounts of volume between regions preserves the sum. Diaphragm motion changes the total.</en>
+    <es>Sumar los espacios caliente y frío da el volumen ocupado por el gas. Transferir la misma cantidad de volumen de una región a otra conserva la suma. El movimiento de la membrana cambia el total.</es>
+  </message>
   <message id="relation.piston.volume.effect">
     <pt>A membrana varia o volume total. A palha redistribui o gás entre regiões.</pt>
     <en>The diaphragm changes total volume. The wool redistributes gas between regions.</en>
@@ -1924,6 +2239,11 @@
     <pt>Volume do gás</pt>
     <en>Gas volume</en>
     <es>Volumen del gas</es>
+  </message>
+  <message id="relation.upper_shell.bearing_opposite.explain">
+    <pt>O eixo e o mancal exercem forças um sobre o outro. As componentes verticais têm a mesma intensidade e sentidos opostos, como indica o sinal de menos.</pt>
+    <en>The shaft and bearing exert forces on each other. Their vertical components have equal magnitudes and opposite directions, as shown by the minus sign.</en>
+    <es>El eje y el cojinete ejercen fuerzas uno sobre otro. Sus componentes verticales tienen la misma magnitud y sentidos opuestos, como indica el signo menos.</es>
   </message>
   <message id="relation.upper_shell.bearing_opposite.effect">
     <pt>O esforço recebido pelo suporte tem sentido oposto à reação no conjunto.</pt>
@@ -1935,6 +2255,11 @@
     <en>Support reaction</en>
     <es>Reacción del soporte</es>
   </message>
+  <message id="relation.upper_shell.brake_power.explain">
+    <pt>O freio retira energia nos dois sentidos de rotação. Para o mesmo ajuste de freio, dobrar a velocidade angular quadruplica a potência dissipada.</pt>
+    <en>The brake removes energy in either direction of rotation. At the same brake setting, doubling angular speed quadruples dissipated power.</en>
+    <es>El freno extrae energía en ambos sentidos de giro. Con el mismo ajuste de freno, duplicar la velocidad angular cuadruplica la potencia disipada.</es>
+  </message>
   <message id="relation.upper_shell.brake_power.effect">
     <pt>O freio viscoso retira energia em ambos os sentidos de rotação.</pt>
     <en>The viscous brake removes energy in both directions of rotation.</en>
@@ -1944,6 +2269,11 @@
     <pt>Carga aplicada ao eixo</pt>
     <en>Applied shaft load</en>
     <es>Carga aplicada al eje</es>
+  </message>
+  <message id="relation.upper_shell.zero.explain">
+    <pt>A carcaça está presa à bancada e define a referência para medir o movimento das peças. Sua velocidade nessa referência é zero em todas as fases.</pt>
+    <en>The shell is fixed to the bench and sets the reference for measuring the motion of the parts. Its velocity in that reference frame is zero in every phase.</en>
+    <es>La carcasa está fija al banco y define la referencia para medir el movimiento de las piezas. Su velocidad en esa referencia es cero en todas las fases.</es>
   </message>
   <message id="relation.upper_shell.zero.effect">
     <pt>A montagem fixa os mancais no espaço.</pt>
@@ -1955,6 +2285,11 @@
     <en>Fixed support</en>
     <es>Soporte fijo</es>
   </message>
+  <message id="relation.wires.height.explain">
+    <pt>A raiz fornece a projeção vertical da biela. Subtraí-la da altura do pino localiza a membrana abaixo dele, mesmo quando a biela está inclinada.</pt>
+    <en>The square root gives the vertical projection of the rod. Subtracting it from pin height locates the diaphragm below the pin even when the rod tilts.</en>
+    <es>La raíz da la proyección vertical de la biela. Al restarla de la altura del pasador se obtiene la posición de la membrana por debajo de él, incluso con la biela inclinada.</es>
+  </message>
   <message id="relation.wires.height.effect">
     <pt>A junta inferior acompanha a geometria da biela.</pt>
     <en>The lower joint follows the rod geometry.</en>
@@ -1964,6 +2299,11 @@
     <pt>Altura da membrana</pt>
     <en>Diaphragm height</en>
     <es>Altura de la membrana</es>
+  </message>
+  <message id="relation.wires.incline.explain">
+    <pt>O desvio lateral dividido pelo comprimento da biela dá o seno da inclinação. O arco seno recupera o ângulo e conserva o sinal do lado para o qual a biela inclina.</pt>
+    <en>Lateral offset divided by rod length gives the sine of its tilt. The inverse sine recovers the angle and keeps the sign of the side toward which the rod leans.</en>
+    <es>El desplazamiento lateral dividido por la longitud de la biela da el seno de su inclinación. El arco seno recupera el ángulo y conserva el signo del lado hacia el que se inclina.</es>
   </message>
   <message id="relation.wires.incline.effect">
     <pt>O desvio lateral inclina o arame em relação à vertical.</pt>
@@ -1975,6 +2315,11 @@
     <en>Rod inclination</en>
     <es>Inclinación de la biela</es>
   </message>
+  <message id="relation.wires.rod.explain">
+    <pt>A separação vertical e o desvio lateral das extremidades formam os catetos de um triângulo retângulo. A biela é a hipotenusa e conserva seu comprimento durante o giro.</pt>
+    <en>Vertical separation and lateral offset between the ends form the legs of a right triangle. The rod is the hypotenuse and keeps its length throughout rotation.</en>
+    <es>La separación vertical y el desplazamiento lateral de los extremos son los catetos de un triángulo rectángulo. La biela es la hipotenusa y conserva su longitud durante el giro.</es>
+  </message>
   <message id="relation.wires.rod.effect">
     <pt>A distância entre os dois pinos é fixa.</pt>
     <en>The distance between the two pins stays fixed.</en>
@@ -1985,6 +2330,11 @@
     <en>Rod length</en>
     <es>Longitud de la biela</es>
   </message>
+  <message id="relation.wires.rody.explain">
+    <pt>O cosseno projeta a força da biela na vertical. Com a biela vertical, toda a força atua nessa direção. Ao incliná-la, a componente vertical diminui para a mesma força axial.</pt>
+    <en>The cosine projects rod force onto the vertical axis. With the rod vertical, all its force acts in that direction. Tilting it reduces the vertical component for the same axial force.</en>
+    <es>El coseno proyecta la fuerza de la biela sobre la vertical. Con la biela vertical, toda su fuerza actúa en esa dirección. Al inclinarla, la componente vertical disminuye para la misma fuerza axial.</es>
+  </message>
   <message id="relation.wires.rody.effect">
     <pt>As duas bielas repartem a carga vertical.</pt>
     <en>The two rods share the vertical load.</en>
@@ -1994,6 +2344,11 @@
     <pt>Componente vertical</pt>
     <en>Vertical component</en>
     <es>Componente vertical</es>
+  </message>
+  <message id="relation.wires.velocity.explain">
+    <pt>O deslocamento da membrana por radiano converte a rotação do eixo em movimento vertical. Nos extremos do curso, a membrana muda de sentido e sua velocidade passa por zero.</pt>
+    <en>Diaphragm travel per radian converts shaft rotation into vertical motion. At the ends of its stroke the diaphragm reverses direction and its velocity passes through zero.</en>
+    <es>El recorrido de la membrana por radián convierte el giro del eje en movimiento vertical. En los extremos de la carrera la membrana cambia de sentido y su velocidad pasa por cero.</es>
   </message>
   <message id="relation.wires.velocity.effect">
     <pt>A derivada angular converte a rotação em velocidade vertical.</pt>
@@ -2454,11 +2809,6 @@
     <pt>A área sob a curva de velocidade angular fornece o deslocamento angular. Rotações no sentido contrário entram com sinal negativo.</pt>
     <en>The area under the angular velocity curve gives angular displacement. Rotation in the opposite direction contributes a negative area.</en>
     <es>El área bajo la curva de velocidad angular da el desplazamiento angular. Los giros en sentido contrario contribuyen con signo negativo.</es>
-  </message>
-  <message id="relation.flywheel.rotation.symbols">
-    <pt>θ₀ é o ângulo inicial, ω é a velocidade angular (rad/s) e t é o tempo (s).</pt>
-    <en>θ₀ is the initial angle, ω is angular velocity in rad/s and t is time in seconds.</en>
-    <es>θ₀ es el ángulo inicial, ω es la velocidad angular en rad/s y t es el tiempo en segundos.</es>
   </message>
   <message id="phase.expansion.note">
     <pt>A temperatura permanece constante enquanto o volume aumenta.</pt>

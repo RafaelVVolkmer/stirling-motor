@@ -1,5 +1,5 @@
 mod overlay;
-use overlay::Overlay;
+pub(crate) use overlay::Overlay;
 mod annotations;
 mod clock;
 mod controls;
@@ -17,10 +17,12 @@ use web_sys::{
 };
 
 type FrameCallback = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
+type RenderScene = dyn FnMut(RenderRequest, f64, &mut Overlay) -> Result<(), JsValue>;
+
 struct Runtime {
     state: PlayerState,
     document: Document,
-    render: Box<dyn FnMut(RenderRequest, f64) -> Result<(), JsValue>>,
+    render: Box<RenderScene>,
     overlay: Overlay,
     dirty: bool,
     last_timestamp: Option<f64>,
@@ -138,12 +140,6 @@ impl Runtime {
         request.panel_width = self.panel_width;
         request.compact = self.panel_width < 620;
         request.cutaway = self.cutaway;
-        self.overlay.update(
-            request.angle_deg,
-            request.selected.as_deref(),
-            crate::Pose::from(&request.reading),
-            request.cutaway,
-        )?;
         let root = el(&self.document, "engine-interaction")?;
         attr(
             &root,
@@ -356,7 +352,7 @@ impl Runtime {
             }
             self.last_story = Some(story_key);
         }
-        (self.render)(request, self.scene_scale)?;
+        (self.render)(request, self.scene_scale, &mut self.overlay)?;
         if self.probe.is_some() {
             probe::update(self)?;
         }
@@ -412,7 +408,7 @@ fn watch_density(window: web_sys::Window, canvas: Element, runtime: Rc<RefCell<R
 
 pub(crate) fn mount<F>(render: F, interaction: Interaction) -> Result<UiHandle, JsValue>
 where
-    F: FnMut(RenderRequest, f64) -> Result<(), JsValue> + 'static,
+    F: FnMut(RenderRequest, f64, &mut Overlay) -> Result<(), JsValue> + 'static,
 {
     let window = web_sys::window().ok_or_else(|| err("Janela indisponível"))?;
     let document = window

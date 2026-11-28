@@ -399,6 +399,10 @@ local function browser_scenario(d, url, index, download)
       d:WEBDRIVER_has("#physics-panel[data-selected='" .. key .. "']")
    end
    browser_part("gas")
+   assert(
+      d:WEBDRIVER_attr(".selection-graphics > path", "d")
+         == d:WEBDRIVER_attr(".component-hit[data-component=gas] > path", "d")
+   )
    d:WEBDRIVER_has("[data-formula='1']")
    browser_activate(d, "[data-formula='1']")
    d:WEBDRIVER_has("[data-cycle-chart]")
@@ -1012,7 +1016,7 @@ local function browser_stability(d, url, download)
       browser_activate(d, equation)
       d:WEBDRIVER_has(
          flywheel
-            .. "[data-formula-view='0'] [data-experiment-chart][data-quantity=omega]"
+            .. "[data-formula-view='0'] [data-experiment-chart][data-quantity=rotation]"
       )
       local stamp = d:WEBDRIVER_attr("#engine-interaction", "data-time")
       d:WEBDRIVER_press("[data-probe]", home)

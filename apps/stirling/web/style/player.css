@@ -130,3 +130,5 @@
   .phase-grid { column-gap: 4px; }
 }
 
+
+.wheel-caption { white-space: nowrap; overflow-x: auto; font-size: inherit; line-height: 1.45; color: var(--cds-text-secondary); }

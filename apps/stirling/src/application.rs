@@ -25,6 +25,7 @@ pub fn start() -> Result<(), JsValue> {
     let copy = backend.clone();
     let mut exterior = None;
     let mut previous_scene = None;
+    let mut gas_edges = Default::default();
     let mut previous_panel = None;
     let mut previous_language = Language::current();
     let mut previous_selection = None::<(Option<String>, Option<usize>, player::InspectorView)>;
@@ -35,7 +36,7 @@ pub fn start() -> Result<(), JsValue> {
     use crate::browser_benchmark::{Stage, clock, measure};
     let timer = clock(&document);
     let handle = crate::runtime::mount(
-        move |request, scale| {
+        move |request, scale, overlay| {
             let mut backend = copy.borrow_mut();
             if backend.as_ref().is_none_or(|b| b.scale != scale) {
                 let canvas: HtmlCanvasElement = document
@@ -60,10 +61,19 @@ pub fn start() -> Result<(), JsValue> {
                             .unwrap()
                             .evaluate_pose(request.angle_deg, Some(pose))
                     };
-                    backend.as_mut().unwrap().render(&frame)
+                    backend.as_mut().unwrap().render(&frame)?;
+                    gas_edges = frame.gas_edges;
+                    Ok::<_, JsValue>(())
                 })?;
                 previous_scene = Some(scene_key);
             }
+            overlay.update(
+                request.angle_deg,
+                request.selected.as_deref(),
+                pose,
+                request.cutaway,
+                &gas_edges,
+            )?;
             if previous_language != Language::current() {
                 previous_selection = None;
                 previous_panel = None;
