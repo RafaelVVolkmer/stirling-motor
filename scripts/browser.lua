@@ -439,7 +439,7 @@ local function browser_scenario(d, url, index, download)
    browser_activate(d, "[data-formula='0']")
    d:WEBDRIVER_has("[data-torque-diagram]")
    for i, a in ipairs({ 0, 45, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360 }) do
-      d:WEBDRIVER_click("#cycle-toggle")
+      d:WEBDRIVER_click("#chapter-count")
       d:WEBDRIVER_click("#stage-" .. (i - 1))
       d:WEBDRIVER_has("#stage-" .. (i - 1) .. "[aria-current=step]")
       assert(
@@ -831,7 +831,7 @@ end
 local function browser_regions(d)
    return d:WEBDRIVER_request("POST", "/execute/sync", {
       script = [[const selectors = [
-         '.engine-header', '.language-picker', '.engine-stage', '#scene-canvas', '#engine-interaction',
+         '.engine-header', '.language-picker', '.engine-viewport', '.cutaway-option', '.engine-stage', '#scene-canvas', '#engine-interaction',
          '#inspector', '.inspector-heading', '#legend-toggle', '#tab-formulas', '#tab-angles',
          '#formula-scroll', '#temperatures', '.transport', '#cutaway', '#trial-status', '#cycle-toggle',
          '#import-toggle', '#export-toggle', '#settings-toggle', '#run', '#previous', '#step', '#draw-toggle'
@@ -846,6 +846,13 @@ local function browser_regions(d)
          const a = rects[first], b = rects[second];
          if (a[axis] + a[dimension] > b[axis] + 0.5) throw new Error(first + ' overlaps ' + second);
       }
+      if (document.querySelector('.transport #cycle-menu, .transport .cutaway-option')) throw new Error('Toolbar contains stage or cutaway control');
+      const stage = rects['#cycle-toggle'], run = rects['#run'];
+      if (Math.abs(stage.x + stage.width/2 - run.x - run.width/2) > 1) throw new Error('Stage count moved away from Play');
+      before('#cycle-toggle', '.transport', 'y', 'height');
+      const view = rects['.engine-viewport'], cut = rects['.cutaway-option'];
+      if (Math.abs(view.x + view.width - cut.x - cut.width - 8) > 1 ||
+          Math.abs(view.y + view.height - cut.y - cut.height) > 1) throw new Error('Cutaway is not anchored to the model');
       before('.engine-header', '.engine-stage', 'y', 'height');
       before('#tab-formulas', '#tab-angles', 'x', 'width');
       before('#tab-formulas', '#formula-scroll', 'y', 'height');
@@ -919,8 +926,8 @@ local function browser_stability(d, url, download)
          { "#cutaway", "#engine-interaction[data-view=exterior]" },
          { "#tab-angles", "#tab-angles[aria-selected=true]" },
          { "#tab-formulas", "#tab-formulas[aria-selected=true]" },
-         { "#cycle-toggle", "#cycle-menu[open]" },
-         { "#cycle-toggle", "#cycle-menu:not([open])" },
+         { "#chapter-count", "#cycle-menu[open]" },
+         { "#chapter-count", "#cycle-menu:not([open])" },
          { "#export-toggle", "#export-menu[open]" },
          { "#export-toggle", "#export-menu:not([open])" },
          { "#settings-toggle", "#settings-menu[open]" },
@@ -937,12 +944,51 @@ local function browser_stability(d, url, download)
          d:WEBDRIVER_has(action[2])
          check(action[2])
       end
+      d:WEBDRIVER_click("#chapter-count")
+      local tray = d:WEBDRIVER_rect("#stage-tray")
+      for _, stage in ipairs({ 10, 3, 0 }) do
+         d:WEBDRIVER_click("#stage-" .. stage)
+         d:WEBDRIVER_has("#stage-" .. stage .. "[aria-current=step]")
+         d:WEBDRIVER_click("#chapter-count")
+         local current = d:WEBDRIVER_rect("#stage-tray")
+         for _, metric in ipairs({ "x", "y", "width", "height" }) do
+            assert(
+               math.abs(current[metric] - tray[metric]) <= 0.5,
+               "Stage picker changed " .. metric
+            )
+         end
+      end
+      d:WEBDRIVER_click("#chapter-count")
+      d:WEBDRIVER_click("#settings-toggle")
+      local function water_label(label)
+         d:WEBDRIVER_wait(function()
+            return d:WEBDRIVER_element("#water-toggle", "GET", "text") == label
+         end, label)
+      end
+      water_label("Retirar água")
+      d:WEBDRIVER_click("#water-toggle")
+      water_label("Colocar água")
+      assert(d:WEBDRIVER_element("#water-k", "GET", "text") == "Sem água")
+      d:WEBDRIVER_click("#water-toggle")
+      water_label("Retirar água")
+      d:WEBDRIVER_click("#settings-toggle")
       browser_activate(d, ".component-label-hit[data-component='gas']")
       d:WEBDRIVER_has("#physics-panel[data-selected=gas]")
       check("component")
       browser_activate(d, "#scene-panel [data-formula='0']")
       d:WEBDRIVER_has("#physics-panel[data-formula-view='0']")
       check("equation")
+      local card = d:WEBDRIVER_rect(".formula-detail-equation > rect")
+      browser_activate(d, "[data-formula='all']")
+      browser_activate(d, "#scene-panel [data-formula='3']")
+      d:WEBDRIVER_has("#physics-panel[data-formula-view='3']")
+      local other = d:WEBDRIVER_rect(".formula-detail-equation > rect")
+      for _, metric in ipairs({ "x", "y", "width", "height" }) do
+         assert(
+            math.abs(card[metric] - other[metric]) <= 0.5,
+            "Equation card changed " .. metric
+         )
+      end
    end
 end
 

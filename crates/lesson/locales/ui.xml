@@ -2037,8 +2037,8 @@
   </message>
   <message id="settings.cutaway">
     <pt>Exibir corte</pt>
-    <en>Show cutaway view</en>
-    <es>Mostrar el modelo en corte</es>
+    <en>Show cutaway</en>
+    <es>Mostrar corte</es>
   </message>
   <message id="error.import">
     <pt>Não foi possível importar o arquivo. Confira o formato, os parâmetros e a versão da simulação.</pt>
@@ -2070,10 +2070,20 @@
     <en>Extinguish candle</en>
     <es>Apagar la vela</es>
   </message>
-  <message id="settings.fullscreen">
-    <pt>Tela cheia</pt>
-    <en>Full screen</en>
-    <es>Pantalla completa</es>
+  <message id="settings.drain">
+    <pt>Retirar água</pt>
+    <en>Remove water</en>
+    <es>Retirar agua</es>
+  </message>
+  <message id="settings.fill">
+    <pt>Colocar água</pt>
+    <en>Add water</en>
+    <es>Añadir agua</es>
+  </message>
+  <message id="temperature.no_water">
+    <pt>Sem água</pt>
+    <en>No water</en>
+    <es>Sin agua</es>
   </message>
   <message id="settings.kick">
     <pt>Impulso no CD</pt>

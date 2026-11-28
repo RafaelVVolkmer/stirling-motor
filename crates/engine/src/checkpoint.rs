@@ -11,6 +11,8 @@ pub struct EngineCheckpoint {
     pub moles: f64,
     /// Discrete wick ignition state.
     pub lit: bool,
+    /// Whether the jacket contains its water charge.
+    pub water_present: bool,
     /// Vent travel in [0, 1].
     pub inlet: f64,
     /// Viscous brake coefficient in N·m·s/rad.
@@ -25,6 +27,7 @@ impl Engine {
             state: self.s,
             moles: self.moles,
             lit: self.lit,
+            water_present: self.water_present,
             inlet: self.inlet,
             load: self.load,
             remainder: self.remainder,
@@ -38,6 +41,7 @@ impl Engine {
             s: c.state,
             moles: c.moles,
             lit: c.lit,
+            water_present: c.water_present,
             inlet: c.inlet,
             load: c.load,
             remainder: c.remainder,

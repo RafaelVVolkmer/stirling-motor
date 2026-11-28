@@ -1,7 +1,7 @@
 //! Lumped thermal capacities of the candle, plume, housing and water bath.
 use crate::parameters::{
-    AMBIENT, BATH_CAPACITY, BORE, CAP_COLD, CHAMBER, COLD_SKIN, FUEL_ENTHALPY, HOT_SKIN, PCI,
-    PLUME_CAP, RADIANT_FRACTION, STAND_CAPACITY, STAND_SKIN, WALL, WICK_CAP, WICK_FRACTION,
+    AMBIENT, BORE, CAP_COLD, CHAMBER, COLD_SKIN, FUEL_ENTHALPY, HOT_SKIN, PCI, PLUME_CAP,
+    RADIANT_FRACTION, STAND_CAPACITY, STAND_SKIN, WALL, WICK_CAP, WICK_FRACTION, bath_capacity,
 };
 use crate::{Sample, State};
 use std::f64::consts::TAU;
@@ -22,7 +22,8 @@ pub(super) fn rates(s: &State, a: &Sample) -> Temperatures {
     let stand_in = 10. * STAND_SKIN * (s.plume - s.stand);
     let stand_out = STAND_SKIN
         * (9. * (s.stand - AMBIENT) + 0.35 * 5.670374419e-8 * (s.stand.powi(4) - AMBIENT.powi(4)));
-    let water_in = 320. * COLD_SKIN * (s.cold_wall - s.water);
+    let film = if a.water_present { 320. } else { 8. };
+    let jacket_in = film * COLD_SKIN * (s.cold_wall - s.water);
     let lost_hot = HOT_SKIN
         * (8. * (s.hot_wall - AMBIENT)
             + 0.35 * 5.670374419e-8 * (s.hot_wall.powi(4) - AMBIENT.powi(4)));
@@ -48,7 +49,7 @@ pub(super) fn rates(s: &State, a: &Sample) -> Temperatures {
         stand: (stand_in - stand_out - stand_base) / STAND_CAPACITY,
         hot_wall: (a.base_w + stand_base - bridge - lost_hot - a.gas_wall_w[0])
             / a.parameters.hot_capacity,
-        cold_wall: (bridge - water_in - a.gas_wall_w[1]) / CAP_COLD,
-        water: (water_in - 0.15 * (s.water - AMBIENT)) / BATH_CAPACITY,
+        cold_wall: (bridge - jacket_in - a.gas_wall_w[1]) / CAP_COLD,
+        water: (jacket_in - 0.15 * (s.water - AMBIENT)) / bath_capacity(a.water_present),
     }
 }

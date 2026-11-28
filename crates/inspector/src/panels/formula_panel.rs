@@ -21,27 +21,9 @@ fn equation_row(
     selected: bool,
 ) -> f64 {
     let a = &part.relations[index];
-    let titles = wrap(
-        &format!("{}. {}", index + 1, tr(&a.title)),
-        if compact { 34 } else { 23 },
-    );
-    // The compact detail keeps the equation and both charts together. Its
-    // description is available in the list and in the symbol dialog.
-    let effects = if compact && selected {
-        Vec::new()
-    } else {
-        wrap(tr(&a.effect), if compact { 38 } else { 30 })
-    };
+    let title = format!("{}. {}", index + 1, tr(&a.title));
     let equation = a.expression.format(|q| q.symbol.to_owned());
-    let eqs = wrap(&equation, if compact { 46 } else { 36 });
-    let h = if compact && selected {
-        (15. + 32. * titles.len() as f64 + 32. * eqs.len() as f64).max(92.)
-    } else if compact {
-        32. + 32. * titles.len() as f64 + 30. * effects.len() as f64 + 32. * eqs.len() as f64
-    } else {
-        (16. + titles.len() as f64 * 21. + effects.len() as f64 * 17.)
-            .max(16. + eqs.len() as f64 * 25.)
-    };
+    let h = if compact { 188. } else { 112. };
     if selected {
         write!(out,"<g class='formula-choice formula-detail-equation' data-formula='all' role='button' tabindex='0' aria-label='{}'>",esc(&message("relation.back", &[tr(&part.title)]))).unwrap();
     } else {
@@ -59,61 +41,41 @@ fn equation_row(
         BORDER,
         0.,
     );
-    let mut ty = y + if compact && selected {
-        29.
-    } else if compact {
-        34.
-    } else {
-        22.
-    };
-    for title in titles {
+    text(
+        out,
+        24.,
+        y + if compact { 30. } else { 24. },
+        if compact { 25. } else { 18. },
+        TEXT,
+        &title,
+        true,
+    );
+    math_fit(
+        out,
+        24.,
+        y + if compact { 64. } else { 53. },
+        if compact { 25. } else { 20. },
+        582.,
+        &equation,
+        if selected { BLUE } else { TEXT },
+    );
+    let mut baseline = y + if compact { 94. } else { 80. };
+    for line in wrap(tr(&a.effect), if compact { 48 } else { 76 }) {
         text(
             out,
             24.,
-            ty,
-            if compact { 27. } else { 18. },
-            TEXT,
-            &title,
-            true,
-        );
-        ty += if compact { 32. } else { 21. };
-    }
-    for effect in effects {
-        text(
-            out,
-            24.,
-            ty,
-            if compact { 26. } else { 14.5 },
+            baseline,
+            if compact { 23. } else { 15. },
             MUTED,
-            &effect,
+            &line,
             false,
         );
-        ty += if compact { 30. } else { 17. };
-    }
-    let start = if compact {
-        ty + 4.
-    } else {
-        y + (h - (eqs.len() - 1) as f64 * 25.) / 2. + 6.
-    };
-    for (i, e) in eqs.iter().enumerate() {
-        math_fit(
-            out,
-            if compact { 24. } else { 280. },
-            start + i as f64 * if compact { 32. } else { 25. },
-            if compact { 26. } else { 20. },
-            if compact { 577. } else { 304. },
-            e,
-            if selected { BLUE } else { TEXT },
-        );
+        baseline += if compact { 26. } else { 20. };
     }
     if selected {
         // IBM Carbon Icons, Chevron down (32), Apache-2.0.
         let scale = if compact { 1.1 } else { 0.94 };
-        let icon_y = if compact {
-            y + 8.
-        } else {
-            y + h / 2. - 16. * scale
-        };
+        let icon_y = y + 4.;
         write!(out,"<path data-carbon-icon='chevron--down' aria-hidden='true' transform='translate(604 {icon_y:.2}) scale({scale})' fill='{TEXT}' d='M16 22 6 12l1.41-1.41L16 19.17l8.59-8.58L26 12z'/>").unwrap();
     } else {
         write!(
@@ -296,6 +258,18 @@ mod localization_tests {
                         esc(&message("relation.back", &[tr(&part.title)]))
                     )));
                     assert!(legend_html(part, Some(i)).contains(&esc(tr(&relation.effect))));
+                    for compact in [false, true] {
+                        let height = if compact { 188. } else { 112. };
+                        let mut card = String::new();
+                        let actual = equation_row(&mut card, part, i, 12., compact, true);
+                        assert_eq!(actual, height);
+                        assert!(card.contains(&format!("width='636.00' height='{height:.2}'")));
+                        let lines = wrap(tr(&relation.effect), if compact { 48 } else { 76 });
+                        assert!(lines.len() <= if compact { 4 } else { 2 }, "{key}/{i}");
+                        for line in lines {
+                            assert!(card.contains(&esc(&line)));
+                        }
+                    }
                 }
             }
         }

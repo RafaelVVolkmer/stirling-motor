@@ -275,6 +275,7 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
         let frame = assets.evaluate_pose(
             (i as f64 * std::f64::consts::E) % 360.,
             Some(stirling_ranim::Pose {
+                water_present: !(30..90).contains(&i),
                 wax_fraction: 0.9,
                 flame_fraction: 1.4,
                 wool_offset: 0.002,
@@ -336,8 +337,8 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
             let c = c.borrow();
             assert_eq!(
                 c.backgrounds,
-                if i < 60 { 1 } else { 2 },
-                "background is drawn once per resolution"
+                1 + i / 30,
+                "only a change of jacket contents or resolution redraws the background"
             );
             assert!(
                 c.paths - paths < 1100,

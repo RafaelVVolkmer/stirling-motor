@@ -37,7 +37,7 @@ pub struct State {
     pub hot_wall: f64,
     /// Cold chamber wall temperature in kelvin.
     pub cold_wall: f64,
-    /// Water bath temperature in kelvin.
+    /// Steel jacket temperature in kelvin, shared with the liquid when filled.
     pub water: f64,
     /// Hot regenerator face temperature in kelvin.
     pub matrix: f64, // hot face of the porous displacer
@@ -109,6 +109,8 @@ pub(crate) fn nondecreasing(before: f64, now: f64) -> bool {
 /// Instantaneous thermodynamic and mechanical observables evaluated at one state.
 #[derive(Debug, Clone, Copy)]
 pub struct Sample {
+    /// Whether the cooling jacket contains water.
+    pub water_present: bool,
     /// Physical inputs used to interpret this observation.
     pub parameters: crate::PhysicalParameters,
     /// Instantaneous linkage geometry.

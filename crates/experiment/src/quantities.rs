@@ -225,17 +225,38 @@ quantities![
         - r.state.matrix_cold),
     ("hot_wall", "Tb", "K", |r| r.state.hot_wall),
     ("cold_wall", "Tp", "K", |r| r.state.cold_wall),
-    ("water", "Ta", "K", |r| r.state.water),
+    ("water", "Ta", "K", |r| r
+        .water_temperature()
+        .unwrap_or(f64::NAN)),
     ("ambient", "T₀", "K", |_| AMBIENT),
-    ("water_cap", "Ca", "J/K", |_| WATER_CAPACITY),
-    ("bath_cap", "Cb", "J/K", |_| BATH_CAPACITY),
-    ("water_rate", "Ṫa", "K/s", |r| r.rates.water),
-    ("water_heat", "Qa", "J", |r| WATER_CAPACITY
-        * (r.state.water - AMBIENT)),
-    ("bath_power", "Q̇b", "W", |r| BATH_CAPACITY * r.rates.water),
-    ("water_in", "Q̇p", "W", |r| 320.
-        * COLD_SKIN
-        * (r.state.cold_wall - r.state.water)),
+    ("water_cap", "Ca", "J/K", |r| if r.sample.water_present {
+        WATER_CAPACITY
+    } else {
+        0.
+    }),
+    ("bath_cap", "Cb", "J/K", |r| bath_capacity(
+        r.sample.water_present
+    )),
+    ("water_rate", "Ṫa", "K/s", |r| if r.sample.water_present {
+        r.rates.water
+    } else {
+        f64::NAN
+    }),
+    ("water_heat", "Qa", "J", |r| if r.sample.water_present {
+        WATER_CAPACITY * (r.state.water - AMBIENT)
+    } else {
+        0.
+    }),
+    ("bath_power", "Q̇b", "W", |r| if r.sample.water_present {
+        BATH_CAPACITY * r.rates.water
+    } else {
+        f64::NAN
+    }),
+    ("water_in", "Q̇p", "W", |r| if r.sample.water_present {
+        320. * COLD_SKIN * (r.state.cold_wall - r.state.water)
+    } else {
+        0.
+    }),
     ("cold_surface", "Af", "m²", |_| COLD_SKIN),
     ("hot_surface", "Aq", "m²", |_| HOT_SKIN),
     ("film", "h", "W/(m²·K)", |r| r.sample.parameters.gas_film),

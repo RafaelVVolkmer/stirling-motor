@@ -16,7 +16,7 @@ pub struct Transfers {
     pub contact: f64,
     /// Displacer viscous drag loss.
     pub drag: f64,
-    /// Chemical and thermal losses to the surroundings, including exhaust.
+    /// Net energy rejected to the surroundings, including exhaust and drained water.
     pub rejected: f64,
 }
 impl Transfers {
@@ -90,7 +90,7 @@ impl Engine {
                 + STAND_CAPACITY * (s.stand - AMBIENT)
                 + p.hot_capacity * (s.hot_wall - AMBIENT)
                 + CAP_COLD * (s.cold_wall - AMBIENT)
-                + BATH_CAPACITY * (s.water - AMBIENT)
+                + bath_capacity(self.water_present) * (s.water - AMBIENT)
                 + 0.5
                     * (p.wool_mass * STEEL_CP)
                     * ((s.matrix - AMBIENT) + (s.matrix_cold - AMBIENT)),

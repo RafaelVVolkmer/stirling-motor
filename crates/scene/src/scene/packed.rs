@@ -136,6 +136,8 @@ pub(super) fn vectors() -> Result<VectorAssets, String> {
         shapes,
         background: Arc::default(),
         foreground: Vec::new(),
+        dry_background: Arc::default(),
+        dry_foreground: Vec::new(),
         moving: None,
         exterior: false,
     };

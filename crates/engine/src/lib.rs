@@ -29,6 +29,7 @@ pub struct Engine {
     s: State,
     moles: f64,
     lit: bool,
+    water_present: bool,
     inlet: f64,
     load: f64, // viscous brake, N m s/rad
     remainder: f64,
@@ -76,6 +77,7 @@ impl Engine {
             },
             moles: ATM * (vh + vc) / (R * AMBIENT),
             lit: params.initial_wax > 0.,
+            water_present: true,
             load: 0.,
             inlet: 1.,
             remainder: 0.,
@@ -139,6 +141,23 @@ impl Engine {
     /// Return the discrete ignition state of the wick.
     pub fn is_lit(&self) -> bool {
         self.lit
+    }
+    /// Whether the removable water charge is in the cooling jacket.
+    pub fn water_present(&self) -> bool {
+        self.water_present
+    }
+    /// Empty the jacket or refill it with the nominal mass of ambient-temperature water.
+    pub fn set_water_present(&mut self, present: bool) {
+        if self.water_present == present {
+            return;
+        }
+        let excess = self.s.water - AMBIENT;
+        if present {
+            self.s.water = AMBIENT + excess * JACKET_CAPACITY / BATH_CAPACITY;
+        } else {
+            self.s.transfers.rejected += WATER_CAPACITY * excess;
+        }
+        self.water_present = present;
     }
     /// Return the open fraction of the inlet, from zero to one.
     pub fn inlet_fraction(&self) -> f64 {

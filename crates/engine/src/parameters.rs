@@ -92,8 +92,18 @@ pub const MATRIX_CAPACITY: f64 = WOOL_MASS * STEEL_CP;
 // The immersed steel jacket and water share a temperature in this lumped model.
 pub(crate) const JACKET_SKIN: f64 = TAU * JACKET_RADIUS * WATER_DEPTH
     + PI * (JACKET_RADIUS * JACKET_RADIUS - (BORE + WALL) * (BORE + WALL));
+/// Heat capacity of the empty steel jacket in J/K.
+pub const JACKET_CAPACITY: f64 = JACKET_SKIN * TIN_WALL * STEEL_DENSITY * STEEL_CP;
 /// Combined water and jacket heat capacity in J/K.
-pub const BATH_CAPACITY: f64 = WATER_CAPACITY + JACKET_SKIN * TIN_WALL * STEEL_DENSITY * STEEL_CP;
+pub const BATH_CAPACITY: f64 = WATER_CAPACITY + JACKET_CAPACITY;
+/// Heat capacity of the jacket and its current contents in J/K.
+pub fn bath_capacity(water_present: bool) -> f64 {
+    if water_present {
+        BATH_CAPACITY
+    } else {
+        JACKET_CAPACITY
+    }
+}
 /// Return the outer radius of the water jacket in metres.
 pub fn jacket_radius() -> f64 {
     JACKET_RADIUS

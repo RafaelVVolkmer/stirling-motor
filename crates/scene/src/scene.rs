@@ -171,6 +171,10 @@ pub struct VectorAssets {
     #[serde(skip)]
     foreground: Vec<(usize, Arc<Shape>)>,
     #[serde(skip)]
+    dry_background: Arc<Vec<Arc<Shape>>>,
+    #[serde(skip)]
+    dry_foreground: Vec<(usize, Arc<Shape>)>,
+    #[serde(skip)]
     moving: Option<Vec<usize>>,
     #[serde(skip)]
     exterior: bool,
@@ -287,6 +291,8 @@ impl VectorAssets {
             shapes: self.shapes.clone(),
             background: Arc::default(),
             foreground: Vec::new(),
+            dry_background: Arc::default(),
+            dry_foreground: Vec::new(),
             moving: None,
             exterior: true,
         };
@@ -362,6 +368,7 @@ impl VectorAssets {
         let (wool_bounds, wool_depth) = crate::steel_wool::motion_envelope();
         grid.insert(wool_bounds, wool_depth);
         let mut background = Vec::new();
+        let mut dry_background = Vec::new();
         let mut moving = Vec::new();
         let mut fixed = Vec::new();
         self.foreground.clear();
@@ -397,12 +404,22 @@ impl VectorAssets {
             } else {
                 self.objects[order].background = true;
                 background.push(shape.clone());
+                if !self.objects[order].id.starts_with("/15/") {
+                    dry_background.push(shape.clone());
+                }
             }
         }
-        background.sort_by(|a, b| a.z.total_cmp(&b.z));
+        // Both backgrounds inherit the depth and track order of the fixed surfaces.
+        self.dry_background = Arc::new(dry_background);
         self.background = Arc::new(background);
         self.foreground
             .sort_by(|a, b| a.1.z.total_cmp(&b.1.z).then(a.0.cmp(&b.0)));
+        self.dry_foreground = self
+            .foreground
+            .iter()
+            .filter(|(i, _)| !self.objects[*i].id.starts_with("/15/"))
+            .cloned()
+            .collect();
         self.moving = Some(moving);
     }
 
@@ -492,8 +509,13 @@ impl VectorAssets {
         moving.sort_by(|a, b| a.1.z.total_cmp(&b.1.z).then(a.0.cmp(&b.0)));
         // The fixed surfaces are already ordered. Merge them with the smaller
         // moving list, preserving original track order at equal depths.
-        let mut fixed = self.foreground.iter().peekable();
-        let mut shapes = Vec::with_capacity(self.foreground.len() + moving.len());
+        let (background, foreground) = if pose.is_some_and(|p| !p.water_present) {
+            (&self.dry_background, &self.dry_foreground)
+        } else {
+            (&self.background, &self.foreground)
+        };
+        let mut fixed = foreground.iter().peekable();
+        let mut shapes = Vec::with_capacity(foreground.len() + moving.len());
         for (order, shape) in moving {
             while fixed
                 .peek()
@@ -508,7 +530,7 @@ impl VectorAssets {
         Frame {
             degrees,
             shapes: shapes.into(),
-            background: self.background.clone(),
+            background: background.clone(),
         }
     }
 }
@@ -682,6 +704,40 @@ pub fn frame_svg(frame: &Frame) -> String {
 mod tests {
     use super::*;
     #[test]
+    fn removing_water_hides_only_the_water_surfaces_in_both_views() {
+        let cut = VectorAssets::bundled().unwrap();
+        let exterior = cut.exterior_view().unwrap();
+        for view in [&cut, &exterior] {
+            let wet = view.evaluate_pose(0., Some(Pose::default()));
+            let dry = view.evaluate_pose(
+                0.,
+                Some(Pose {
+                    water_present: false,
+                    ..Pose::default()
+                }),
+            );
+            let water_count = view
+                .objects
+                .iter()
+                .filter(|t| t.id.starts_with("/15/") && t.samples[0] >= 0)
+                .count();
+            assert!(water_count > 0);
+            assert_eq!(
+                wet.all_shapes().count(),
+                dry.all_shapes().count() + water_count
+            );
+            let plane = view
+                .objects
+                .iter()
+                .find(|t| t.id.starts_with("/15/") && t.samples[0] >= 0)
+                .unwrap();
+            let surface = &view.shapes[plane.samples[0] as usize];
+            assert!(wet.all_shapes().any(|s| Arc::ptr_eq(s, surface)));
+            assert!(!dry.all_shapes().any(|s| Arc::ptr_eq(s, surface)));
+        }
+    }
+
+    #[test]
     fn compiled_tracks_and_surfaces_match_the_source_at_every_sample() {
         let source =
             VectorAssets::from_gzip(include_bytes!("../assets/motor.vectors.json.gz")).unwrap();
@@ -851,6 +907,8 @@ mod tests {
             })],
             background: Arc::default(),
             foreground: Vec::new(),
+            dry_background: Arc::default(),
+            dry_foreground: Vec::new(),
             moving: None,
             exterior: false,
         };

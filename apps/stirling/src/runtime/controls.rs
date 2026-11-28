@@ -1,6 +1,6 @@
 use super::*;
 pub(super) fn install(document: &Document, runtime: &Rc<RefCell<Runtime>>) -> Result<(), JsValue> {
-    for id in ["kick", "light", "brake", "air"] {
+    for id in ["kick", "light", "water-toggle", "brake", "air"] {
         let runtime = runtime.clone();
         on(
             &el(document, id)?,
@@ -17,8 +17,12 @@ pub(super) fn install(document: &Document, runtime: &Rc<RefCell<Runtime>>) -> Re
                 rt.state.branch();
                 match id {
                     "light" => {
-                        let on = rt.state.experiment.reading().sample.flame_w > 0.;
+                        let on = rt.state.experiment.reading().lit;
                         rt.state.experiment.light(!on);
+                    }
+                    "water-toggle" => {
+                        let present = rt.state.experiment.reading().sample.water_present;
+                        rt.state.experiment.water(!present);
                     }
                     "kick" => {
                         rt.state.experiment.kick();

@@ -24,6 +24,11 @@ pub struct Reading {
     pub after_command: bool,
 }
 impl Reading {
+    /// Liquid temperature in kelvin when the jacket contains water.
+    pub fn water_temperature(&self) -> Option<f64> {
+        self.sample.water_present.then_some(self.state.water)
+    }
+
     /// Capture observables and derivatives from a single physical state.
     fn new(engine: &Engine) -> Self {
         let (sample, rates) = engine.sample_and_rates();
@@ -137,6 +142,11 @@ impl Experiment {
     pub fn light(&mut self, lit: bool) {
         self.engine.set_lit(lit);
         self.record(Command::Light(lit));
+    }
+    /// Fill or drain the cooling jacket and retain the action in the trial.
+    pub fn water(&mut self, present: bool) {
+        self.engine.set_water_present(present);
+        self.record(Command::Water(present));
     }
     /// Read the load as a fraction of full brake.
     pub fn brake_fraction(&self) -> f64 {

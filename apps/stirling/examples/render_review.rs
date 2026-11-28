@@ -54,7 +54,7 @@ fn label_overlay(angle: f64) -> String {
 /// Render the first inspector and instrument readings from the same paused lesson as the browser.
 /// An optional SVG path also exports the source of the compact opening image.
 fn opening(scene_path: Option<String>) {
-    use stirling_lesson::i18n::{decimal, message, tr};
+    use stirling_lesson::i18n::{decimal, message};
     let player = PlayerState::new(Manifest::bundled().unwrap());
     let request = player.request();
     let state = request.reading.state;
@@ -74,10 +74,8 @@ fn opening(scene_path: Option<String>) {
         );
         fs::write(path, scene).unwrap();
     }
-    let chapter = &player.manifest.chapters[request.chapter];
     let mut view = serde_json::json!({
         "panel": panel, "height": height, "chapter-count": message("stage.count", &[&(request.chapter + 1).to_string()]),
-        "chapter-title": tr(&chapter.phase),
     });
     for (id, value) in [
         ("base", state.hot_wall),

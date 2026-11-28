@@ -57,6 +57,11 @@ fn compare(
     };
     for (reading, row) in readings.iter().zip(observed) {
         let s = reading.state;
+        if row[2].is_some() && !reading.sample.water_present {
+            return Err(
+                format!("Water measurement with an empty jacket at {} s", s.elapsed).into(),
+            );
+        }
         let simulated = [
             s.omega * 60. / std::f64::consts::TAU,
             s.hot_wall,

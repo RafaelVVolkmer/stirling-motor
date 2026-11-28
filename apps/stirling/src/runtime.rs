@@ -23,7 +23,7 @@ struct Runtime {
     overlay: Overlay,
     dirty: bool,
     last_timestamp: Option<f64>,
-    last_story: Option<(bool, Option<usize>)>,
+    last_story: Option<(bool, usize)>,
     panel_width: i32,
     scene_scale: f64,
     cutaway: bool,
@@ -115,34 +115,52 @@ impl Runtime {
         let reading = request.reading;
         attr(&root, "data-time", reading.state.elapsed.to_string())?;
         for (kelvin_id, celsius_id, kelvin) in [
-            ("base-k", "base-c", reading.state.hot_wall),
-            ("plume-k", "plume-c", reading.state.plume),
-            ("water-k", "water-c", reading.state.water),
+            ("base-k", "base-c", Some(reading.state.hot_wall)),
+            ("plume-k", "plume-c", Some(reading.state.plume)),
+            ("water-k", "water-c", reading.water_temperature()),
         ] {
-            for (id, formatted) in [
-                (kelvin_id, format!("{kelvin:.3} K")),
-                (celsius_id, format!("({:.2} °C)", kelvin - 273.15)),
-            ] {
+            let (k, c) = match kelvin {
+                Some(t) => (
+                    decimal(format!("{t:.3} K")),
+                    decimal(format!("({:.2} °C)", t - 273.15)),
+                ),
+                None => (tr("temperature.no_water").to_owned(), String::new()),
+            };
+            for (id, value) in [(kelvin_id, k), (celsius_id, c)] {
                 let node = el(&self.document, id)?;
-                let value = decimal(formatted);
                 if node.text_content().as_deref() != Some(&value) {
                     node.set_text_content(Some(&value));
                 }
             }
         }
-        let lit = reading.sample.flame_w > 0.;
+        let lit = reading.lit;
         let light = el(&self.document, "light")?;
         light
             .clone()
             .dyn_into::<HtmlButtonElement>()?
             .set_disabled(!lit && (reading.inlet == 0. || reading.state.wax <= 0.));
-        let label = if lit {
-            tr("settings.extinguish")
-        } else {
-            tr("settings.light")
-        };
-        if light.text_content().as_deref() != Some(label) {
-            light.set_text_content(Some(label));
+        for (button, key) in [
+            (
+                light,
+                if lit {
+                    "settings.extinguish"
+                } else {
+                    "settings.light"
+                },
+            ),
+            (
+                el(&self.document, "water-toggle")?,
+                if reading.sample.water_present {
+                    "settings.drain"
+                } else {
+                    "settings.fill"
+                },
+            ),
+        ] {
+            let label = tr(key);
+            if button.text_content().as_deref() != Some(label) {
+                button.set_text_content(Some(label));
+            }
         }
         for (id, value) in [
             ("brake", self.state.experiment.brake_fraction()),
@@ -250,22 +268,12 @@ impl Runtime {
         let timeline: HtmlInputElement = el(&self.document, "position")?.dyn_into()?;
         timeline.set_value(&self.state.progress_position().to_string());
         let chapter = &self.state.manifest.chapters[request.chapter];
-        let show_steps = request.guided
-            || el(&self.document, "cycle-menu")?
-                .get_attribute("open")
-                .is_some();
-        let story_key = (request.guided, show_steps.then_some(request.chapter));
+        let story_key = (request.guided, request.chapter);
         if Some(story_key) != self.last_story {
-            el(&self.document, "chapter-title")?.set_text_content(Some(if request.guided {
-                tr(&chapter.phase)
-            } else {
-                tr("stage.run")
-            }));
-            el(&self.document, "chapter-count")?.set_text_content(Some(&if request.guided {
-                message("stage.count", &[&(request.chapter + 1).to_string()])
-            } else {
-                String::new()
-            }));
+            el(&self.document, "chapter-count")?.set_text_content(Some(&message(
+                "stage.count",
+                &[&(request.chapter + 1).to_string()],
+            )));
             attr(
                 &el(&self.document, "cycle-toggle")?,
                 "title",
@@ -379,7 +387,7 @@ where
     };
     attr(&host, "class", "page")?;
     if host
-        .query_selector("#lesson-panel[data-shell='2']")?
+        .query_selector("#lesson-panel[data-shell='3']")?
         .is_none()
     {
         host.set_inner_html(SHELL);
@@ -582,21 +590,14 @@ where
         })?;
     }
     {
-        let document = document.clone();
-        on(&el(&document, "fullscreen")?, "click", move |_| {
-            if document.fullscreen_element().is_some() {
-                document.exit_fullscreen();
-            } else if let Ok(panel) = el(&document, "lesson-panel") {
-                let _ = panel.request_fullscreen();
-            }
-        })?;
-    }
-    {
         let runtime = runtime.clone();
         on(&el(&document, "scene-screen")?, "click", move |event| {
             let Some(target) = event.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
                 return;
             };
+            if target.closest(".cutaway-option").ok().flatten().is_some() {
+                return;
+            }
             let mut rt = runtime.borrow_mut();
             for id in ["cycle-menu", "settings-menu", "export-menu"] {
                 if let Ok(menu) = el(&rt.document, id) {

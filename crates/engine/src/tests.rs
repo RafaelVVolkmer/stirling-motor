@@ -476,3 +476,33 @@ fn resume_rejects_a_thin_charge_that_survives_the_first_step() {
         "Gas-cell thermal time scale is shorter than the solver step"
     );
 }
+
+#[test]
+fn the_empty_jacket_and_ambient_refill_conserve_thermal_energy() {
+    let mut engine = Engine::preheated();
+    let wet = engine.checkpoint();
+    let storage = engine.storage().thermal;
+    let carried = WATER_CAPACITY * (wet.state.water - AMBIENT);
+    engine.set_water_present(false);
+    assert_eq!(engine.state().water, wet.state.water);
+    assert!((storage - engine.storage().thermal - carried).abs() < 1e-9);
+    assert_eq!(
+        engine.state().transfers.rejected,
+        wet.state.transfers.rejected + carried
+    );
+    let empty = *engine.state();
+    engine.set_water_present(false);
+    assert_eq!(empty, *engine.state());
+    let mut filled = Engine::resume(*engine.parameters(), wet).unwrap();
+    engine.advance(0.1);
+    filled.advance(0.1);
+    assert_ne!(engine.state().cold_wall, filled.state().cold_wall);
+    let before_fill = engine.storage().thermal;
+    let jacket = engine.state().water;
+    engine.set_water_present(true);
+    assert!((engine.storage().thermal - before_fill).abs() < 1e-9);
+    assert!((engine.state().water - AMBIENT).abs() < (jacket - AMBIENT).abs());
+    let refilled = *engine.state();
+    engine.set_water_present(true);
+    assert_eq!(refilled, *engine.state());
+}

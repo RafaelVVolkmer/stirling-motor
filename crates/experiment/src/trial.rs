@@ -1,6 +1,6 @@
 //! Versioned calibration and experiment files. Derived observations are rebuilt from the solver.
 use super::*;
-use crate::checkpoint_format::{Coordinates, Solver};
+use crate::checkpoint_format::{Coordinates, Solver, filled_jacket};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -19,6 +19,7 @@ pub(super) enum Preparation {
 pub enum Command {
     Kick,
     Light(bool),
+    Water(bool),
     Brake(f64),
     Inlet(f64),
 }
@@ -26,6 +27,7 @@ impl Command {
     fn apply(self, engine: &mut Engine) {
         match self {
             Self::Kick => engine.kick(),
+            Self::Water(present) => engine.set_water_present(present),
             Self::Light(lit) => engine.set_lit(lit),
             Self::Inlet(level) => engine.set_inlet(level),
             Self::Brake(level) => engine.set_load(level),
@@ -123,6 +125,8 @@ struct Observation {
     #[serde(with = "Coordinates")]
     state: State,
     lit: bool,
+    #[serde(default = "filled_jacket")]
+    water_present: bool,
     inlet: f64,
     load: f64,
     after_command: bool,
@@ -289,6 +293,7 @@ impl Experiment {
                 .map(|r| Observation {
                     state: r.state,
                     lit: r.lit,
+                    water_present: r.sample.water_present,
                     inlet: r.inlet,
                     load: r.brake_coefficient,
                     after_command: r.after_command,
@@ -349,6 +354,7 @@ impl Experiment {
             advance_to(&mut engine, time)?;
             if *engine.state() != reading.state
                 || engine.is_lit() != reading.lit
+                || engine.water_present() != reading.sample.water_present
                 || engine.inlet_fraction() != reading.inlet
                 || engine.brake_coefficient() != reading.brake_coefficient
                 || after_command != reading.after_command
@@ -415,6 +421,7 @@ impl Experiment {
                 EngineCheckpoint {
                     state: entry.state,
                     lit: entry.lit,
+                    water_present: entry.water_present,
                     inlet: entry.inlet,
                     load: entry.load,
                     ..file.checkpoint
@@ -427,6 +434,7 @@ impl Experiment {
         let tail = history.back_mut().unwrap();
         if tail.state != *engine.state()
             || tail.lit != engine.is_lit()
+            || tail.sample.water_present != engine.water_present()
             || tail.inlet != engine.inlet_fraction()
             || tail.brake_coefficient != engine.brake_coefficient()
         {
@@ -450,6 +458,50 @@ impl Experiment {
 mod tests {
     use super::*;
     use stirling_engine::STEP;
+
+    #[test]
+    fn draining_and_refilling_the_jacket_survive_checkpoint_and_replay() {
+        let mut run = Experiment::prepared();
+        run.advance(0.05);
+        run.water(false);
+        run.advance(0.1);
+        let file = run.export_trial().unwrap();
+        Experiment::verify_trial(&file).unwrap();
+        let mut resumed = Experiment::import_trial(&file).unwrap();
+        let dry = resumed.reading();
+        assert!(!dry.sample.water_present);
+        assert_eq!(crate::quantities::get("water").unwrap().value(&dry), None);
+        let column = crate::quantities::ALL
+            .iter()
+            .position(|q| q.key == "water")
+            .unwrap();
+        assert_eq!(csv_row(&dry).split(',').nth(column), Some(""));
+        for experiment in [&mut resumed, &mut run] {
+            experiment.water(true);
+            experiment.advance(0.02);
+        }
+        assert_eq!(resumed.reading().state, run.reading().state);
+        assert!(resumed.reading().sample.water_present);
+        Experiment::verify_trial(&resumed.export_trial().unwrap()).unwrap();
+        let mut edited: Value = serde_json::from_str(&file).unwrap();
+        edited["commands"] = json!([]);
+        assert!(Experiment::verify_trial(&edited.to_string()).is_err());
+    }
+
+    #[test]
+    fn older_trials_with_implicit_water_can_still_be_compared() {
+        let mut run = Experiment::default();
+        run.advance(0.02);
+        let mut file: Value = serde_json::from_str(&run.export_trial().unwrap()).unwrap();
+        for key in ["initial", "checkpoint"] {
+            file[key].as_object_mut().unwrap().remove("water_present");
+        }
+        for reading in file["readings"].as_array_mut().unwrap() {
+            reading.as_object_mut().unwrap().remove("water_present");
+        }
+        file["build"] = json!("older-build");
+        Experiment::verify_trial(&file.to_string()).unwrap();
+    }
 
     #[test]
     fn bundled_warm_start_equals_a_fresh_nominal_preparation() {

@@ -4,6 +4,7 @@ use stirling_experiment::{Experiment, Reading};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
     pub wool_offset: f64, // vertical displacement in original scene coordinates
+    pub water_present: bool,
     pub wax_fraction: f64,
     pub flame_fraction: f64,
     /// Fraction of the sealed charge in the lower, hot cell.
@@ -17,6 +18,7 @@ impl Default for Pose {
     fn default() -> Self {
         Self {
             wool_offset: 0.,
+            water_present: true,
             wax_fraction: 1.,
             flame_fraction: 1.,
             hot_charge_fraction: 0.5,
@@ -65,6 +67,7 @@ impl From<&Reading> for Pose {
                 * 0.65
                 * 1.25
                 * 0.9781476007338057,
+            water_present: reading.sample.water_present,
             wax_fraction: (reading.sample.wax_height / (0.50 * METRES_PER_VERTICAL_UNIT))
                 .clamp(0., 1.),
             flame_fraction: reading.sample.flame_height / (0.3627 * METRES_PER_VERTICAL_UNIT),

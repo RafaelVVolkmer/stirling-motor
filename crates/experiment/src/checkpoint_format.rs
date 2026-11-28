@@ -2,6 +2,11 @@
 use serde::{Deserialize, Serialize};
 use stirling_engine::{EngineCheckpoint, State, Transfers};
 
+// Trials recorded before the jacket was removable always contain water.
+pub(crate) fn filled_jacket() -> bool {
+    true
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(remote = "Transfers")]
 struct TransferFields {
@@ -47,6 +52,8 @@ pub(crate) struct Solver {
     state: State,
     moles: f64,
     lit: bool,
+    #[serde(default = "filled_jacket")]
+    water_present: bool,
     inlet: f64,
     load: f64,
     remainder: f64,

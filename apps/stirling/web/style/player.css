@@ -92,9 +92,6 @@
 .dock .play { background: var(--primary); color: white; min-width: 78px; }
 .dock .play:hover:enabled { background: var(--cds-button-primary-hover); }
 .play svg { width: 13px; fill: currentColor; stroke: none; }
-#cycle-toggle { border-inline-start: 1px solid var(--border); border-radius: 0; }
-#chapter-count { color: var(--link); font-size: .75rem; font-variant-numeric: tabular-nums; }
-#chapter-count:empty { display: none; }
 .tray {
   position: absolute; z-index: 5; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 5px);
   width: min(30rem, calc(100vw - 16px)); max-height: calc(100dvh - 70px - env(safe-area-inset-bottom)); overflow-y: auto;
