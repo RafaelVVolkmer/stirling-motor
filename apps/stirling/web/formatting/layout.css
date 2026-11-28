@@ -35,10 +35,7 @@
 #legend-content dt { color: var(--work); }
 #legend-content dd { margin: 0; overflow-wrap: anywhere; }
 #event-status { position: absolute; bottom: 100%; z-index: 4; margin: 4px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
-.export { color: var(--link); margin-top: 8px; }
 .settings select { max-width: 70%; }
-.cutaway-option { min-height: 44px; cursor: pointer; }
-.cutaway-option input { width: 20px; height: 20px; margin: 0 6px; accent-color: var(--primary); }
 @media (orientation: landscape) and (max-width: 950px) {
   .tray { width: min(27rem, calc(51vw - 8px)); }
   #chapter-title { display: none; }
@@ -97,7 +94,7 @@
   .temperatures { grid-template-columns: 1fr 1.2fr 1fr; column-gap: 4px; margin-inline: 8px; padding-block: 5px; }
 }
 @media (max-width: 380px) and (max-height: 740px) and (orientation: portrait) {
-  .lesson { grid-template-rows: 17dvh minmax(0, 1fr) auto; }
+  .lesson { grid-template-rows: calc(17dvh + var(--header-height)) minmax(0, 1fr) auto; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .temperatures { position: absolute; inset-inline-start: 0; bottom: 0; width: 49%; margin: 0 1%; padding: 5px 0; }
@@ -123,46 +120,94 @@
 }
 .startup-notice p { margin: 0; }
 
-.language-picker {
-  position: absolute;
-  z-index: 4;
-  inset-block-start: max(4px, env(safe-area-inset-top));
-  inset-inline-start: max(6px, env(safe-area-inset-left));
+/* The workbench header and the drawing share the engine column. */
+.lesson { position: relative; --header-height: 48px; }
+.engine-header {
+  grid-area: 1 / 1; align-self: start; z-index: 3; min-width: 0; height: var(--header-height);
+  display: flex; align-items: center; gap: 14px; padding-inline: 16px 6px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
 }
-.language-picker select {
-  min-height: 44px;
-  padding-inline: 8px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font: inherit;
-  font-size: 1rem;
-}
+.engine-header strong { white-space: nowrap; font-size: 1rem; }
+.engine-subtitle { padding-inline-start: 14px; border-inline-start: 1px solid #525252; color: var(--muted); font-size: .875rem; }
+.language-picker { margin-inline-start: auto; }
+.language-picker select { padding: 0 6px; height: 38px; font-size: .8rem; background: transparent; border: 0; color: var(--ink); }
+.language-picker option { background: var(--surface); }
 #benchmark-page { padding-block-start: 56px; }
-
-/* Share the engine's grid cell with the language control. The inspector keeps
-   its full row height when the drawing needs room for the control. */
 .engine-viewport {
-  grid-area: 1 / 1;
-  container: engine / size;
-  display: grid;
-  min-inline-size: 0;
-  min-block-size: 0;
+  grid-area: 1 / 1; container: engine / size; display: grid; min-width: 0; min-height: 0;
+  margin-top: var(--header-height);
 }
-.language-picker select { inline-size: 7rem; }
 .engine-viewport .engine-stage {
-  --picker-height: calc(44px + max(4px, env(safe-area-inset-top)));
-  grid-area: 1 / 1;
-  margin-block-start: var(--picker-height);
-  inline-size: min(100cqw, calc((100cqh - var(--picker-height)) * 9 / 7));
-  block-size: auto;
+  grid-area: 1 / 1; inline-size: min(100cqw, calc(100cqh * 9 / 7)); block-size: auto;
 }
-@container engine (max-height: 320px) and (min-aspect-ratio: 7/5) {
-  .engine-viewport .engine-stage {
-    --picker-width: calc(7rem + max(12px, env(safe-area-inset-left)));
-    margin-block-start: 0;
-    margin-inline-start: var(--picker-width);
-    inline-size: min(calc(100cqw - var(--picker-width)), calc(100cqh * 9 / 7));
-  }
+
+.inspector { background: var(--surface); }
+.transport {
+  display: block; z-index: 10; border-top: 1px solid var(--border); background: var(--bg);
+  padding: 0 10px max(6px, env(safe-area-inset-bottom));
+}
+.view-options { min-height: 28px; display: flex; gap: 12px; align-items: center; }
+.cutaway-option { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: .8rem; white-space: nowrap; }
+.cutaway-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+#trial-status { overflow-wrap: anywhere; color: var(--muted); font-size: .75rem; }
+.dock {
+  display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center; width: 100%; padding: 0; gap: 4px; background: transparent; border: 0; border-radius: 0;
+}
+.file-tools, .playback-tools { display: flex; align-items: center; gap: 3px; }
+#draw-toggle { justify-self: end; }
+.dock .icon, #draw-palette button {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 40px;
+  padding: 0; border: 0; border-radius: 0; background: var(--surface-raised); color: var(--ink); cursor: pointer;
+}
+.dock .icon:hover, #draw-palette button:hover { background: #4c4c4c; }
+.dock .icon[aria-pressed=true], #draw-palette [data-tool][aria-pressed=true] { background: var(--primary); color: white; }
+.dock .carbon-icon, #draw-palette .carbon-icon { fill: currentColor; stroke: none; width: 19px; height: 19px; }
+.dock .play { height: 40px; min-height: 40px; border-radius: 0; padding-inline: 12px; }
+#cycle-toggle { min-height: 40px; padding-inline: 6px; }
+#chapter-title { display: none; }
+.tray { inset-inline-start: 0; transform: none; max-height: calc(100dvh - 90px); border-radius: 0; }
+.file-tray { width: min(17rem, 100%); padding: 0; }
+.file-tray a { display: block; padding: 12px 16px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--border); }
+.file-tray a:hover { background: var(--surface-raised); }
+#draw-layer { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
+#draw-layer[data-active] { pointer-events: auto; touch-action: none; cursor: crosshair; user-select: none; }
+#draw-palette {
+  position: absolute; z-index: 11; bottom: calc(100% + 4px); right: 6px;
+  padding: 4px; background: var(--surface); border: 1px solid #525252; box-shadow: 0 3px 12px #0006;
+}
+.draw-tools, .draw-colors { display: flex; }
+.draw-colors { border-top: 1px solid #525252; margin-top: 4px; padding-top: 4px; }
+#draw-palette button { background: transparent; width: 36px; height: 36px; min-height: 36px; }
+#draw-palette button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+#draw-palette button:disabled { opacity: .35; cursor: default; }
+.draw-tools svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+.draw-colors button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--swatch); }
+.draw-colors [aria-pressed=true]::before { outline: 1px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 1040px) {
+  .engine-header { gap: 8px; padding-inline: 10px 2px; }
+  .engine-subtitle { padding-inline-start: 8px; }
+  .dock .icon { width: 34px; }
+  .dock .play { min-width: 62px; padding-inline: 6px; }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .lesson { --header-height: 34px; }
+  .language-picker select { height: 32px; }
+  .transport { padding-inline: 6px; }
+  .inspector[data-view="formulas"] #component-picker { background: var(--surface); }
+}
+@media (max-width: 450px), (max-width: 800px) and (orientation: landscape) {
+  .dock { gap: 2px; }
+  .file-tools, .playback-tools { gap: 2px; }
+  .dock .icon { width: 32px; }
+  .engine-subtitle { font-size: .75rem; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .lesson { --header-height: 33px; }
+  .language-picker select { height: 32px; }
+}
+@media (max-width: 360px) {
+  .dock .icon { width: 30px; }
+  .dock .play { min-width: 48px; }
+  #cycle-toggle { padding-inline: 2px; }
 }

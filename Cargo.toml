@@ -24,7 +24,7 @@ flate2 = "1.1"
 web-sys = { version = "=0.3.107", features = [
   "Storage", "SvgGraphicsElement", "SvgRect", "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
   "CanvasRenderingContext2d", "CanvasGradient", "Path2d", "Node", "NodeList",
-  "Event", "EventTarget", "MouseEvent", "KeyboardEvent", "HtmlButtonElement",
+  "Event", "EventTarget", "MouseEvent", "PointerEvent", "KeyboardEvent", "HtmlButtonElement",
   "HtmlInputElement", "HtmlSelectElement", "HtmlDialogElement", "Blob", "File", "FileList", "Url", "DomRect", "DomTokenList",
   "CssStyleDeclaration", "Performance", "console", "SvgElement", "SvgsvgElement", "HtmlIFrameElement", "Location", "Navigator", "MediaQueryList"
 ] }

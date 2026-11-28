@@ -1,6 +1,9 @@
 <h1 id="lesson-title" class="sr-only" data-i18n="guide.title"></h1>
 <section class="lesson" id="lesson-panel" data-state="paused" data-i18n-aria-label="player.region">
-<label class="language-picker" data-startup-controls><span class="sr-only" data-i18n="language.label"></span><select id="language-picker" data-i18n-aria-label="language.label"><option lang="pt-BR" value="pt-BR" data-i18n="language.pt"></option><option lang="en" value="en" data-i18n="language.en"></option><option lang="es" value="es" data-i18n="language.es"></option></select></label>
+  <header class="engine-header">
+    <strong data-i18n="player.brand"></strong><span class="engine-subtitle" data-i18n="player.subtitle"></span>
+    <label class="language-picker" data-startup-controls><span class="sr-only" data-i18n="language.label"></span><select id="language-picker" data-i18n-aria-label="language.label"><option lang="pt-BR" value="pt-BR" data-i18n="language.pt"></option><option lang="en" value="en" data-i18n="language.en"></option><option lang="es" value="es" data-i18n="language.es"></option></select></label>
+  </header>
   <div class="screen" id="scene-screen">
     <div class="engine-viewport"><div class="engine-stage">
     <img id="opening-engine" src="./assets/images/opening-engine.webp" width="900" height="700" alt="" fetchpriority="high">
@@ -34,9 +37,38 @@
   </div>
   <nav class="transport" data-i18n-aria-label="transport.region">
     <p id="event-status" role="status" hidden data-i18n="transport.stall"></p>
+    <div class="view-options" data-startup-controls>
+      <label class="cutaway-option" for="cutaway"><input id="cutaway" type="checkbox" checked><span data-i18n="settings.cutaway"></span></label>
+      <span id="trial-status" role="status"></span>
+    </div>
     <div class="dock" data-startup-controls>
-      <button class="button icon" id="previous" type="button" data-i18n-aria-label="transport.previous" data-i18n-title="transport.previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5"/></svg></button>
+      <!-- Upload, Download, Settings and Edit from IBM Carbon Icons (Apache-2.0). -->
+      <div class="file-tools">
+        <button type="button" id="import-toggle" class="icon" data-i18n-aria-label="files.upload" data-i18n-title="files.upload"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6,8V4H26V8h2V4a2,2,0,0,0-2-2H6A2,2,0,0,0,4,4V8Z"/></svg></button>
+        <input type="file" id="import-trial" hidden accept=".json,application/json">
+        <details id="export-menu" name="transport-menu">
+          <summary class="icon" id="export-toggle" data-i18n-aria-label="files.download" data-i18n-title="files.download"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/></svg></summary>
+          <section class="tray file-tray" data-i18n-aria-label="files.download">
+            <a id="export-model" download="modelo-stirling.json" href="#" data-i18n="files.model"></a>
+            <a id="export-trial" download="ensaio-stirling.json" href="#" data-i18n="settings.export_trial"></a>
+            <a id="export-csv" download="ensaio-stirling.csv" href="#" data-i18n="settings.export"></a>
+          </section>
+        </details>
+      <details id="settings-menu" name="transport-menu">
+        <summary class="icon" id="settings-toggle" data-i18n-aria-label="settings.title" data-i18n-title="settings.title"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M27,16.76c0-.25,0-.5,0-.76s0-.51,0-.77l1.92-1.68A2,2,0,0,0,29.3,11L26.94,7a2,2,0,0,0-1.73-1,2,2,0,0,0-.64.1l-2.43.82a11.35,11.35,0,0,0-1.31-.75l-.51-2.52a2,2,0,0,0-2-1.61H13.64a2,2,0,0,0-2,1.61l-.51,2.52a11.48,11.48,0,0,0-1.32.75L7.43,6.06A2,2,0,0,0,6.79,6,2,2,0,0,0,5.06,7L2.7,11a2,2,0,0,0,.41,2.51L5,15.24c0,.25,0,.5,0,.76s0,.51,0,.77L3.11,18.45A2,2,0,0,0,2.7,21L5.06,25a2,2,0,0,0,1.73,1,2,2,0,0,0,.64-.1l2.43-.82a11.35,11.35,0,0,0,1.31.75l.51,2.52a2,2,0,0,0,2,1.61h4.72a2,2,0,0,0,2-1.61l.51-2.52a11.48,11.48,0,0,0,1.32-.75l2.42.82a2,2,0,0,0,.64.1,2,2,0,0,0,1.73-1L29.3,21a2,2,0,0,0-.41-2.51ZM25.21,24l-3.43-1.16a8.86,8.86,0,0,1-2.71,1.57L18.36,28H13.64l-.71-3.55a9.36,9.36,0,0,1-2.7-1.57L6.79,24,4.43,20l2.72-2.4a8.9,8.9,0,0,1,0-3.13L4.43,12,6.79,8l3.43,1.16a8.86,8.86,0,0,1,2.71-1.57L13.64,4h4.72l.71,3.55a9.36,9.36,0,0,1,2.7,1.57L25.21,8,27.57,12l-2.72,2.4a8.9,8.9,0,0,1,0,3.13L27.57,20Z"/><path d="M16,22a6,6,0,1,1,6-6A5.94,5.94,0,0,1,16,22Zm0-10a3.91,3.91,0,0,0-4,4,3.91,3.91,0,0,0,4,4,3.91,3.91,0,0,0,4-4A3.91,3.91,0,0,0,16,12Z"/></svg></summary>
+        <section class="tray settings" data-i18n-aria-label="settings.title">
+          <h2 data-i18n="settings.title"></h2>
+          <label for="start-condition"><span data-i18n="settings.start"></span> <select id="start-condition"><option value="recording" data-i18n="settings.recording"></option><option value="cold" data-i18n="settings.cold"></option><option value="prepared" data-i18n="settings.warm"></option><option id="imported-option" value="imported" hidden data-i18n="settings.imported"></option></select></label>
+          <label for="speed"><span data-i18n="settings.speed"></span> <select id="speed"><option value="0.05"></option><option value="0.1"></option><option value="0.25"></option><option value="0.5"></option><option value="1"></option><option value="1.5"></option><option value="2"></option></select></label>
+          <label for="brake" data-i18n="settings.brake"></label><input type="range" id="brake" min="0" max="100" value="0">
+          <label for="air" data-i18n="settings.air"></label><input type="range" id="air" min="0" max="100" value="100">
+          <div class="actions"><button class="button" id="kick" type="button" data-i18n="settings.kick"></button><button class="button" id="light" type="button" data-i18n="settings.extinguish"></button><button class="button" id="reset" type="button" data-i18n="settings.reset"></button><button class="button" id="fullscreen" type="button" data-i18n="settings.fullscreen"></button></div>
+        </section>
+      </details>
+      </div>
+      <div class="playback-tools">
       <button class="button play" id="run" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="run-symbol" d="M4 2.5v11l9-5.5Z"/></svg><span id="run-label" data-i18n="transport.run"></span></button>
+      <button class="button icon" id="previous" type="button" data-i18n-aria-label="transport.previous" data-i18n-title="transport.previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5"/></svg></button>
       <button class="button icon" id="step" type="button" data-i18n-aria-label="transport.next" data-i18n-title="transport.next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3 5 5-5 5"/></svg></button>
       <details id="cycle-menu" name="transport-menu">
         <summary id="cycle-toggle" data-i18n-aria-label="transport.choose"><span id="chapter-count"></span><span id="chapter-title"></span><span aria-hidden="true">⌃</span></summary>
@@ -52,24 +84,33 @@
           <p id="chapter-explanation"></p><p data-i18n="transport.ideal_note"></p>
         </section>
       </details>
-      <details id="settings-menu" name="transport-menu">
-        <summary class="icon" id="settings-toggle" data-i18n-aria-label="settings.title" data-i18n-title="settings.title"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5m4 0h5M3 10h9m4 0h1M3 15h2m4 0h8"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="10" r="2"/><circle cx="7" cy="15" r="2"/></svg></summary>
-        <section class="tray settings" data-i18n-aria-label="settings.title">
-          <h2 data-i18n="settings.title"></h2>
-          <label class="cutaway-option" for="cutaway"><span data-i18n="settings.cutaway"></span><input id="cutaway" type="checkbox" checked></label>
-          <label for="start-condition"><span data-i18n="settings.start"></span> <select id="start-condition"><option value="recording" data-i18n="settings.recording"></option><option value="cold" data-i18n="settings.cold"></option><option value="prepared" data-i18n="settings.warm"></option><option id="imported-option" value="imported" hidden data-i18n="settings.imported"></option></select></label>
-          <label for="speed"><span data-i18n="settings.speed"></span> <select id="speed"><option value="0.05"></option><option value="0.1"></option><option value="0.25"></option><option value="0.5"></option><option value="1"></option><option value="1.5"></option><option value="2"></option></select></label>
-          <label for="brake" data-i18n="settings.brake"></label><input type="range" id="brake" min="0" max="100" value="0">
-          <label for="air" data-i18n="settings.air"></label><input type="range" id="air" min="0" max="100" value="100">
-          <div class="actions"><button class="button" id="kick" type="button" data-i18n="settings.kick"></button><button class="button" id="light" type="button" data-i18n="settings.extinguish"></button><button class="button" id="reset" type="button" data-i18n="settings.reset"></button><button class="button" id="fullscreen" type="button" data-i18n="settings.fullscreen"></button></div><a id="export-csv" class="button export" download="ensaio-stirling.csv" href="#" data-i18n="settings.export"></a>
-          <a id="export-trial" class="button export" download="ensaio-stirling.json" href="#" data-i18n="settings.export_trial"></a>
-          <label><span data-i18n="settings.import_trial"></span><input type="file" id="import-trial" accept=".json,application/json"></label>
-          <p id="trial-status" role="status"></p>
-        </section>
-      </details>
+
+      </div>
+      <button class="icon" id="draw-toggle" type="button" aria-pressed="false" aria-controls="draw-palette" data-i18n-aria-label="draw.mode" data-i18n-title="draw.mode"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M25.4,9c0.8-0.8,0.8-2,0-2.8c0,0,0,0,0,0l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0c0,0,0,0,0,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6  l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"/></svg></button>
     </div>
     <output class="sr-only" aria-live="off" id="time-display" for="position"></output><span class="sr-only" id="state-label"></span>
+    <div id="draw-palette" role="group" data-i18n-aria-label="draw.mode" hidden>
+      <div class="draw-tools">
+        <button type="button" data-tool="pen" aria-pressed="true" data-i18n-aria-label="draw.pen" data-i18n-title="draw.pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18c5-1 2-12 7-12 5 0-2 12 2 12 3 0 4-6 6-6 2 0 0 4 5 3"/></svg></button>
+        <button type="button" data-tool="circle" aria-pressed="false" data-i18n-aria-label="draw.circle" data-i18n-title="draw.circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button>
+        <button type="button" data-tool="rect" aria-pressed="false" data-i18n-aria-label="draw.rect" data-i18n-title="draw.rect"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg></button>
+        <button type="button" data-tool="line" aria-pressed="false" data-i18n-aria-label="draw.line" data-i18n-title="draw.line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 16-16"/></svg></button>
+        <button type="button" data-tool="arrow" aria-pressed="false" data-i18n-aria-label="draw.arrow" data-i18n-title="draw.arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 15-15m-7 0h7v7"/></svg></button>
+        <button type="button" id="draw-undo" disabled data-i18n-aria-label="draw.undo" data-i18n-title="draw.undo"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M20,10H7.8149l3.5874-3.5859L10,5,4,11,10,17l1.4023-1.4146L7.8179,12H20a6,6,0,0,1,0,12H12v2h8a8,8,0,0,0,0-16Z"/></svg></button>
+        <button type="button" id="draw-clear" disabled data-i18n-aria-label="draw.clear" data-i18n-title="draw.clear"><svg class="carbon-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/></svg></button>
+      </div>
+      <div class="draw-colors">
+        <button type="button" data-ink="#f4f4f4" style="--swatch:#f4f4f4" aria-pressed="false" data-i18n-aria-label="ink.white" data-i18n-title="ink.white"></button>
+        <button type="button" data-ink="#78a9ff" style="--swatch:#78a9ff" aria-pressed="false" data-i18n-aria-label="ink.blue" data-i18n-title="ink.blue"></button>
+        <button type="button" data-ink="#33b1ff" style="--swatch:#33b1ff" aria-pressed="true" data-i18n-aria-label="ink.cyan" data-i18n-title="ink.cyan"></button>
+        <button type="button" data-ink="#3ddbd9" style="--swatch:#3ddbd9" aria-pressed="false" data-i18n-aria-label="ink.teal" data-i18n-title="ink.teal"></button>
+        <button type="button" data-ink="#f1c21b" style="--swatch:#f1c21b" aria-pressed="false" data-i18n-aria-label="ink.yellow" data-i18n-title="ink.yellow"></button>
+        <button type="button" data-ink="#ff8389" style="--swatch:#ff8389" aria-pressed="false" data-i18n-aria-label="ink.red" data-i18n-title="ink.red"></button>
+        <button type="button" data-ink="#be95ff" style="--swatch:#be95ff" aria-pressed="false" data-i18n-aria-label="ink.purple" data-i18n-title="ink.purple"></button>
+      </div>
+    </div>
   </nav>
+  <svg id="draw-layer" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
   <dialog id="diagram-dialog" aria-labelledby="diagram-title"><div class="dialog-heading"><h2 id="diagram-title" data-i18n="inspector.diagram"></h2><form method="dialog"><button autofocus data-i18n="action.close"></button></form></div><svg id="diagram-view" role="img" aria-labelledby="diagram-title"><use href="#torque-illustration"/></svg></dialog>
   <dialog id="symbol-dialog" aria-labelledby="symbol-title"><div class="dialog-heading"><h2 id="symbol-title" data-i18n="inspector.legend"></h2><form method="dialog"><button type="submit" id="legend-close" autofocus data-i18n="action.close"></button></form></div><dl id="legend-content"></dl></dialog>
   <p class="error" id="player-error" role="alert" hidden></p>

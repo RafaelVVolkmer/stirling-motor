@@ -120,7 +120,7 @@ local function browser_density(d, url, download, density, prior)
                   const buf = ctx.getImageData(0,0,Math.round(900*scale),c.height);
                   const pixel = (x,y) => 4*(Math.floor(y*scale)*buf.width + Math.floor(x*scale));
                   const view = document.querySelector('.engine-stage').getBoundingClientRect();
-                  for (const [x,y,id] of [[546,85,'flywheel'],[347,110,'upper_shell']]) {
+                  for (const [x,y,id] of [[546,85,'flywheel'],[438,198,'upper_shell']]) {
                      const left = r.left+x*r.width/1600, top = r.top+y*r.height/700;
                      if (left < view.left || left >= view.right || top < view.top || top >= view.bottom) return false;
                      const hit = document.elementFromPoint(left,top);
@@ -258,6 +258,51 @@ end
 local function browser_activate(d, selector)
    d:WEBDRIVER_press(selector, enter)
 end
+--- Exercise captured drawing gestures over both reading surfaces.
+local function browser_annotations(d)
+   local model = d:WEBDRIVER_rect(".engine-stage")
+   local chart = d:WEBDRIVER_rect("#formula-scroll")
+   local function browser_move(rect, fraction)
+      return {
+         type = "pointerMove",
+         x = math.floor(rect.x + fraction * rect.width),
+         y = math.floor(rect.y + 0.3 * rect.height),
+         duration = 30,
+      }
+   end
+   d:WEBDRIVER_click("#draw-toggle")
+   d:WEBDRIVER_click("[data-ink='#ff8389']")
+   for i, tool in ipairs({ "pen", "circle", "rect", "line", "arrow" }) do
+      d:WEBDRIVER_click("[data-tool='" .. tool .. "']")
+      local start = i % 2 == 0 and chart or model
+      local finish_at = tool == "arrow" and chart or start
+      d:WEBDRIVER_request("POST", "/actions", {
+         actions = {
+            {
+               type = "pointer",
+               id = "ink",
+               parameters = { pointerType = "mouse" },
+               actions = {
+                  browser_move(start, 0.35),
+                  { type = "pointerDown", button = 0 },
+                  browser_move(finish_at, 0.55),
+                  { type = "pointerUp", button = 0 },
+               },
+            },
+         },
+      })
+      assert(d:WEBDRIVER_count("#draw-layer path[d][stroke='#ff8389']") == i)
+   end
+   d:WEBDRIVER_click("#draw-undo")
+   assert(d:WEBDRIVER_count("#draw-layer path") == 4)
+   d:WEBDRIVER_press("#draw-toggle", escape)
+   d:WEBDRIVER_has("#draw-toggle[aria-pressed=false]")
+   assert(d:WEBDRIVER_count("#draw-layer path") == 4)
+   d:WEBDRIVER_click("#draw-toggle")
+   d:WEBDRIVER_click("#draw-clear")
+   assert(d:WEBDRIVER_count("#draw-layer path") == 0)
+   d:WEBDRIVER_click("#draw-toggle")
+end
 --- Exercise the live interface and compare displayed readings with CSV.
 local function browser_scenario(d, url, index, download)
    d:WEBDRIVER_request("POST", "/url", { url = url .. "viewport-test.html" })
@@ -356,7 +401,7 @@ local function browser_scenario(d, url, index, download)
       return d:WEBDRIVER_element("#scene-canvas", "GET", "screenshot")
    end
    local before = browser_canvas()
-   d:WEBDRIVER_click("#settings-toggle")
+   browser_annotations(d)
    d:WEBDRIVER_click("#cutaway")
    d:WEBDRIVER_has("#engine-interaction[data-view=exterior]")
    assert(
@@ -467,6 +512,7 @@ local function browser_scenario(d, url, index, download)
    )
    local csv = download .. "/ensaio-stirling.csv"
    os.remove(csv)
+   d:WEBDRIVER_click("#export-toggle")
    d:WEBDRIVER_click("#export-csv")
    d:WEBDRIVER_wait(function()
       return uv.fs_stat(csv)
@@ -533,7 +579,9 @@ local function browser_scenario(d, url, index, download)
    d:WEBDRIVER_wait(function()
       return uv.fs_stat(file)
    end, "Trial download")
+   d:WEBDRIVER_click("#settings-toggle")
    d:WEBDRIVER_click("#reset")
+   d:WEBDRIVER_click("#settings-toggle")
    d:WEBDRIVER_press("#import-trial", file)
    d:WEBDRIVER_wait(function()
       return d:WEBDRIVER_element("#start-condition", "GET", "property/value")
@@ -541,6 +589,22 @@ local function browser_scenario(d, url, index, download)
          and d:WEBDRIVER_attr("#engine-interaction", "data-time") == stamp
    end, "Resume imported trial")
    assert(d:WEBDRIVER_element("#brake", "GET", "property/value") == "100")
+   local model = download .. "/modelo-stirling.json"
+   os.remove(model)
+   d:WEBDRIVER_click("#export-toggle")
+   d:WEBDRIVER_click("#export-model")
+   d:WEBDRIVER_wait(function()
+      return uv.fs_stat(model)
+   end, "Physical model download")
+   local calibration = json.JSON_decode(sys.SYSTEM_read(model))
+   assert(calibration.id and calibration.parameters.gas_film.unit)
+   calibration.id = "browser-calibration"
+   sys.SYSTEM_write(model, json.JSON_encode(calibration))
+   d:WEBDRIVER_press("#import-trial", model)
+   d:WEBDRIVER_wait(function()
+      return d:WEBDRIVER_element("#trial-status", "GET", "text")
+         == "Modelo carregado · browser-calibration"
+   end, "Import physical model and metadata")
 end
 --- Exercise native registration when available and the same descriptors in a fixture otherwise.
 local function browser_webmcp(d, url)

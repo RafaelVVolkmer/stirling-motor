@@ -280,6 +280,7 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
                 wool_offset: 0.002,
                 gas_temperatures: Some([315., 298.]),
                 hot_charge_fraction: 0.48,
+                hot_charge_rate: 0.15,
             }),
         );
         renderer.render(&frame).unwrap();
@@ -420,7 +421,7 @@ pub fn playback_metrics(mut now: impl FnMut() -> f64) -> serde_json::Value {
         assert_eq!(calls.backgrounds, 0);
         assert_eq!(calls.background_copies, 480);
         assert!(calls.copies > 480);
-        assert!(calls.fills + calls.strokes < 480 * 4000);
+        assert!(calls.fills + calls.strokes < 480 * 4000, "{} fills and {} strokes in 480 frames", calls.fills, calls.strokes);
         assert!(calls.paths < 480 * 50);
         serde_json::json!({"scope":"Headless player and recording Canvas in WebAssembly","frames":elapsed.len(),
             "playbackSeconds":8,"simulatedSeconds":0.4,"frameCpuP50Ms":elapsed[239],"frameCpuP95Ms":elapsed[455],

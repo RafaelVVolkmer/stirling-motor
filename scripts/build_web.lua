@@ -196,6 +196,7 @@ function exports.BUILD_WEB_build()
       "bin",
       "specs",
       "dist/assets/icons",
+      "dist/assets/fonts",
       "dist/assets/images",
       "dist/assets/css",
       "dist/assets/js",
@@ -220,6 +221,15 @@ function exports.BUILD_WEB_build()
       },
       { "style/benchmark.css", "assets/css/benchmark.css" },
       { "vendor/carbon/LICENSE.txt", "licenses/carbon-LICENSE.txt" },
+      { "vendor/plex/LICENSE.txt", "licenses/plex-LICENSE.txt" },
+      {
+         "vendor/plex/IBMPlexSans-Regular-Latin1.woff2",
+         "assets/fonts/IBMPlexSans-Regular-Latin1.woff2",
+      },
+      {
+         "vendor/plex/IBMPlexSans-SemiBold-Latin1.woff2",
+         "assets/fonts/IBMPlexSans-SemiBold-Latin1.woff2",
+      },
    }) do
       local source, dest = web .. "/" .. pair[1], stage .. "/dist/" .. pair[2]
       if source:match("%.html$") then

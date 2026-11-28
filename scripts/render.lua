@@ -2,6 +2,54 @@ local sys = require("scripts.lib.system")
 local json = require("scripts.lib.json")
 local exports = {}
 
+--- Check visible materials on the same unlabelled camera frame used for review.
+local function render_materials(path, cutaway)
+   local rgb = sys.SYSTEM_spawn({ "convert", path, "-depth", "8", "rgb:-" })
+   local function render_pixel(x, y)
+      local i = 1 + 3 * (math.floor(y + 0.5) * 1600 + math.floor(x + 0.5))
+      return rgb:byte(i, i + 2)
+   end
+   -- Follow the near elliptical arcs. A single spot would miss sections of
+   -- the neck or the green collar punching through their outer covering.
+   for angle = 25, 155, 3 do
+      local theta = math.rad(angle)
+      local function render_ring(radius, height)
+         return render_pixel(
+            385 + 100 * radius * math.cos(theta),
+            360
+               - 100
+                  * (height - radius * math.sin(math.rad(12)) * math.sin(theta))
+         )
+      end
+      local r, g, b = render_ring(0.602, 2.827)
+      assert(
+         math.min(r, g, b) > 66 and math.max(r, g, b) - math.min(r, g, b) < 23,
+         "Obscured silver lip at " .. angle .. " degrees"
+      )
+      r, g, b = render_ring(0.741, 0.552)
+      assert(
+         r > g + 22 and g > b + 22,
+         "Obscured rubber band at " .. angle .. " degrees"
+      )
+   end
+   if cutaway then
+      -- The transfer is drawn with individual tracer tips, leaving the
+      -- fibres visible through the space between them.
+      for _, bounds in ipairs({ { 325, 355 }, { 371, 412 } }) do
+         local violet = 0
+         for y = 346, 500 do
+            for x = bounds[1], bounds[2] do
+               local r, g, b = render_pixel(x, y)
+               if b > 98 and r > g + 12 and b > r + 16 then
+                  violet = violet + 1
+               end
+            end
+         end
+         assert(violet < 300, "A violet band covers the regenerator")
+      end
+   end
+end
+
 --- Rasterize inspector views and verify the engine painter order.
 -- @param dir string Optional working directory.
 -- @param panels_only boolean Skip full-scene comparisons when true.
@@ -69,6 +117,10 @@ function exports.RENDER_review(dir, panels_only)
       end
       for _, view in ipairs({ "montagem-em-corte", "montagem-fechada" }) do
          render_compare(view .. "-motor", view .. "-depth", { view = view })
+         render_materials(
+            dir .. "/" .. view .. "-motor.png",
+            view == "montagem-em-corte"
+         )
          render_draw(view, 1280, 560)
       end
    end

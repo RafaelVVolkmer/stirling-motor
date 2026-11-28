@@ -342,6 +342,10 @@ fn build() -> Wool {
 pub fn shapes(angle_deg: f64) -> Vec<Arc<Shape>> {
     placed_shapes(angle_deg, 0.)
 }
+/// Axial centre of the fibre bundle in projected chamber-height units.
+pub(crate) fn center_height(angle_deg: f64, extra: f64) -> f64 {
+    project([0., top(angle_deg) - HEIGHT / 2., 0.])[1] + extra
+}
 pub(crate) fn placed_shapes(angle_deg: f64, extra: f64) -> Vec<Arc<Shape>> {
     let wool = WOOL.get_or_init(build);
     let dy = top(angle_deg) + extra / Y_PROJECT;

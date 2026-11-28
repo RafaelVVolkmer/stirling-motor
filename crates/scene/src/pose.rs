@@ -8,6 +8,8 @@ pub struct Pose {
     pub flame_fraction: f64,
     /// Fraction of the sealed charge in the lower, hot cell.
     pub hot_charge_fraction: f64,
+    /// Signed change of the hot fraction per physical second.
+    pub hot_charge_rate: f64,
     pub gas_temperatures: Option<[f64; 2]>,
 }
 impl Default for Pose {
@@ -18,6 +20,7 @@ impl Default for Pose {
             wax_fraction: 1.,
             flame_fraction: 1.,
             hot_charge_fraction: 0.5,
+            hot_charge_rate: 0.,
             gas_temperatures: None,
         }
     }
@@ -66,6 +69,7 @@ impl From<&Reading> for Pose {
                 .clamp(0., 1.),
             flame_fraction: reading.sample.flame_height / (0.3627 * METRES_PER_VERTICAL_UNIT),
             hot_charge_fraction: reading.state.hot_moles / reading.moles,
+            hot_charge_rate: reading.rates.hot_moles / reading.moles,
             gas_temperatures: Some([reading.sample.gas_hot, reading.sample.gas_cold]),
         }
     }

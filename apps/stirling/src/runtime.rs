@@ -1,5 +1,6 @@
 mod overlay;
 use overlay::Overlay;
+mod annotations;
 mod clock;
 mod controls;
 mod selection;
@@ -555,6 +556,7 @@ where
             }
         })?;
     }
+    let drawing = annotations::install(&document)?;
     transfer::install(&document, &runtime)?;
     controls::install(&document, &runtime)?;
     {
@@ -602,7 +604,7 @@ where
                 return;
             };
             let mut rt = runtime.borrow_mut();
-            for id in ["cycle-menu", "settings-menu"] {
+            for id in ["cycle-menu", "settings-menu", "export-menu"] {
                 if let Ok(menu) = el(&rt.document, id) {
                     let _ = menu.remove_attribute("open");
                 }
@@ -656,6 +658,9 @@ where
             }) {
                 return;
             }
+            if drawing.borrow_mut().key(&event) {
+                return;
+            }
             let target = event.target().and_then(|t| t.dyn_into::<Element>().ok());
             if event.key() == "Escape" {
                 event.prevent_default();
@@ -663,6 +668,7 @@ where
                 for (menu, toggle) in [
                     ("cycle-menu", "cycle-toggle"),
                     ("settings-menu", "settings-toggle"),
+                    ("export-menu", "export-toggle"),
                 ] {
                     if close_menu(&rt.document, menu, toggle) {
                         return;

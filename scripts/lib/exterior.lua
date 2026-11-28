@@ -49,15 +49,27 @@ local function exterior_ends(closure)
       elseif closure then
          first, last = 62, 182
       end
+      -- The silver lip is exposed against the background. Shorter spans there
+      -- keep the reflection continuous around the silhouette.
+      local span = name == "mouth" and 12 or 20
       for i = 2, #stations do
          local lo, hi = stations[i - 1], stations[i]
-         for a = first, last - 20, 20 do
-            local b = a + 20
+         for a = first, last - span, span do
+            local b = a + span
             local lower = exterior_arc(lo[1], lo[2], a, b)
             local upper = exterior_arc(hi[1], hi[2], a, b)
             local r, h = (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2
             local paint = hi[3] and { 0.045, 0.36, 0.16, 1 }
                or { 0.65, 0.67, 0.69, 1 }
+            local forward = sin(rad((a + b) / 2))
+            -- At a contact, sorting by sector centres lets the wider green
+            -- facets poke through the covering wrap. Its near face must paint
+            -- after the whole contact arc (including half a support facet).
+            if
+               (name == "elastic" or name:match("^latex%-")) and forward > 0
+            then
+               forward = sin(rad(math.max(a - 4, math.min(90, b + 4))))
+            end
             faces[#faces + 1] = {
                ("/%d/formed/%s/%d/%d"):format(group, name, i, a),
                {
@@ -66,9 +78,7 @@ local function exterior_ends(closure)
                   s = { paint },
                   w = 0.45,
                   g = { lower[1], lower[4] },
-                  z = round(
-                     8 * (h * S.tilt + r * sin(rad(a + 10)) * cos(elevation))
-                  ),
+                  z = round(8 * (h * S.tilt + r * forward * cos(elevation))),
                },
             }
          end
@@ -76,15 +86,20 @@ local function exterior_ends(closure)
    end
    -- The red support has an open mouth. The fold returns down its inner wall.
    exterior_profile(5, "mouth", {
-      { 0.549, 2.753 },
-      { 0.566, 2.768 },
-      { 0.569, 2.795 },
-      { 0.552, 2.813 },
-      { 0.526, 2.817 },
-      { 0.506, 2.803 },
-      { 0.501, 2.782 },
-      { 0.463, 2.770 },
-      { 0.461, 2.749 },
+      { 0.550, 2.754 },
+      { 0.552, 2.775 },
+      { 0.565, 2.786 },
+      { 0.588, 2.793 },
+      { 0.601, 2.810 },
+      { 0.602, 2.835 },
+      { 0.590, 2.854 },
+      { 0.566, 2.866 },
+      { 0.536, 2.864 },
+      { 0.515, 2.851 },
+      { 0.506, 2.828 },
+      { 0.503, 2.799 },
+      { 0.469, 2.778 },
+      { 0.463, 2.745 },
    }, true)
    -- The membrane seats inside the green rim. The cut exposes its return.
    exterior_profile(13, "seat", {
@@ -99,6 +114,31 @@ local function exterior_ends(closure)
       { 0.673, 0.634 },
       { 0.657, 0.620 },
    }, false)
+   -- The balloon folds over the bead. Its clamped perimeter and the loop
+   -- of natural rubber stay intact across the inspection window.
+   exterior_profile(13, "latex-fold", {
+      { 0.599, 0.615 },
+      { 0.655, 0.631 },
+      { 0.698, 0.648 },
+      { 0.716, 0.637 },
+      { 0.722, 0.612 },
+      { 0.718, 0.603 },
+   }, true)
+   -- Only the hem below the band is exposed on this side.
+   exterior_profile(13, "latex-hem", {
+      { 0.718, 0.510 },
+      { 0.721, 0.500 },
+      { 0.714, 0.482 },
+   }, true)
+   exterior_profile(13, "elastic", {
+      { 0.718, 0.510 },
+      { 0.731, 0.513 },
+      { 0.740, 0.527 },
+      { 0.741, 0.568 },
+      { 0.737, 0.587 },
+      { 0.727, 0.601 },
+      { 0.718, 0.603 },
+   }, true)
    -- Drawn aluminium turns under the green body onto a narrow standing ring.
    exterior_profile(10, "heel", {
       { 0.491, -1.654 },
@@ -389,7 +429,7 @@ local function exterior_build(source)
          exterior_add(5, s)
       end
    end
-   local h = exterior_axis(source["/5/73/0"].p[1][1], 0.4625)
+   local h = mouth
    local cap = {}
    for a = 0, 315, 45 do
       cap = S.SHELLS_join(cap, exterior_arc(0.47, h, a, a + 45))

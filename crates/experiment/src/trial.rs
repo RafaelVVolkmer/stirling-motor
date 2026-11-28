@@ -170,6 +170,11 @@ fn units() -> BTreeMap<String, String> {
     .collect()
 }
 impl Experiment {
+    /// Physical parameters and their original units, uncertainty and provenance.
+    pub fn calibration(&self) -> &Calibration {
+        &self.calibration
+    }
+
     pub fn calibrated(calibration: Calibration) -> Result<Self, String> {
         let mut run = Self::from_engine(Engine::configured(calibration.physical()?)?);
         run.calibration = Rc::new(calibration);

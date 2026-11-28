@@ -20,19 +20,23 @@ pub(super) fn actuated(id: &str) -> bool {
 
 // The pressed ribs follow the projected ellipse of the tin. Their separate
 // translucent gradient lets the broad reflection continue through each rib.
-fn tin_texture(g: [Point; 2]) -> Option<Arc<SurfaceTexture>> {
+fn sheet_axis(g: [Point; 2], radius: f64, base: f64, height: f64) -> Option<[Point; 2]> {
     let [x0, x1] = g.map(|p| p[0]);
     let dx = x1 - x0;
     if dx.abs() < 1e-8 {
         return None;
     }
     let foot = |x: f64| {
-        let depth = (1.187_f64.powi(2) - (x + 4.15).powi(2)).max(0.).sqrt();
-        -2.68 - dx.signum() * 0.20791169 * depth
+        let depth = (radius.powi(2) - (x + 4.15).powi(2)).max(0.).sqrt();
+        base - dx.signum() * 0.20791169 * depth
     };
     let dy = foot(x1) - foot(x0);
-    let scale = 2.622 * dx / (dx * dx + dy * dy);
-    let axis = [[x0, foot(x0)], [x0 - scale * dy, foot(x0) + scale * dx]];
+    let scale = height * dx / (dx * dx + dy * dy);
+    Some([[x0, foot(x0)], [x0 - scale * dy, foot(x0) + scale * dx]])
+}
+
+fn tin_texture(g: [Point; 2]) -> Option<Arc<SurfaceTexture>> {
+    let axis = sheet_axis(g, 1.187, -2.68, 2.622)?;
     static RIBS: std::sync::OnceLock<Vec<Color>> = std::sync::OnceLock::new();
     let colors = RIBS.get_or_init(|| {
         (0..=240)
@@ -58,6 +62,72 @@ fn tin_texture(g: [Point; 2]) -> Option<Arc<SurfaceTexture>> {
             .collect()
     });
     Some(Arc::new(SurfaceTexture { axis, colors }))
+}
+
+// Drawing marks and two shallow die impressions follow the aluminium around
+// the can. The lacquer's broad vertical reflections are shaded independently.
+fn lacquer_texture(g: [Point; 2]) -> Option<Arc<SurfaceTexture>> {
+    let axis = sheet_axis(g, 0.65, 0.615, 1.99)?;
+    static FINISH: std::sync::OnceLock<Vec<Color>> = std::sync::OnceLock::new();
+    let colors = FINISH.get_or_init(|| {
+        (0..=160)
+            .map(|i| {
+                let h = i as f64 / 160.;
+                let grain = 0.015 * (h * 227.).sin() + 0.011 * (h * 379.).sin();
+                let impression = |at| {
+                    0.14 * studio::lobe(h - at, 0.007) - 0.22 * studio::lobe(h - at + 0.012, 0.010)
+                };
+                let relief = grain + impression(0.071) + impression(0.965);
+                let v = f64::from(relief > 0.);
+                [v, v, v, relief.abs()]
+            })
+            .collect()
+    });
+    Some(Arc::new(SurfaceTexture { axis, colors }))
+}
+
+fn red_housing(id: &str, s: &mut Shape) {
+    let inside = id.starts_with("/5/72/");
+    let shoulder = id.starts_with("/5/69/");
+    let [a, b] = s.g;
+    let original_alpha = s.f[0][3];
+    if original_alpha < 0.35 {
+        return;
+    }
+    let matched = s.s == s.f;
+    if !shoulder && !inside {
+        s.texture = lacquer_texture(s.g);
+    }
+    // A strip of the near softbox, a broad dark return and the opposite rim
+    // cross the lacquer. Bare sheet is visible inside the sawn opening.
+    let shade = |t| {
+        let x = mix(a[0], b[0], t);
+        let nx = ((x + 4.15) / if shoulder { 0.60 } else { 0.65 }).clamp(-1., 1.);
+        let ny = if shoulder { 0.55 } else { 0. };
+        let nz = (1. - nx * nx).sqrt();
+        if inside {
+            let v = 0.18
+                + 0.21 * studio::diffuse(-nx, 0., nz)
+                + 0.30 * studio::reflection(-nx, 0., 0.22);
+            return [v * 1.09, v * 0.97, v * 0.96, original_alpha];
+        }
+        let light = studio::diffuse(nx, ny, nz);
+        let broad = studio::reflection(nx, ny, 0.045);
+        let glint = studio::lobe(nx + 0.56 - 0.12 * ny, 0.070);
+        let dark = studio::lobe(nx - 0.29, 0.24);
+        let coat = 0.40 * broad + 0.16 * glint;
+        [
+            (0.37 + 0.36 * light + 0.42 * broad - 0.19 * dark + 0.13 * glint).min(1.),
+            0.026 + 0.052 * light + 0.70 * coat,
+            0.052 + 0.061 * light + 0.67 * coat,
+            original_alpha,
+        ]
+    };
+    s.g = [[a[0], 0.], [b[0], 0.]];
+    s.f = Arc::new([0., 0.5, 1.].map(shade).to_vec());
+    if matched {
+        s.s = s.f.clone();
+    }
 }
 
 // Across a folded strip the normal turns much faster than around the cylinder.
@@ -151,7 +221,7 @@ fn shade_wire(s: &mut Shape) {
 
 // Recover the normal of each stamped annular band from its two meridian
 // stations. Lighting the section normal gives the rolled lip its rounded edge.
-fn formed_sheet(s: &mut Shape, start: f64) {
+fn formed_sheet(s: &mut Shape, start: f64, profile: &str) {
     let a = start.to_radians();
     let Some(path) = s.p.first().filter(|p| p.len() == 16) else {
         return;
@@ -165,9 +235,29 @@ fn formed_sheet(s: &mut Shape, start: f64) {
     }
     let (radial, ny) = (height_change / length, -radial_change / length);
     let painted = s.f[0][1] > 2. * s.f[0][0];
-    let stops = [start, start + 10., start + 20.].map(|angle| {
+    let span = if profile == "mouth" { 12. } else { 20. };
+    let stops = [start, start + 0.5 * span, start + span].map(|angle| {
         let (az, ax) = angle.to_radians().sin_cos();
         let (nx, nz) = (radial * ax, radial * az);
+        if profile == "elastic" {
+            let light = studio::diffuse(nx, ny, nz);
+            return [
+                0.42 + 0.51 * light,
+                0.21 + 0.46 * light,
+                0.084 + 0.26 * light,
+                1.,
+            ];
+        }
+        if profile.starts_with("latex-") {
+            let light = studio::diffuse(-nx, -ny, -nz);
+            let sheen = 0.12 * studio::reflection(-nx, -ny, 0.25);
+            return [
+                0.048 + sheen,
+                0.21 + 0.32 * light + sheen,
+                0.16 + 0.25 * light + sheen,
+                1.,
+            ];
+        }
         let light = studio::diffuse(nx, ny, nz);
         let reflection = studio::reflection(nx, ny, if painted { 0.22 } else { 0.085 });
         if painted && 0.208 * ny + 0.978 * nz >= 0. {
@@ -188,20 +278,24 @@ fn formed_sheet(s: &mut Shape, start: f64) {
 }
 
 pub(super) fn prepare(id: &str, s: &mut Shape) {
-    if id.contains("/formed/")
+    if let Some((_, surface)) = id.split_once("/formed/")
         && let Some(angle) = id.rsplit('/').next().and_then(|a| a.parse().ok())
     {
-        formed_sheet(s, angle);
+        formed_sheet(s, angle, surface.split('/').next().unwrap_or_default());
         return;
     }
-    if id == "/5/lid" || id.starts_with("/5/73/") {
+    if id == "/5/lid" {
         s.g = [[-4.72, 2.78], [-3.58, 2.78]];
         s.f = Arc::new(vec![
-            [0.30, 0.32, 0.34, 1.],
-            [0.78, 0.79, 0.80, 1.],
-            [0.49, 0.51, 0.52, 1.],
+            [0.24, 0.25, 0.27, 1.],
+            [0.58, 0.60, 0.62, 1.],
+            [0.37, 0.39, 0.40, 1.],
         ]);
         s.s = s.f.clone();
+        return;
+    }
+    if group(id) == "5" {
+        red_housing(id, s);
         return;
     }
     if id == "/10/0" {
@@ -263,6 +357,18 @@ pub(super) fn prepare(id: &str, s: &mut Shape) {
     };
     let normal_x = |x: f64| ((x + 4.15) / radius).clamp(-1., 1.);
     let nx = normal_x((s.g[0][0] + s.g[1][0]) * 0.5);
+    // The jacket floor is one flat sheet. Use a shared reflection across
+    // its coplanar patches so polygon edges don't break into bright teeth.
+    if part == "14" && s.f.len() == 1 && c[0] == 0. {
+        s.g = [[-5.20, 0.], [-3.10, 0.]];
+        s.f = Arc::new(vec![
+            [0.40, 0.42, 0.43, 1.],
+            [0.53, 0.55, 0.56, 1.],
+            [0.33, 0.35, 0.36, 1.],
+        ]);
+        s.s = s.f.clone();
+        return;
+    }
     if part == "15" {
         // The water plane reflects a strip of sky near the far meniscus.
         let [x, y] = s.g[0];
@@ -320,7 +426,7 @@ pub(super) fn prepare(id: &str, s: &mut Shape) {
     }
     if !matches!(
         part,
-        "0" | "1" | "5" | "7" | "8" | "10" | "13" | "14" | "19" | "20" | "25"
+        "0" | "1" | "7" | "8" | "10" | "13" | "14" | "19" | "20" | "25"
     ) {
         return;
     }
@@ -432,7 +538,8 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
     }
     if let Some(temps) = p.gas_temperatures {
         match group(id) {
-            "33" | "34" => return None,
+            // Suspended air markers from the animated cutaway tracks.
+            "33" | "34" => return Some(s),
             part @ ("11" | "12") => {
                 let hot = part == "11";
                 let temperature = temps[usize::from(!hot)];
@@ -464,7 +571,7 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
                 } else {
                     [0.18, 0.56, 1.]
                 };
-                mist.f = [0.39 + 0.11 * strength, 0.31, 0.15, 0.055]
+                mist.f = [0.70 + 0.10 * strength, 0.60, 0.43, 0.18]
                     .map(|a| [rgb[0], rgb[1], rgb[2], a])
                     .to_vec()
                     .into();

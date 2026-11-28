@@ -65,6 +65,7 @@ function exports.ASSETS_prepare(dir)
       if
          not t.id:match("^/21/")
          and not t.id:find("/formed/", 1, true)
+         and not t.id:match("^/5/73/") -- Superseded by the continuous rolled mouth.
          and not t.id:match("^/10/1/")
       then
          tracks[#tracks + 1] = t

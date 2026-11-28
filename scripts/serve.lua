@@ -8,6 +8,7 @@ local mime = {
    ico = "image/x-icon",
    svg = "image/svg+xml",
    webp = "image/webp",
+   woff2 = "font/woff2",
    json = "application/json",
 }
 local M = {}

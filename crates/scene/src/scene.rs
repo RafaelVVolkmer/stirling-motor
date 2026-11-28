@@ -471,10 +471,14 @@ impl VectorAssets {
         if !self.exterior {
             if let Some(p) = pose.filter(|p| p.gas_temperatures.is_some()) {
                 moving.extend(
-                    gas_mist::passages(p.hot_charge_fraction)
-                        .into_iter()
-                        .enumerate()
-                        .map(|(i, s)| (self.objects.len() + i, s)),
+                    gas_mist::passages(
+                        p.hot_charge_fraction,
+                        p.hot_charge_rate,
+                        crate::steel_wool::center_height(degrees, p.wool_offset),
+                    )
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, s)| (self.objects.len() + i, s)),
                 );
             }
             moving.extend(

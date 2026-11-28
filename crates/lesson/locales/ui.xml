@@ -2031,7 +2031,7 @@
     <es>En frío · en reposo</es>
   </message>
   <message id="settings.cutaway">
-    <pt>Mostrar modelo em corte</pt>
+    <pt>Exibir corte</pt>
     <en>Show cutaway view</en>
     <es>Mostrar el modelo en corte</es>
   </message>
@@ -2126,9 +2126,9 @@
     <es>{0}° · {1} — Elegir etapa</es>
   </message>
   <message id="stage.count">
-    <pt>Gravação {0}/12</pt>
-    <en>Recording {0}/12</en>
-    <es>Grabación {0}/12</es>
+    <pt>{0}/12</pt>
+    <en>{0}/12</en>
+    <es>{0}/12</es>
   </message>
   <message id="stage.position">
     <pt>Etapa {0} de {1}: {2}</pt>
@@ -2289,5 +2289,115 @@
     <pt>Falha ao exportar o histórico.</pt>
     <en>Unable to export the run history.</en>
     <es>No se pudo exportar el historial del ensayo.</es>
+  </message>
+  <message id="player.brand">
+    <pt>Motor Stirling</pt>
+    <en>Stirling engine</en>
+    <es>Motor Stirling</es>
+  </message>
+  <message id="player.subtitle">
+    <pt>Simulador didático</pt>
+    <en>Teaching simulator</en>
+    <es>Simulador didáctico</es>
+  </message>
+  <message id="files.upload">
+    <pt>Carregar modelo ou ensaio (JSON)</pt>
+    <en>Load model or trial (JSON)</en>
+    <es>Cargar modelo o ensayo (JSON)</es>
+  </message>
+  <message id="files.loaded_model">
+    <pt>Modelo carregado · {0}</pt>
+    <en>Model loaded · {0}</en>
+    <es>Modelo cargado · {0}</es>
+  </message>
+  <message id="files.loaded_trial">
+    <pt>Ensaio carregado · {0}</pt>
+    <en>Trial loaded · {0}</en>
+    <es>Ensayo cargado · {0}</es>
+  </message>
+  <message id="files.download">
+    <pt>Exportar</pt>
+    <en>Export</en>
+    <es>Exportar</es>
+  </message>
+  <message id="files.model">
+    <pt>Modelo e metadados (JSON)</pt>
+    <en>Model and metadata (JSON)</en>
+    <es>Modelo y metadatos (JSON)</es>
+  </message>
+  <message id="draw.mode">
+    <pt>Desenhar na tela</pt>
+    <en>Draw on screen</en>
+    <es>Dibujar en pantalla</es>
+  </message>
+  <message id="draw.pen">
+    <pt>Mão livre</pt>
+    <en>Freehand</en>
+    <es>Mano alzada</es>
+  </message>
+  <message id="draw.circle">
+    <pt>Círculo</pt>
+    <en>Circle</en>
+    <es>Círculo</es>
+  </message>
+  <message id="draw.rect">
+    <pt>Quadrado</pt>
+    <en>Square</en>
+    <es>Cuadrado</es>
+  </message>
+  <message id="draw.line">
+    <pt>Reta</pt>
+    <en>Line</en>
+    <es>Recta</es>
+  </message>
+  <message id="draw.arrow">
+    <pt>Seta</pt>
+    <en>Arrow</en>
+    <es>Flecha</es>
+  </message>
+  <message id="draw.undo">
+    <pt>Desfazer</pt>
+    <en>Undo</en>
+    <es>Deshacer</es>
+  </message>
+  <message id="draw.clear">
+    <pt>Limpar desenhos</pt>
+    <en>Clear drawings</en>
+    <es>Borrar dibujos</es>
+  </message>
+  <message id="ink.white">
+    <pt>Branco</pt>
+    <en>White</en>
+    <es>Blanco</es>
+  </message>
+  <message id="ink.cyan">
+    <pt>Ciano</pt>
+    <en>Cyan</en>
+    <es>Cian</es>
+  </message>
+  <message id="ink.blue">
+    <pt>Azul</pt>
+    <en>Blue</en>
+    <es>Azul</es>
+  </message>
+  <message id="ink.teal">
+    <pt>Verde-azulado</pt>
+    <en>Teal</en>
+    <es>Verde azulado</es>
+  </message>
+  <message id="ink.yellow">
+    <pt>Amarelo</pt>
+    <en>Yellow</en>
+    <es>Amarillo</es>
+  </message>
+  <message id="ink.red">
+    <pt>Vermelho</pt>
+    <en>Red</en>
+    <es>Rojo</es>
+  </message>
+  <message id="ink.purple">
+    <pt>Roxo</pt>
+    <en>Purple</en>
+    <es>Morado</es>
   </message>
 </messages>
