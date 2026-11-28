@@ -18,3 +18,8 @@ ranim-core = {workspace = true, optional = true}
 
 [features]
 ranim = ["dep:ranim-core"]
+
+[build-dependencies]
+flate2.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }

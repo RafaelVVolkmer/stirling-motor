@@ -1,17 +1,18 @@
 <h1 id="lesson-title" class="sr-only" data-i18n="guide.title"></h1>
 <section class="lesson" id="lesson-panel" data-state="paused" data-i18n-aria-label="player.region">
-<label class="language-picker"><span class="sr-only" data-i18n="language.label"></span><select id="language-picker" data-i18n-aria-label="language.label"><option lang="pt-BR" value="pt-BR" data-i18n="language.pt"></option><option lang="en" value="en" data-i18n="language.en"></option><option lang="es" value="es" data-i18n="language.es"></option></select></label>
+<label class="language-picker" data-startup-controls><span class="sr-only" data-i18n="language.label"></span><select id="language-picker" data-i18n-aria-label="language.label"><option lang="pt-BR" value="pt-BR" data-i18n="language.pt"></option><option lang="en" value="en" data-i18n="language.en"></option><option lang="es" value="es" data-i18n="language.es"></option></select></label>
   <div class="screen" id="scene-screen">
     <div class="engine-viewport"><div class="engine-stage">
+    <img id="opening-engine" src="./assets/images/opening-engine.webp" width="900" height="700" alt="" fetchpriority="high">
     <canvas role="img" id="scene-canvas" width="1600" height="700" data-i18n-aria-label="player.canvas"></canvas>
     <svg role="group" id="engine-interaction" class="engine-interaction" viewBox="0 90 1600 700" preserveAspectRatio="xMidYMid meet" data-i18n-aria-label="player.select_part">
       <title data-i18n="player.scene"></title>
       <defs><marker id="selected-arrow" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#78a9ff"/></marker></defs>
     </svg>
     </div></div>
-    <aside class="inspector" id="inspector" data-i18n-aria-label="inspector.region">
-      <header class="inspector-header">
-        <div class="inspector-heading"><button id="inspector-back" type="button" class="legend-toggle" data-i18n-aria-label="inspector.back" data-i18n-title="inspector.back" hidden><svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="m14 6 1.41 1.41L7.83 15H28v2H7.83l7.58 7.59L14 26 4 16z"/></svg></button><h2 id="component-title" data-i18n="part.gas"></h2><select id="component-picker" data-i18n-aria-label="inspector.part"><option value="" data-i18n="inspector.overview"></option></select>
+    <aside class="inspector" id="inspector" data-view="formulas" data-i18n-aria-label="inspector.region">
+      <header class="inspector-header" data-startup-controls>
+        <div class="inspector-heading"><button id="inspector-back" type="button" class="legend-toggle" data-i18n-aria-label="inspector.back" data-i18n-title="inspector.back" hidden><svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="m14 6 1.41 1.41L7.83 15H28v2H7.83l7.58 7.59L14 26 4 16z"/></svg></button><h2 id="component-title" data-i18n="inspector.overview"></h2><select id="component-picker" data-i18n-aria-label="inspector.part"><option value="" data-i18n="inspector.overview"></option></select>
           <button type="button" id="legend-toggle" class="legend-toggle" data-i18n-aria-label="inspector.open_legend" aria-haspopup="dialog" aria-controls="symbol-dialog" data-i18n-title="inspector.legend">
             <!-- Information, IBM Carbon Icons, Apache-2.0 -->
             <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M17 22 17 14 13 14 13 16 15 16 15 22 12 22 12 24 20 24 20 22 17 22z"/><path d="M16,8a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,8Z"/><path d="M16,30A14,14,0,1,1,30,16,14,14,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12,12,0,0,0,16,4Z"/></svg>
@@ -22,7 +23,7 @@
           <button id="tab-angles" data-panel-tab="angles" role="tab" aria-controls="formula-scroll" aria-selected="false" tabindex="-1" data-i18n="inspector.angles"></button>
         </div><button id="diagram-toggle" type="button" aria-haspopup="dialog" aria-controls="diagram-dialog" hidden data-i18n="inspector.diagram"></button></div>
       </header>
-      <div class="inspector-body"><div class="formula-panel" id="formula-scroll" role="tabpanel" tabindex="0" aria-labelledby="tab-formulas"><svg id="scene-panel" class="formula-surface" width="660" height="700" viewBox="0 0 660 700" role="group" data-i18n-aria-label="inspector.readings"></svg></div>
+      <div class="inspector-body"><div class="formula-panel" id="formula-scroll" role="tabpanel" tabindex="0" aria-labelledby="tab-formulas"><svg id="scene-panel" class="formula-surface" width="660" role="group" data-i18n-aria-label="inspector.readings"></svg></div>
 </div>
       <dl class="temperatures" id="temperatures" data-i18n-aria-label="temperature.region">
         <div><dt data-i18n="temperature.base"></dt><dd><span id="base-k"></span> <span id="base-c"></span></dd></div>
@@ -33,7 +34,7 @@
   </div>
   <nav class="transport" data-i18n-aria-label="transport.region">
     <p id="event-status" role="status" hidden data-i18n="transport.stall"></p>
-    <div class="dock">
+    <div class="dock" data-startup-controls>
       <button class="button icon" id="previous" type="button" data-i18n-aria-label="transport.previous" data-i18n-title="transport.previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5"/></svg></button>
       <button class="button play" id="run" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="run-symbol" d="M4 2.5v11l9-5.5Z"/></svg><span id="run-label" data-i18n="transport.run"></span></button>
       <button class="button icon" id="step" type="button" data-i18n-aria-label="transport.next" data-i18n-title="transport.next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3 5 5-5 5"/></svg></button>
@@ -56,11 +57,14 @@
         <section class="tray settings" data-i18n-aria-label="settings.title">
           <h2 data-i18n="settings.title"></h2>
           <label class="cutaway-option" for="cutaway"><span data-i18n="settings.cutaway"></span><input id="cutaway" type="checkbox" checked></label>
-          <label for="start-condition"><span data-i18n="settings.start"></span> <select id="start-condition"><option value="recording" data-i18n="settings.recording"></option><option value="cold" data-i18n="settings.cold"></option><option value="prepared" data-i18n="settings.warm"></option></select></label>
+          <label for="start-condition"><span data-i18n="settings.start"></span> <select id="start-condition"><option value="recording" data-i18n="settings.recording"></option><option value="cold" data-i18n="settings.cold"></option><option value="prepared" data-i18n="settings.warm"></option><option id="imported-option" value="imported" hidden data-i18n="settings.imported"></option></select></label>
           <label for="speed"><span data-i18n="settings.speed"></span> <select id="speed"><option value="0.05"></option><option value="0.1"></option><option value="0.25"></option><option value="0.5"></option><option value="1"></option><option value="1.5"></option><option value="2"></option></select></label>
           <label for="brake" data-i18n="settings.brake"></label><input type="range" id="brake" min="0" max="100" value="0">
           <label for="air" data-i18n="settings.air"></label><input type="range" id="air" min="0" max="100" value="100">
           <div class="actions"><button class="button" id="kick" type="button" data-i18n="settings.kick"></button><button class="button" id="light" type="button" data-i18n="settings.extinguish"></button><button class="button" id="reset" type="button" data-i18n="settings.reset"></button><button class="button" id="fullscreen" type="button" data-i18n="settings.fullscreen"></button></div><a id="export-csv" class="button export" download="ensaio-stirling.csv" href="#" data-i18n="settings.export"></a>
+          <a id="export-trial" class="button export" download="ensaio-stirling.json" href="#" data-i18n="settings.export_trial"></a>
+          <label><span data-i18n="settings.import_trial"></span><input type="file" id="import-trial" accept=".json,application/json"></label>
+          <p id="trial-status" role="status"></p>
         </section>
       </details>
     </div>

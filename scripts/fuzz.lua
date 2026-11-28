@@ -2,6 +2,17 @@ local sys = require("scripts.lib.system")
 
 local fuzz = {}
 
+--- Prime each campaign with short commands that immediately advance across an event.
+function fuzz.FUZZ_seed(dir)
+   sys.SYSTEM_mkdir(dir)
+   for i, name in ipairs({ "burnout", "contact", "reengagement", "stop" }) do
+      sys.SYSTEM_write(
+         dir .. "/" .. name,
+         string.char(i * 16 + (5 - i * 16) % 6, 255, 5, 255)
+      )
+   end
+end
+
 --- Build the instrumented production engine and run the fixed-seed libFuzzer campaign.
 function fuzz.FUZZ_runLocal()
    local base = "temp/fuzz-local"
@@ -59,8 +70,11 @@ function fuzz.FUZZ_runLocal()
       "-o",
       executable
    )
+   local corpus = base .. "/corpus"
+   fuzz.FUZZ_seed(corpus)
    sys.SYSTEM_evidence("fuzz.txt", {
       executable,
+      corpus,
       "-runs=20000",
       "-max_len=96",
       "-seed=4701",

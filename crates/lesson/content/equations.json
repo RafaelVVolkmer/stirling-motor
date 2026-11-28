@@ -461,7 +461,7 @@
       {
         "result": "cos",
         "title": "relation.angles.cos.title",
-        "expression": "$cos = cos($angle)",
+        "expression": "$cos = −($piny − $axle_height) / $radius",
         "effect": "relation.angles.cos.effect"
       },
       {
@@ -491,7 +491,7 @@
       {
         "result": "identity",
         "title": "relation.angles.identity.title",
-        "expression": "$identity = ($sin)² + ($cos)²",
+        "expression": "($sin)² + ($cos)² = 1",
         "effect": "relation.angles.identity.effect"
       },
       {

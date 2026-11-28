@@ -61,7 +61,7 @@ fn rod_lengths_and_volume_jacobian_agree_with_geometry() {
         close(l.pin[0].hypot(l.pin[1] - l.membrane), ROD, 1e-14);
         let volume = |a| {
             let k = linkage(a);
-            let (h, c) = volumes(&k, k.rope_floor);
+            let (h, c) = volumes(&k, k.rope_floor, &PhysicalParameters::default());
             h + c
         };
         close(
@@ -368,4 +368,66 @@ fn increasingly_small_steps_converge_in_free_motion() {
     let reference = run(480);
     assert!((fine.angle - reference.angle).abs() < (coarse.angle - reference.angle).abs() * 0.6);
     close(fine.omega, reference.omega, 0.005);
+}
+
+#[test]
+fn dry_friction_is_passive_at_rest_and_through_reversal() {
+    let simulate = |substeps: usize, bearing: f64, initial_speed: f64| {
+        let mut e = Engine::default();
+        e.params.bearing_dry = bearing;
+        e.position_shaft(0.);
+        e.set_lit(false);
+        e.set_load(1.);
+        e.s.omega = initial_speed;
+        let mut reversed = false;
+        let mut stuck = false;
+        for _ in 0..120 * substeps {
+            let mut free = e.clone();
+            free.params.bearing_dry = 0.;
+            let inertia = e.params.inertia + MOVING_MASS * e.sample().link.dy.powi(2);
+            let torque = (free.rates().omega - e.rates().omega) * inertia;
+            assert!(torque * e.s.omega >= -1e-16 && torque.abs() <= bearing + 1e-14);
+            let loss = e.s.transfers.bearing;
+            e.advance_step(STEP / substeps as f64);
+            assert!(e.s.transfers.bearing >= loss);
+            reversed |= e.s.omega * initial_speed < 0.;
+            stuck |= e.s.omega == 0.;
+        }
+        (e.s.rotation, e.s.omega, reversed, stuck)
+    };
+    for (bearing, speed, reversal) in [(BEARING_DRY, 0.0001, true), (0.001, 0.0001, false)] {
+        let reference = simulate(8, bearing, speed);
+        assert!(
+            if reversal { reference.2 } else { reference.3 },
+            "bearing={bearing} outcome={reference:?}"
+        );
+        for n in [1, 2, 4] {
+            let result = simulate(n, bearing, speed);
+            close(result.0, reference.0, 2e-6);
+            close(result.1, reference.1, 0.001);
+        }
+    }
+}
+
+#[test]
+fn calibration_rejects_invalid_combinations_and_changes_observations() {
+    let mut p = PhysicalParameters {
+        cap_radius: BORE * 1.1,
+        ..PhysicalParameters::default()
+    };
+    assert!(Engine::configured(p).is_err());
+    p.cap_radius = CAP_RADIUS * 0.8;
+    p.hot_capacity = 0.;
+    assert!(Engine::configured(p).is_err());
+    p.hot_capacity = CAP_HOT;
+    p.bearing_dry = f64::NAN;
+    assert!(Engine::configured(p).is_err());
+    p.bearing_dry = 0.;
+    let mut e = Engine::configured(p).unwrap();
+    e.position_shaft(1.);
+    assert_eq!(*e.parameters(), p);
+    assert_eq!(
+        e.sample().torque,
+        (e.sample().pressure - ATM) * p.membrane_area() * e.sample().link.dy
+    );
 }

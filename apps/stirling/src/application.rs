@@ -1,9 +1,4 @@
-use crate::{
-    canvas::CanvasBackend,
-    catalog::catalog,
-    panels, player,
-    scene::{EngineScene, bundled_interaction},
-};
+use crate::{canvas::CanvasBackend, catalog::catalog, panels, player, scene::EngineScene};
 use std::cell::RefCell;
 use std::rc::Rc;
 use stirling_lesson::i18n::{Language, tr};
@@ -24,10 +19,8 @@ pub fn start() -> Result<(), JsValue> {
         return crate::browser_benchmark::mount(page);
     }
     let scene = EngineScene::bundled().map_err(|e| JsValue::from_str(&e))?;
-    let interaction = crate::interaction::Interaction::from_json(
-        &bundled_interaction().map_err(|e| JsValue::from_str(&e))?,
-    )
-    .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let interaction =
+        crate::interaction::Interaction::bundled().map_err(|e| JsValue::from_str(&e))?;
     let backend = Rc::new(RefCell::new(None::<CanvasBackend>));
     let copy = backend.clone();
     let mut exterior = None;
@@ -40,6 +33,8 @@ pub fn start() -> Result<(), JsValue> {
     let mut previous_layout = None;
     let mut previous_height = 0.;
     let document = web_sys::window().unwrap().document().unwrap();
+    use crate::browser_benchmark::{Stage, clock, measure};
+    let timer = clock(&document);
     let handle = crate::runtime::mount(
         move |request| {
             let mut backend = copy.borrow_mut();
@@ -53,18 +48,21 @@ pub fn start() -> Result<(), JsValue> {
             let pose = stirling_scene::Pose::from(&request.reading);
             let scene_key = (request.angle_deg, pose, request.cutaway);
             if previous_scene != Some(scene_key) {
-                let frame = if request.cutaway {
-                    scene.physical_frame(request.angle_deg, pose)
-                } else {
-                    if exterior.is_none() {
-                        exterior = Some(scene.exterior_view().map_err(|e| JsValue::from_str(&e))?);
-                    }
-                    exterior
-                        .as_ref()
-                        .unwrap()
-                        .evaluate_pose(request.angle_deg, Some(pose))
-                };
-                backend.as_mut().unwrap().render(&frame)?;
+                measure(timer.as_ref(), Stage::Canvas, || {
+                    let frame = if request.cutaway {
+                        scene.physical_frame(request.angle_deg, pose)
+                    } else {
+                        if exterior.is_none() {
+                            exterior =
+                                Some(scene.exterior_view().map_err(|e| JsValue::from_str(&e))?);
+                        }
+                        exterior
+                            .as_ref()
+                            .unwrap()
+                            .evaluate_pose(request.angle_deg, Some(pose))
+                    };
+                    backend.as_mut().unwrap().render(&frame)
+                })?;
                 previous_scene = Some(scene_key);
             }
             if previous_language != Language::current() {
@@ -94,7 +92,9 @@ pub fn start() -> Result<(), JsValue> {
                         document.get_element_by_id("scene-panel").unwrap(),
                     )
                 });
-                let (markup, height) = panels::inspector_svg(&request);
+                let (markup, height) = measure(timer.as_ref(), Stage::Svg, || {
+                    panels::inspector_svg(&request)
+                });
                 let root = document.get_element_by_id("scene-panel").unwrap();
                 let inspector_had_focus = document
                     .active_element()
@@ -131,7 +131,7 @@ pub fn start() -> Result<(), JsValue> {
                     root.set_attribute("viewBox", &format!("0 0 660 {height}"))?;
                     previous_height = height;
                 }
-                panel.update(markup)?;
+                measure(timer.as_ref(), Stage::Dom, || panel.update(markup))?;
                 let detail = selection.2 != player::InspectorView::Angles
                     && (selection.0.is_none() || selection.1.is_some());
                 let layout = (

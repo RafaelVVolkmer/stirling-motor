@@ -9,11 +9,13 @@ use wasm_bindgen::prelude::*;
 /// Exercise the compiled recording adapter, guided stops and every catalog formula.
 #[wasm_bindgen]
 pub fn verify() {
-    recording_canvas::real_backend_preserves_curves_and_reuses_background_paths_and_gradients();
     let clock = js_sys::Reflect::get(&js_sys::global(), &"performance".into())
         .unwrap()
         .unchecked_into::<web_sys::Performance>();
+    let startup = recording_canvas::startup_metrics(|| clock.now());
+    recording_canvas::real_backend_preserves_curves_and_reuses_background_paths_and_gradients();
     let mut report = recording_canvas::playback_metrics(|| clock.now());
+    report["startup"] = startup;
     let mut player = PlayerState::new(Manifest::bundled().unwrap());
     let mut visited = 0;
     assert_eq!(catalog().parts.len(), 14);

@@ -45,8 +45,6 @@ pub(crate) const STEEL_CP: f64 = 490.;
 pub(crate) const TIN_WALL: f64 = 0.00022; // estimated sheet thickness, m
 /// Displacer mass in kilograms.
 pub const WOOL_MASS: f64 = 0.0035;
-pub(crate) const WOOL_VOID: f64 =
-    1. - WOOL_MASS / (STEEL_DENSITY * PI * WOOL_RADIUS * WOOL_RADIUS * WOOL_HEIGHT);
 pub(crate) const GAP: f64 = (1.586 - 0.18) * METRES_PER_VERTICAL_UNIT
     - 0.2166666666666667 * METRES_PER_WORLD_UNIT
     - WOOL_HEIGHT;

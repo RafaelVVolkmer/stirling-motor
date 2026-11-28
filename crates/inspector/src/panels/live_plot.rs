@@ -1,11 +1,10 @@
 //! Chronological traces. Values on either side of a singularity form separate segments.
 use super::*;
-use std::collections::VecDeque;
-use stirling_engine::MEMBRANE_AREA;
+use stirling_experiment::History;
 use stirling_experiment::{Reading, quantities::Quantity};
 // Keep the last complete lap and the current trace in view. A reversal at the
 // zero mark must not accidentally discard the preceding pressure–volume path.
-fn pv_window(data: &VecDeque<Reading>) -> (usize, Option<f64>) {
+fn pv_window(data: &History) -> (usize, Option<f64>) {
     use std::f64::consts::{PI, TAU};
     let mut latest = None;
     for i in (1..data.len()).rev() {
@@ -28,7 +27,9 @@ fn pv_window(data: &VecDeque<Reading>) -> (usize, Option<f64>) {
         let t = offset / span;
         // Interpolate accumulated work at the same shaft orientation on each
         // lap. Endpoint slopes are the boundary-work identity dW/dθ = p dV/dθ.
-        let slope = |r: &Reading| r.sample.pressure * MEMBRANE_AREA * r.sample.link.dy;
+        let slope = |r: &Reading| {
+            r.sample.pressure * r.sample.parameters.membrane_area() * r.sample.link.dy
+        };
         let work = a.state.work_j
             + t * t * (3. - 2. * t) * (b.state.work_j - a.state.work_j)
             + span * t * (1. - t) * ((1. - t) * slope(a) - t * slope(b));
@@ -128,6 +129,7 @@ fn tick(out: &mut String, x: f64, y: f64, size: f64, anchor: &str, v: f64) {
 }
 
 mod cycle;
+mod time;
 
 pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, q: &Quantity) -> f64 {
     let data = &req.history;
@@ -256,35 +258,7 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, q: &Quantity
         y: Scale::from_values(data.iter().filter_map(value), 0.05),
     };
     plot.axes(out, size, tr("chart.time"));
-    let mut path = String::new();
-    let mut open = false;
-    let stride = data.len().div_ceil(800);
-    let mut previous_sector = None;
-    for (i, sample) in data.iter().enumerate() {
-        let rotation = sample.state.rotation;
-        let sector = match q.key {
-            "tan" | "sec" => {
-                ((rotation + std::f64::consts::FRAC_PI_2) / std::f64::consts::PI).floor()
-            }
-            "cot" | "csc" => (rotation / std::f64::consts::PI).floor(),
-            "angle" | "degrees" | "phase" => (rotation / TAU).floor(),
-            _ => 0.,
-        };
-        if previous_sector != Some(sector) {
-            open = false;
-        }
-        previous_sector = Some(sector);
-        let Some(y) = value(sample) else {
-            open = false;
-            continue;
-        };
-        if i % stride != 0 && i + 1 != data.len() {
-            continue;
-        }
-        let (x, y) = plot.position(sample.state.elapsed, y);
-        write!(path, "{} {x:.2} {y:.2} ", if open { "L" } else { "M" }).unwrap();
-        open = true;
-    }
+    let path = time::path(&plot, data, q.key, value);
     let (x, y) = plot.position(r.state.elapsed, current.unwrap_or(plot.y.min));
     write!(out,"<path d='{path}' stroke='{TEAL}' fill='none' stroke-width='2.4'/><circle data-live-marker='current' data-value='{}' cx='{x:.2}' cy='{y:.2}' r='4.5' fill='{TEAL}' display='{}'/></g>",current.map(|v|v.to_string()).unwrap_or_default(),if current.is_some(){"inline"}else{"none"}).unwrap();
     let mut height = cycle::draw(out, req, bounds, title_y, size);

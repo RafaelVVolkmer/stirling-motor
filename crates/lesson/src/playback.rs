@@ -5,7 +5,7 @@
 
 use serde::Deserialize;
 use std::{collections::VecDeque, rc::Rc as Shared};
-use stirling_experiment::{Experiment, Reading};
+use stirling_experiment::{Experiment, History, Reading};
 
 /// Start angles of the four ideal teaching sectors in the twelve-stop guide.
 pub const IDEAL_PHASES: [(&str, f64); 4] = [
@@ -44,7 +44,7 @@ impl InspectorView {
 pub struct RenderRequest {
     pub cutaway: bool,
     pub history_revision: u64,
-    pub history: Shared<VecDeque<Reading>>,
+    pub history: Shared<History>,
     pub reading: Reading,
     pub angle_deg: f64,
     pub chapter: usize,
@@ -58,6 +58,15 @@ pub struct RenderRequest {
     pub guided: bool,
 }
 
+impl RenderRequest {
+    /// Equation group currently shown by the inspector.
+    pub fn equation_group(&self) -> Option<&str> {
+        match self.inspector_view {
+            InspectorView::Angles => Some("angles"),
+            InspectorView::Formulas => self.selected.as_deref(),
+        }
+    }
+}
 #[derive(Clone, Debug, Deserialize)]
 pub struct Chapter {
     pub id: String,
@@ -85,6 +94,7 @@ impl Manifest {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Initial {
     Recording,
+    Imported,
     Cold,
     Prepared,
 }
@@ -103,6 +113,7 @@ pub struct PlayerState {
     pub missed_event: bool,
     chapter_selection: bool,
     stage: usize,
+    imported: Option<Experiment>,
     recording: Shared<Vec<Experiment>>,
     marks: VecDeque<(usize, stirling_experiment::Checkpoint)>,
     target: Option<(usize, f64, f64)>,
@@ -114,7 +125,7 @@ impl PlayerState {
         run.kick(); // Explicitly part of the recorded initial condition.
         let mut recording = vec![run.clone()];
         for chapter in manifest.chapters.iter().skip(1) {
-            let reached = run.advance_events(1., |engine, _, _| {
+            let reached = run.advance_with_checkpoints(1., |engine, _| {
                 engine.state().rotation >= chapter.angle.to_radians()
             });
             assert!(
@@ -126,6 +137,7 @@ impl PlayerState {
         }
         Self {
             experiment: recording[0].clone(),
+            imported: None,
             recording: Shared::new(recording),
             manifest,
             mode: PlaybackMode::Paused,
@@ -157,7 +169,7 @@ impl PlayerState {
     }
     /// Capture the selected observation and history for both presentation adapters.
     pub fn request(&self) -> RenderRequest {
-        let history = self.experiment.history();
+        let history = self.experiment.history_view();
         let reading = *history.back().expect("histórico inicial");
         RenderRequest {
             cutaway: true,
@@ -175,6 +187,28 @@ impl PlayerState {
             mode: self.mode,
             guided: self.guided,
         }
+    }
+    /// Select a catalog entry and keep the previous physical highlight on the angles tab.
+    pub fn select_equation(&mut self, group: &str, index: usize) -> Result<(), &'static str> {
+        let catalog = crate::catalog::catalog();
+        let angles = group == "angles";
+        let part = if angles {
+            &catalog.angle_relations
+        } else {
+            catalog.parts.get(group).ok_or("Unknown component")?
+        };
+        if index >= part.relations.len() {
+            return Err("Equation index out of range");
+        }
+        self.clear_chapter_selection();
+        if angles {
+            self.inspector_view = InspectorView::Angles;
+        } else {
+            self.inspector_view = InspectorView::Formulas;
+            self.selected = Some(group.to_owned());
+        }
+        self.formula = Some(index);
+        Ok(())
     }
     /// Return the next reachable lesson index, if one remains.
     pub fn next_stop(&self) -> Option<usize> {
@@ -266,9 +300,16 @@ impl PlayerState {
             self.reveal();
         }
     }
+    /// Install a validated trial as a paused, resettable experiment.
+    pub fn import_experiment(&mut self, run: Experiment) {
+        self.imported = Some(run);
+        self.initial = Initial::Imported;
+        self.reset();
+    }
     /// Restore the lesson to its initial physical conditions.
     pub fn reset(&mut self) {
         self.experiment = match self.initial {
+            Initial::Imported => self.imported.clone().unwrap_or_default(),
             Initial::Cold => Experiment::default(),
             Initial::Prepared => Experiment::prepared(),
             Initial::Recording => self.recording[0].clone(),
@@ -333,7 +374,7 @@ impl PlayerState {
         let mut arrived = false;
         let mut timed_out = false;
         self.experiment
-            .advance_events(dt, |engine, phase, history| {
+            .advance_with_checkpoints(dt, |engine, checkpoint| {
                 let state = engine.state();
                 let angle = state.angle;
                 // Observational landmarks are forward crossings, including the seam at 2π.
@@ -352,10 +393,7 @@ impl PlayerState {
                     if let Some(i) = index {
                         stage = i;
                         if !self.guided {
-                            self.marks.push_back((
-                                i,
-                                stirling_experiment::Checkpoint::at_event(engine, phase, history),
-                            ));
+                            self.marks.push_back((i, checkpoint()));
                             while self.marks.len() > 13 {
                                 self.marks.pop_front();
                             }
@@ -379,5 +417,31 @@ impl PlayerState {
             self.target = None;
             self.missed_event = timed_out;
         }
+    }
+}
+
+#[test]
+fn every_equation_round_trips_while_angles_retain_the_last_highlight() {
+    let mut player = PlayerState::new(Manifest::bundled().unwrap());
+    let catalog = crate::catalog::catalog();
+    for (group, part) in catalog
+        .parts
+        .iter()
+        .map(|(k, p)| (k.as_str(), p))
+        .chain(std::iter::once(("angles", &catalog.angle_relations)))
+    {
+        if group == "angles" {
+            player.select_equation("gas", 0).unwrap();
+        }
+        for index in 0..part.relations.len() {
+            player.select_equation(group, index).unwrap();
+            let r = player.request();
+            assert_eq!(r.equation_group(), Some(group));
+            assert_eq!(r.formula, Some(index));
+            if group == "angles" {
+                assert_eq!(r.selected.as_deref(), Some("gas"));
+            }
+        }
+        assert!(player.select_equation(group, part.relations.len()).is_err());
     }
 }

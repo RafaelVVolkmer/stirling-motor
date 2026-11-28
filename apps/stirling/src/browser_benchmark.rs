@@ -1,6 +1,9 @@
 //! Opt-in browser measurements for the performance page. Use the inner window's clock.
 use serde_json::{Value, json};
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 use stirling_experiment::HISTORY_CAPACITY;
 use stirling_lesson::i18n::{Language, decimal, message, tr};
 use stirling_lesson::playback::DEFAULT_RUN_SPEED;
@@ -11,12 +14,40 @@ fn el(doc: &Document, id: &str) -> Result<Element, JsValue> {
     doc.get_element_by_id(id)
         .ok_or_else(|| JsValue::from_str(id))
 }
+#[derive(Clone, Copy)]
+pub(crate) enum Stage {
+    Solver,
+    Canvas,
+    Svg,
+    Dom,
+}
+thread_local! { static COSTS: Cell<[f64;4]> = const { Cell::new([0.;4]) }; }
+
+pub(crate) fn clock(doc: &Document) -> Option<Performance> {
+    let win = doc.default_view()?;
+    (win.location().search().ok()?.as_str() == "?benchmark")
+        .then(|| win.performance())
+        .flatten()
+}
+pub(crate) fn measure<T>(clock: Option<&Performance>, stage: Stage, f: impl FnOnce() -> T) -> T {
+    let Some(clock) = clock else { return f() };
+    let now = clock.now();
+    let result = f();
+    let elapsed = clock.now() - now;
+    COSTS.with(|costs| {
+        let mut frame = costs.get();
+        frame[stage as usize] += elapsed;
+        costs.set(frame);
+    });
+    result
+}
 pub(crate) struct Recorder {
     root: Element,
     perf: Performance,
     times: Vec<f64>,
     cpu: Vec<f64>,
     count: u64,
+    stages: [Vec<f64>; 4],
 }
 impl Recorder {
     pub(crate) fn for_page(doc: &Document) -> Option<Self> {
@@ -30,20 +61,32 @@ impl Recorder {
             times: vec![],
             cpu: vec![],
             count: 0,
+            stages: Default::default(),
         })
+    }
+    pub(crate) fn timer(&self) -> &Performance {
+        &self.perf
     }
     pub(crate) fn now(&self) -> f64 {
         self.perf.now()
     }
+    pub(crate) fn start_frame(&self) -> f64 {
+        COSTS.with(|v| v.set([0.; 4]));
+        self.now()
+    }
     pub(crate) fn frame(&mut self, t: f64, start: f64) {
         self.count += 1;
         let cost = self.now() - start;
+        let stages = COSTS.with(|v| v.replace([0.; 4]));
         let _ = self
             .root
             .set_attribute("data-callbacks", &self.count.to_string());
         if self.root.has_attribute("data-record") {
             self.times.push(t);
             self.cpu.push(cost);
+            for (samples, cost) in self.stages.iter_mut().zip(stages) {
+                samples.push(cost);
+            }
         } else if self.times.len() > 1 {
             let intervals: Vec<_> = self.times.windows(2).map(|s| s[1] - s[0]).collect();
             let mut ordered = intervals.clone();
@@ -57,9 +100,17 @@ impl Recorder {
             let bytes = js_sys::Reflect::get(&memory, &"byteLength".into())
                 .ok()
                 .and_then(|n| n.as_f64());
-            let report = json!({"wasmLinearBytes":bytes,"callbacks":self.cpu.len(),"rafFps":1000.*intervals.len() as f64/intervals.iter().sum::<f64>(),
+            let mut report = json!({"wasmLinearBytes":bytes,"callbacks":self.cpu.len(),"rafFps":1000.*intervals.len() as f64/intervals.iter().sum::<f64>(),
                 "callbackP50Ms":percentile(&self.cpu,0.5),"callbackP95Ms":percentile(&self.cpu,0.95),"frameIntervalP95Ms":percentile(&ordered,0.95),
                 "intervalsOver25Ms":intervals.iter().filter(|t|**t>25.).count()});
+            for (name, samples) in ["solverP95Ms", "canvasP95Ms", "svgP95Ms", "domP95Ms"]
+                .into_iter()
+                .zip(&mut self.stages)
+            {
+                samples.sort_by(f64::total_cmp);
+                report[name] = percentile(samples, 0.95).into();
+                samples.clear();
+            }
             let _ = self
                 .root
                 .set_attribute("data-measurement", &report.to_string());
@@ -121,7 +172,10 @@ fn poll(doc: &Document, run: &mut Run) -> Result<bool, JsValue> {
     let speed = if full_history { 2.0 } else { DEFAULT_RUN_SPEED };
     match run.phase {
         0 => {
-            if inner.get_element_by_id("run").is_none() {
+            if inner
+                .query_selector("#engine-interaction[data-time]")?
+                .is_none()
+            {
                 return Ok(false);
             }
             iframe.set_width(&width.to_string());

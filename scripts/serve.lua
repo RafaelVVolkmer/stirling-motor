@@ -7,6 +7,7 @@ local mime = {
    wasm = "application/wasm",
    ico = "image/x-icon",
    svg = "image/svg+xml",
+   webp = "image/webp",
    json = "application/json",
 }
 local M = {}
@@ -49,8 +50,13 @@ function M.SERVE_start(port, fixtures)
                or path:find("\\", 1, true)
                or path:find(":", 1, true)
             local full = not invalid and uv.fs_realpath(site .. path)
-            if fixtures and fixtures[path] then
-               status, body, kind = "200 OK", fixtures[path], mime.html
+            if fixtures and fixtures[path] == false then
+               status = "503 Service Unavailable"
+            elseif fixtures and fixtures[path] then
+               status, body, kind =
+                  "200 OK",
+                  fixtures[path],
+                  mime[path:match("%.([%w]+)$")] or "application/octet-stream"
             elseif
                full
                and full:sub(1, #prefix) == prefix

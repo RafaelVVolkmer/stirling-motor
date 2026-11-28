@@ -29,7 +29,72 @@ fn panel(request: &RenderRequest) -> (String, f64) {
         h + 88.,
     )
 }
+fn label_overlay(angle: f64) -> String {
+    let labels = stirling_ranim::interaction::Interaction::from_json(
+        &stirling_ranim::scene::bundled_interaction().unwrap(),
+    )
+    .unwrap();
+    let i = (angle.rem_euclid(360.) / 3.).round() as usize;
+    let mut overlay = String::new();
+    use std::fmt::Write;
+    for meta in &labels.parts {
+        let points = labels
+            .part(i, &meta.key)
+            .unwrap()
+            .leader
+            .iter()
+            .map(|p| format!("{},{}", p[0], p[1]))
+            .collect::<Vec<_>>()
+            .join(" ");
+        write!(&mut overlay,"<polyline points='{points}' stroke='#a8a8a8' stroke-width='0.85' fill='none'/><text x='{}' y='{}' font-size='{}' text-anchor='middle' dominant-baseline='central' fill='#f4f4f4'>{}</text>",meta.label_anchor[0],meta.label_anchor[1],meta.label_font_size,stirling_lesson::i18n::tr(&stirling_lesson::i18n::scene_key(&meta.key))).unwrap();
+    }
+    overlay
+}
+
+/// Render the first inspector and instrument readings from the same paused lesson as the browser.
+/// An optional SVG path also exports the source of the compact opening image.
+fn opening(scene_path: Option<String>) {
+    use stirling_lesson::i18n::{decimal, message, tr};
+    let player = PlayerState::new(Manifest::bundled().unwrap());
+    let request = player.request();
+    let state = request.reading.state;
+    let (panel, height) = panels::inspector_svg(&request);
+    if let Some(path) = scene_path {
+        let scene = VectorAssets::bundled().unwrap();
+        let frame = scene.evaluate_pose(
+            request.angle_deg,
+            Some(stirling_ranim::Pose::from(&request.reading)),
+        );
+        let scene = frame_svg(&frame).replace(
+            "</svg>",
+            &format!(
+                "<g font-family='DejaVu Sans'>{}</g></svg>",
+                label_overlay(request.angle_deg)
+            ),
+        );
+        fs::write(path, scene).unwrap();
+    }
+    let chapter = &player.manifest.chapters[request.chapter];
+    let mut view = serde_json::json!({
+        "panel": panel, "height": height, "chapter-count": message("stage.count", &[&(request.chapter + 1).to_string()]),
+        "chapter-title": tr(&chapter.phase),
+    });
+    for (id, value) in [
+        ("base", state.hot_wall),
+        ("plume", state.plume),
+        ("water", state.water),
+    ] {
+        view[format!("{id}-k")] = decimal(format!("{value:.3} K")).into();
+        view[format!("{id}-c")] = decimal(format!("({:.2} °C)", value - 273.15)).into();
+    }
+    println!("{view}");
+}
 fn main() {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() == Some("--opening") {
+        opening(args.next());
+        return;
+    }
     use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
     enum Pose {
         Positioned(f64),
@@ -155,26 +220,9 @@ fn main() {
     player.formula = None;
     player.inspector_view = InspectorView::Formulas;
     let reading = player.experiment.reading();
-    let labels = stirling_ranim::interaction::Interaction::from_json(
-        &stirling_ranim::scene::bundled_interaction().unwrap(),
-    )
-    .unwrap();
     let angle = player.angle();
-    let i = (angle.rem_euclid(360.) / 3.).round() as usize;
+    let overlay = label_overlay(angle);
     let (panel, panel_height) = panel(&player.request());
-    let mut overlay = String::new();
-    use std::fmt::Write;
-    for meta in &labels.parts {
-        let points = labels
-            .part(i, &meta.key)
-            .unwrap()
-            .leader
-            .iter()
-            .map(|p| format!("{},{}", p[0], p[1]))
-            .collect::<Vec<_>>()
-            .join(" ");
-        write!(&mut overlay,"<polyline points='{points}' stroke='#a8a8a8' stroke-width='0.85' fill='none'/><text x='{}' y='{}' font-size='{}' text-anchor='middle' dominant-baseline='central' fill='#f4f4f4'>{}</text>",meta.label_anchor[0],meta.label_anchor[1],meta.label_font_size,stirling_lesson::i18n::tr(&stirling_lesson::i18n::scene_key(&meta.key))).unwrap();
-    }
     let exterior = assets.exterior_view().unwrap();
     for (name, scene) in [
         ("montagem-em-corte", &assets),

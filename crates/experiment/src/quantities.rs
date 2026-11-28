@@ -22,7 +22,7 @@ impl Quantity {
         let value = self.value(r)?;
         let omega = r.state.omega;
         let (sin, cos) = r.state.angle.sin_cos();
-        let volume_rate = MEMBRANE_AREA * r.sample.link.dy * omega;
+        let volume_rate = r.sample.parameters.membrane_area() * r.sample.link.dy * omega;
         let slope = match self.key {
             "angle" | "rotation" | "phase" => omega,
             "degrees" => omega.to_degrees(),
@@ -94,11 +94,12 @@ quantities![
         .powi(2)
         + r.state.angle.cos().powi(2)),
     ("degrees", "θ°", "°", |r| r.state.angle.to_degrees()),
-    ("radius", "r", "m", |_| CRANK),
-    ("rod", "L", "m", |_| ROD),
+    ("radius", "r", "m", |r| r.sample.parameters.crank),
+    ("rod", "L", "m", |r| r.sample.parameters.rod),
     ("pinz", "z", "m", |r| r.sample.link.pin[0]),
     ("piny", "yₚ", "m", |r| r.sample.link.pin[1]),
-    ("incline", "γ", "rad", |r| (r.sample.link.pin[0] / ROD)
+    ("incline", "γ", "rad", |r| (r.sample.link.pin[0]
+        / r.sample.parameters.rod)
         .asin()),
     ("height", "y", "m", |r| r.sample.link.membrane),
     ("stroke", "Δy", "m", |r| r.sample.link.membrane - CHAMBER),
@@ -115,8 +116,14 @@ quantities![
         * r.state.omega.powi(2)),
     ("shaft_acc", "aα", "m/s²", |r| r.sample.link.dy
         * r.rates.omega),
-    ("moving_mass", "mₘ", "kg", |_| MOVING_MASS),
-    ("moving_force", "ΣFₘ", "N", |r| MOVING_MASS
+    ("moving_mass", "mₘ", "kg", |r| r
+        .sample
+        .parameters
+        .moving_mass),
+    ("moving_force", "ΣFₘ", "N", |r| r
+        .sample
+        .parameters
+        .moving_mass
         * r.sample
             .reactions(r.state.omega, r.rates.omega)
             .membrane_acceleration),
@@ -129,7 +136,7 @@ quantities![
         .reactions(r.state.omega, r.rates.omega)
         .rod_axial_n
         * (r.sample.link.pin[1] - r.sample.link.membrane)
-        / ROD),
+        / r.sample.parameters.rod),
     ("bearing", "Rᵧ", "N", |r| r
         .sample
         .reactions(r.state.omega, r.rates.omega)
@@ -139,20 +146,30 @@ quantities![
         .reactions(r.state.omega, r.rates.omega)
         .bearing_vertical_n),
     ("disc", "R", "m", |_| DISC),
-    ("inertia", "I", "kg·m²", |_| { INERTIA }),
-    ("inertia_eq", "Iₑ", "kg·m²", |r| INERTIA
-        + MOVING_MASS * r.sample.link.dy.powi(2)),
+    ("inertia", "I", "kg·m²", |r| {
+        r.sample.parameters.inertia
+    }),
+    ("inertia_eq", "Iₑ", "kg·m²", |r| r
+        .sample
+        .parameters
+        .inertia
+        + r.sample.parameters.moving_mass
+            * r.sample.link.dy.powi(2)),
     ("kinetic", "Eᵣ", "J", |r| 0.5
-        * INERTIA
+        * r.sample.parameters.inertia
         * r.state.omega.powi(2)),
     ("rim", "vₜ", "m/s", |r| DISC * r.state.omega),
     ("rim_acc", "aₜ", "m/s²", |r| DISC * r.rates.omega),
     ("torque", "τg", "N·m", |r| r.sample.torque),
     ("power", "Pg", "W", |r| r.sample.torque * r.state.omega),
     ("force", "Fg", "N", |r| (r.sample.pressure - ATM)
-        * MEMBRANE_AREA),
-    ("area", "Aₑ", "m²", |_| { MEMBRANE_AREA }),
-    ("capradius", "rₑ", "m", |_| { CAP_RADIUS }),
+        * r.sample.parameters.membrane_area()),
+    ("area", "Aₑ", "m²", |r| {
+        r.sample.parameters.membrane_area()
+    }),
+    ("capradius", "rₑ", "m", |r| {
+        r.sample.parameters.cap_radius
+    }),
     ("pressure", "p", "Pa", |r| r.sample.pressure),
     ("atm", "pₐ", "Pa", |_| ATM),
     ("delta_p", "Δp", "Pa", |r| r.sample.pressure - ATM),
@@ -165,7 +182,10 @@ quantities![
     ("vh", "Vq", "m³", |r| r.sample.vh),
     ("vc", "Vf", "m³", |r| r.sample.vc),
     ("volume", "V", "m³", |r| r.sample.vh + r.sample.vc),
-    ("flow_volume", "V̇", "m³/s", |r| MEMBRANE_AREA
+    ("flow_volume", "V̇", "m³/s", |r| r
+        .sample
+        .parameters
+        .membrane_area()
         * r.sample.link.dy
         * r.state.omega),
     ("energy", "U", "J", |r| r.state.energy),
@@ -193,10 +213,11 @@ quantities![
     ("stiffness", "kₙ", "N/m", |_| NYLON_K),
     ("damping", "cₙ", "N·s/m", |_| NYLON_DAMPING),
     ("tension", "T", "N", |r| r.sample.tension),
-    ("wool_mass", "md", "kg", |_| WOOL_MASS),
-    ("wool_force", "ΣFd", "N", |r| WOOL_MASS * r.rates.wool_v),
+    ("wool_mass", "md", "kg", |r| r.sample.parameters.wool_mass),
+    ("wool_force", "ΣFd", "N", |r| r.sample.parameters.wool_mass
+        * r.rates.wool_v),
     ("wool_ke", "Ed", "J", |r| 0.5
-        * WOOL_MASS
+        * r.sample.parameters.wool_mass
         * r.state.wool_v.powi(2)),
     ("matrix", "Trq", "K", |r| r.state.matrix),
     ("matrix_cold", "Trf", "K", |r| r.state.matrix_cold),
@@ -217,14 +238,18 @@ quantities![
         * (r.state.cold_wall - r.state.water)),
     ("cold_surface", "Af", "m²", |_| COLD_SKIN),
     ("hot_surface", "Aq", "m²", |_| HOT_SKIN),
-    ("film", "h", "W/(m²·K)", |_| GAS_FILM_COEFFICIENT),
-    ("hot_resistance", "Rq", "K/W", |_| 1.
-        / (GAS_FILM_COEFFICIENT * HOT_SKIN)),
+    ("film", "h", "W/(m²·K)", |r| r.sample.parameters.gas_film),
+    ("hot_resistance", "Rq", "K/W", |r| 1.
+        / (r.sample.parameters.gas_film * HOT_SKIN)),
     ("hot_heat", "Q̇q", "W", |r| r.sample.gas_wall_w[0]),
     ("cold_heat", "Q̇f", "W", |r| r.sample.gas_wall_w[1]),
-    ("hot_capacity", "Cq", "J/K", |_| CAP_HOT),
+    ("hot_capacity", "Cq", "J/K", |r| r
+        .sample
+        .parameters
+        .hot_capacity),
     ("hot_rate", "Ṫb", "K/s", |r| r.rates.hot_wall),
-    ("hot_net", "U̇b", "W", |r| CAP_HOT * r.rates.hot_wall),
+    ("hot_net", "U̇b", "W", |r| r.sample.parameters.hot_capacity
+        * r.rates.hot_wall),
     ("base_power", "Q̇base", "W", |r| r.sample.base_w),
     ("burn", "ṁc", "kg/s", |r| -r.rates.wax),
     ("pci", "PCI", "J/kg", |_| PCI),
@@ -232,7 +257,9 @@ quantities![
     ("chemical", "Pc", "W", |r| -r.rates.wax * PCI),
     ("wax", "mc", "kg", |r| r.state.wax),
     ("wax_height", "hc", "m", |r| r.sample.wax_height),
-    ("wax_density", "ρc", "kg/m³", |_| { WAX_DENSITY }),
+    ("wax_density", "ρc", "kg/m³", |r| {
+        r.sample.parameters.wax_density
+    }),
     ("candle_radius", "rc", "m", |_| { CANDLE_RADIUS }),
     ("stand", "Tl", "K", |r| r.state.stand),
     ("stand_rate", "Ṫl", "K/s", |r| r.rates.stand),
@@ -250,6 +277,10 @@ quantities![
     ("oxygen", "ṁO₂", "kg/s", |r| r.sample.air_flow * 0.232),
     ("zero", "v₀", "m/s", |_| 0.),
     ("plume", "Tpl", "K", |r| r.state.plume),
+    ("axle_height", "yₑ", "m", |r| r
+        .sample
+        .parameters
+        .axle_height()),
 ];
 pub fn get(key: &str) -> Option<&'static Quantity> {
     ALL.iter().find(|q| q.key == key)

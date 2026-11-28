@@ -1,8 +1,14 @@
 //! SI model of the coupled engine. The shaft and displacer evolve in physical time.
 #![deny(missing_docs)]
 use std::f64::consts::TAU;
+mod calibration;
+mod checkpoint;
+pub use calibration::{ParameterSpec, PhysicalParameters};
+pub use checkpoint::EngineCheckpoint;
 mod combustion;
 mod dynamics;
+mod energy;
+pub use energy::{Storage, Transfers};
 mod gas;
 mod integrator;
 mod kinematics;
@@ -19,6 +25,7 @@ mod tests;
 /// A closed gas charge, combustion controls and a fixed-step physical clock.
 #[derive(Debug, Clone)]
 pub struct Engine {
+    params: PhysicalParameters,
     s: State,
     moles: f64,
     lit: bool,
@@ -30,11 +37,21 @@ pub struct Engine {
 impl Default for Engine {
     /// Seal the cold chamber at ambient pressure with the displacer in static equilibrium.
     fn default() -> Self {
-        let l = linkage(0.);
-        let wool = l.rope_floor - WOOL_MASS * G / NYLON_K;
-        let (vh, vc) = volumes(&l, wool);
-        Self {
+        Self::configured(PhysicalParameters::default()).expect("valid default calibration")
+    }
+}
+
+impl Engine {
+    /// Seal a cold engine with a validated immutable calibration.
+    pub fn configured(params: PhysicalParameters) -> Result<Self, &'static str> {
+        params.validate()?;
+        let l = params.linkage(0.);
+        let wool = l.rope_floor - params.wool_mass * G / NYLON_K;
+        let (vh, vc) = volumes(&l, wool, &params);
+        Ok(Self {
+            params,
             s: State {
+                transfers: Transfers::default(),
                 angle: 0.,
                 omega: 0.,
                 wool,
@@ -51,18 +68,18 @@ impl Default for Engine {
                 stand: AMBIENT,
                 hot_wall: AMBIENT,
                 cold_wall: AMBIENT,
-                water: AMBIENT,
+                water: params.initial_water,
                 matrix: AMBIENT,
                 matrix_cold: AMBIENT,
-                wax: WAX_INITIAL,
+                wax: params.initial_wax,
                 elapsed: 0.,
             },
             moles: ATM * (vh + vc) / (R * AMBIENT),
-            lit: true,
+            lit: params.initial_wax > 0.,
             load: 0.,
             inlet: 1.,
             remainder: 0.,
-        }
+        })
     }
 }
 
@@ -73,25 +90,30 @@ impl Engine {
         static PREPARED: std::sync::OnceLock<Engine> = std::sync::OnceLock::new();
         PREPARED
             .get_or_init(|| {
-                let mut motor = Self::default();
-                for _ in 0..100 {
-                    motor.advance(1.);
-                }
-                motor.position_shaft(0.);
-                let ratio = ATM / motor.sample().pressure;
-                motor.moles *= ratio;
-                motor.s.hot_moles *= ratio;
-                motor.s.energy *= ratio;
-                // Start the instrument clock and work integral at sealing.
-                motor.s.elapsed = 0.;
-                motor.s.indicated_j = 0.;
-                motor.s.brake_j = 0.;
-                motor.s.fuel_j = 0.;
-                motor.s.rotation = 0.;
-                motor.s.work_j = 0.;
-                motor
+                Self::preheated_with(PhysicalParameters::default()).expect("valid nominal preheat")
             })
             .clone()
+    }
+    /// Repeat the 100-second warm-up and charge equalization with measured parameters.
+    pub fn preheated_with(params: PhysicalParameters) -> Result<Self, &'static str> {
+        let mut motor = Self::configured(params)?;
+        for _ in 0..100 {
+            motor.advance(1.);
+        }
+        motor.position_shaft(0.);
+        let ratio = ATM / motor.sample().pressure;
+        motor.moles *= ratio;
+        motor.s.hot_moles *= ratio;
+        motor.s.energy *= ratio;
+        // Start the instrument clock and work integral at sealing.
+        motor.s.elapsed = 0.;
+        motor.s.indicated_j = 0.;
+        motor.s.brake_j = 0.;
+        motor.s.fuel_j = 0.;
+        motor.s.transfers = Transfers::default();
+        motor.s.rotation = 0.;
+        motor.s.work_j = 0.;
+        Ok(motor)
     }
     /// Quasistatic repositioning by the operator before releasing the shaft.
     /// Retain the sealed charge, the two gas temperatures, fuel and wall states.
@@ -101,14 +123,18 @@ impl Engine {
         }
         let prior = self.sample();
         self.s.angle = radians.rem_euclid(TAU);
-        let k = linkage(self.s.angle);
-        self.s.wool = k.rope_floor - WOOL_MASS * G / NYLON_K;
+        let k = self.params.linkage(self.s.angle);
+        self.s.wool = k.rope_floor - self.params.wool_mass * G / NYLON_K;
         self.s.wool_v = 0.;
         self.s.omega = 0.;
-        let (vh, vc) = volumes(&k, self.s.wool);
+        let (vh, vc) = volumes(&k, self.s.wool, &self.params);
         let pressure = self.moles * R / (vh / prior.gas_hot + vc / prior.gas_cold);
         self.s.hot_moles = pressure * vh / (R * prior.gas_hot);
         self.s.energy = CV_R * pressure * (vh + vc);
+    }
+    /// Active calibration for this engine.
+    pub fn parameters(&self) -> &PhysicalParameters {
+        &self.params
     }
     /// Return the discrete ignition state of the wick.
     pub fn is_lit(&self) -> bool {
@@ -152,6 +178,7 @@ impl Engine {
     pub fn set_lit(&mut self, lit: bool) {
         let ignite = lit && self.s.wax > 0. && self.inlet > 0.;
         if ignite && !self.lit {
+            self.s.transfers.ignition += WICK_CAP * (IGNITED_WICK - self.s.wick).max(0.);
             self.s.wick = self.s.wick.max(IGNITED_WICK);
         }
         self.lit = ignite;
@@ -159,7 +186,11 @@ impl Engine {
     /// Apply one bounded positive impulse, freewheeling above the handle speed.
     pub fn kick(&mut self) {
         // Bounded positive hand impulse. The handle freewheels above its speed.
+        let before = self.s.omega;
         self.s.omega += (95. - self.s.omega).clamp(0., 18.);
+        let inertia = self.params.inertia
+            + self.params.moving_mass * self.params.linkage(self.s.angle).dy.powi(2);
+        self.s.transfers.handle += 0.5 * inertia * (self.s.omega.powi(2) - before.powi(2));
     }
     /// Clamp a finite inlet command to its travel and extinguish the flame at zero flow.
     pub fn set_inlet(&mut self, level: f64) {

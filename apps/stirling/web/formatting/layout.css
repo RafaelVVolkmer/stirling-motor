@@ -113,8 +113,15 @@
 @keyframes reveal-plot { from { opacity: 0; clip-path: inset(0 0 86%); transform: translateY(-8px); } }
 @keyframes dismiss-cards { to { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) { .departing-equations { display: none; } }
-.boot-help { display: block; visibility: hidden; animation: reveal-boot-help 0s 8s forwards; }
-@keyframes reveal-boot-help { to { visibility: visible; } }
+#opening-engine { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#stirling-player:not([data-opening]) #opening-engine { display: none; }
+[data-opening] #scene-panel { height: 100%; }
+.startup-notice {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 0; padding: 12px; background: var(--surface); color: var(--ink);
+}
+.startup-notice p { margin: 0; }
 
 .language-picker {
   position: absolute;

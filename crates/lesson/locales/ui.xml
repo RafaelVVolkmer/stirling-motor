@@ -490,15 +490,20 @@
     <en>Interactive tin-can Stirling engine with animation, equations and charts in Rust and WebAssembly.</en>
     <es>Demostración interactiva de un motor Stirling de latas con animación, ecuaciones y gráficas en Rust y WebAssembly.</es>
   </message>
-  <message id="page.help">
-    <pt>Se o motor não aparecer, recarregue a página e confira se o navegador permite WebAssembly.</pt>
-    <en>If the engine does not appear, reload the page and check that your browser allows WebAssembly.</en>
-    <es>Si el motor no aparece, recarga la página y comprueba que el navegador permite WebAssembly.</es>
+  <message id="quantity.axle_height">
+    <pt>Altura do eixo</pt>
+    <en>Shaft height</en>
+    <es>Altura del eje</es>
   </message>
-  <message id="page.loading">
-    <pt>Carregando a demonstração…</pt>
-    <en>Loading the demonstration…</en>
-    <es>Cargando la demostración…</es>
+  <message id="page.retry">
+    <pt>Tentar novamente</pt>
+    <en>Try again</en>
+    <es>Intentar de nuevo</es>
+  </message>
+  <message id="page.startup_error">
+    <pt>Não foi possível carregar a simulação.</pt>
+    <en>The simulation could not be loaded.</en>
+    <es>No se pudo cargar la simulación.</es>
   </message>
   <message id="page.noscript">
     <pt>A demonstração usa WebAssembly. Ative o JavaScript para carregar o módulo Rust e seus controles.</pt>
@@ -1266,9 +1271,9 @@
     <es>Velocidad del apoyo rígido</es>
   </message>
   <message id="relation.angles.cos.effect">
-    <pt>A projeção vertical normalizada do pino tem sinal oposto ao cosseno.</pt>
-    <en>The normalized vertical pin projection has the opposite sign to the cosine.</en>
-    <es>La proyección vertical normalizada del pasador tiene signo opuesto al coseno.</es>
+    <pt>Subtraia a altura do eixo da altura do pino. Em θ = 0, o pino está um raio abaixo do eixo, então o cosseno vale 1.</pt>
+    <en>Subtract the shaft height from the pin height. At θ = 0 the pin is one radius below the shaft, so the cosine equals 1.</en>
+    <es>Reste la altura del eje a la del pasador. En θ = 0 el pasador está un radio por debajo del eje, por lo que el coseno vale 1.</es>
   </message>
   <message id="relation.angles.cos.title">
     <pt>Cosseno</pt>
@@ -2030,10 +2035,30 @@
     <en>Show cutaway view</en>
     <es>Mostrar el modelo en corte</es>
   </message>
+  <message id="error.import">
+    <pt>Não foi possível importar o arquivo. Confira o formato, os parâmetros e a versão da simulação.</pt>
+    <en>Could not import the file. Check the format, parameters and simulator version.</en>
+    <es>No se pudo importar el archivo. Compruebe el formato, los parámetros y la versión del simulador.</es>
+  </message>
+  <message id="settings.imported">
+    <pt>Ensaio importado</pt>
+    <en>Imported trial</en>
+    <es>Ensayo importado</es>
+  </message>
+  <message id="settings.import_trial">
+    <pt>Importar ensaio ou calibração</pt>
+    <en>Import trial or calibration</en>
+    <es>Importar ensayo o calibración</es>
+  </message>
+  <message id="settings.export_trial">
+    <pt>Exportar ensaio</pt>
+    <en>Export trial</en>
+    <es>Exportar ensayo</es>
+  </message>
   <message id="settings.export">
-    <pt>Exportar histórico CSV</pt>
-    <en>Export history as CSV</en>
-    <es>Exportar historial en CSV</es>
+    <pt>Exportar janela atual em CSV</pt>
+    <en>Export current window as CSV</en>
+    <es>Exportar ventana actual en CSV</es>
   </message>
   <message id="settings.extinguish">
     <pt>Apagar vela</pt>

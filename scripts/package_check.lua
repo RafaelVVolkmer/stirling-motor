@@ -26,6 +26,11 @@ function package_check.PACKAGE_CHECK_rebuild()
    print("Checking extracted release in " .. root)
    local options = { cwd = root, echo = true }
    sys.SYSTEM_spawn({ "unzip", "-q", archive, "-d", root })
+   local license = sys.SYSTEM_read("LICENSE")
+   assert(
+      sys.SYSTEM_read(root .. "/LICENSE") == license,
+      "Source ZIP license differs"
+   )
    sys.SYSTEM_spawn(
       { "cargo", "test", "--release", "--workspace", "--locked" },
       options
@@ -53,6 +58,10 @@ function package_check.PACKAGE_CHECK_rebuild()
          == sys.SYSTEM_read(root .. "/crates/lesson/locales/ui.xml")
    )
    local site = root .. "/release/dist"
+   assert(
+      sys.SYSTEM_read(site .. "/licenses/LICENSE") == license,
+      "Site license differs"
+   )
    package_check_page(site, "index.html")
    package_check_page(site, "benchmark.html")
    assert(
@@ -69,6 +78,20 @@ function package_check.PACKAGE_CHECK_rebuild()
    for _, name in ipairs({ "experiment", "benchmark", "render_review" }) do
       assert(uv.fs_stat(root .. "/release/bin/" .. name .. suffix))
    end
+   sys.SYSTEM_write(root .. "/LICENSE", license .. "\n")
+   local _, diagnostics, status = sys.SYSTEM_spawn(
+      { arg[-1] or "lua", "scripts/stirling.lua", "package" },
+      { cwd = root, allow_failure = true }
+   )
+   assert(
+      status ~= 0
+         and diagnostics:find(
+            "Source files have changed since the audit",
+            1,
+            true
+         ),
+      "Editing only LICENSE must invalidate the audit"
+   )
    sys.SYSTEM_remove(root)
    print("Verified clean source build and all release paths.")
 end

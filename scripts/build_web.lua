@@ -35,6 +35,7 @@ end
 --- Stage native executable targets, including the three application utilities.
 local function build_native(stage)
    local count = 0
+   local renderer
    for _, item in
       ipairs(build_artifacts({ "--workspace", "--bins", "--examples" }))
    do
@@ -43,10 +44,61 @@ local function build_native(stage)
          local file = stage .. "/bin/" .. name
          assert(not uv.fs_stat(file), "Duplicate release executable: " .. name)
          assert(uv.fs_copyfile(item.executable, file))
+         if item.target.name == "render_review" then
+            renderer = file
+         end
          count = count + 1
       end
    end
    assert(count > 0, "Cargo reported no native executables")
+   return assert(renderer, "Missing native scene renderer")
+end
+
+local function escape(value)
+   return (
+      value
+         :gsub("&", "&amp;")
+         :gsub("<", "&lt;")
+         :gsub(">", "&gt;")
+         :gsub('"', "&quot;")
+   )
+end
+
+--- Populate the shared player fragment with its Portuguese labels and first recorded frame.
+local function build_player(renderer, messages)
+   local view = json.JSON_decode(sys.SYSTEM_spawn({ renderer, "--opening" }))
+   local shell = sys.SYSTEM_read(web .. "/fragments/player.html")
+   return (
+      shell:gsub("<[%w][^<>]*>", function(tag)
+         tag =
+            tag:gsub(" data%-startup%-controls", " data-startup-controls inert")
+         for _, attr in ipairs({ "title", "aria-label" }) do
+            tag = tag:gsub(
+               "(data%-i18n%-" .. attr:gsub("%-", "%%-") .. '="([%w_.%-]+)")',
+               function(binding, key)
+                  return binding
+                     .. " "
+                     .. attr
+                     .. '="'
+                     .. escape(assert(messages[key], key))
+                     .. '"'
+               end
+            )
+         end
+         local id = tag:match(' id="([^"]+)"')
+         if id == "scene-panel" then
+            return tag:sub(1, -2)
+               .. (' height="%d" viewBox="0 0 660 %d" preserveAspectRatio="xMidYMin meet">'):format(
+                  view.height,
+                  view.height
+               )
+               .. view.panel
+         end
+         local key = tag:match(' data%-i18n="([%w_.%-]+)"')
+         return tag
+            .. escape(key and assert(messages[key], key) or view[id] or "")
+      end)
+   )
 end
 
 --- Generate the ES module and keep its WASM URL relative to the module.
@@ -91,20 +143,10 @@ local function build_bindings(stage)
       "Unexpected wasm-bindgen web module"
    )
    local assets = stage .. "/dist/assets/"
-   sys.SYSTEM_write(assets .. "js/stirling_ranim.js", js .. [=[
-
-const startup = __wbg_init();
-const playerPage = globalThis.document?.documentElement;
-if (playerPage?.hasAttribute("data-webmcp-status")) {
-    try {
-        document.modelContext?.waitForToolsUntil?.(startup);
-    } catch (reason) {
-        console.warn("WebMCP discovery delay unavailable", reason);
-    }
-    startup.catch(() => { playerPage.dataset.webmcpStatus = "startup-failed"; });
-}
-await startup;
-]=])
+   sys.SYSTEM_write(
+      assets .. "js/stirling_ranim.js",
+      js .. "\nawait __wbg_init();\n"
+   )
    assert(
       uv.fs_rename(
          bindings .. "/stirling_ranim_bg.wasm",
@@ -154,6 +196,7 @@ function exports.BUILD_WEB_build()
       "bin",
       "specs",
       "dist/assets/icons",
+      "dist/assets/images",
       "dist/assets/css",
       "dist/assets/js",
       "dist/assets/wasm",
@@ -161,11 +204,16 @@ function exports.BUILD_WEB_build()
    }) do
       sys.SYSTEM_mkdir(stage .. "/" .. name)
    end
-   build_native(stage)
+   local renderer = build_native(stage)
    local messages = build_bindings(stage)
+   assert(uv.fs_copyfile("LICENSE", stage .. "/dist/licenses/LICENSE"))
    for _, pair in ipairs({
       { "index.html", "index.html" },
       { "pages/benchmark.html", "benchmark.html" },
+      {
+         "assets/images/opening-engine.webp",
+         "assets/images/opening-engine.webp",
+      },
       {
          "assets/icons/stirling-favicon.ico",
          "assets/icons/stirling-favicon.ico",
@@ -179,14 +227,14 @@ function exports.BUILD_WEB_build()
             :gsub("{{([%w_.%-]+)}}", function(key)
                local value =
                   assert(messages[key], "Unknown HTML message: " .. key)
-               return (
-                  value
-                     :gsub("&", "&amp;")
-                     :gsub("<", "&lt;")
-                     :gsub(">", "&gt;")
-                     :gsub('"', "&quot;")
-               )
+               return escape(value)
             end)
+         if pair[1] == "index.html" then
+            local player = build_player(renderer, messages)
+            page = page:gsub("<!%-%-player%-%->", function()
+               return player
+            end, 1)
+         end
          sys.SYSTEM_write(dest, page)
       else
          assert(uv.fs_copyfile(source, dest))

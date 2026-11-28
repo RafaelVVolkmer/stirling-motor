@@ -175,6 +175,9 @@ pub struct VectorAssets {
     exterior: bool,
 }
 
+pub(crate) mod packed;
+mod prediction;
+
 fn unzip(bytes: &[u8]) -> Result<Vec<u8>, String> {
     let mut data = Vec::new();
     GzDecoder::new(bytes)
@@ -192,7 +195,7 @@ impl VectorAssets {
     }
 
     pub fn bundled() -> Result<Self, String> {
-        Self::from_gzip(include_bytes!("../assets/motor.vectors.json.gz"))
+        packed::vectors()
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -651,6 +654,25 @@ pub fn frame_svg(frame: &Frame) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn compiled_tracks_and_surfaces_match_the_source_at_every_sample() {
+        let source =
+            VectorAssets::from_gzip(include_bytes!("../assets/motor.vectors.json.gz")).unwrap();
+        let packed = VectorAssets::bundled().unwrap();
+        assert_eq!(source.angle_step, packed.angle_step);
+        assert_eq!(source.objects.len(), packed.objects.len());
+        for (a, b) in source.objects.iter().zip(&packed.objects) {
+            assert_eq!((&a.id, &a.samples), (&b.id, &b.samples));
+        }
+        assert_eq!(source.shapes.len(), packed.shapes.len());
+        for (a, b) in source.shapes.iter().zip(&packed.shapes) {
+            assert_eq!(a.p, b.p);
+            assert_eq!(a.f, b.f);
+            assert_eq!(a.s, b.s);
+            assert_eq!(a.g, b.g);
+            assert_eq!((a.w, a.z, a.bounds), (b.w, b.z, b.bounds));
+        }
+    }
     #[test]
     fn assets_and_ranim_timeline_close_a_cycle() {
         let assets = VectorAssets::bundled().unwrap();

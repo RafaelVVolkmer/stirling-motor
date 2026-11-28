@@ -3,12 +3,38 @@ use crate::parameters::STEP;
 use crate::{Engine, State};
 use std::f64::consts::TAU;
 impl Engine {
-    /// Predict one midpoint step and wrap the displayed shaft angle into a revolution.
-    pub(super) fn next_state(&self, dt: f64) -> State {
-        let mid = self.s.advance(&self.derivative(&self.s), dt * 0.5);
-        let mut next = self.s.advance(&self.derivative(&mid), dt);
+    // Keep the sliding direction fixed during a trial that brackets a stop.
+    // A step starting at rest can stick or break away under the midpoint drive.
+    fn midpoint(&self, start: &State, dt: f64) -> State {
+        let mid = start.advance(&self.derivative(start), dt * 0.5);
+        let slip = if start.omega == 0. {
+            mid.omega
+        } else {
+            start.omega
+        };
+        let rates = self.rates_on_branch(&mid, self.sample_at(&mid), slip);
+        let mut next = start.advance(&rates, dt);
         next.angle = next.angle.rem_euclid(TAU);
         next
+    }
+
+    pub(super) fn next_state(&self, dt: f64) -> State {
+        let next = self.midpoint(&self.s, dt);
+        if self.s.omega * next.omega >= 0. {
+            return next;
+        }
+        let (mut lo, mut hi) = (0., dt);
+        for _ in 0..32 {
+            let t = (lo + hi) * 0.5;
+            if self.midpoint(&self.s, t).omega * self.s.omega > 0. {
+                lo = t;
+            } else {
+                hi = t;
+            }
+        }
+        let mut stopped = self.midpoint(&self.s, hi);
+        stopped.omega = 0.;
+        self.midpoint(&stopped, dt - hi)
     }
 
     /// Advance a clock tick of at most one second. Fractional steps carry over.

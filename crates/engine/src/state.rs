@@ -1,8 +1,10 @@
 //! Continuous mechanical and thermal state and derived observables.
 use super::Linkage;
 /// Continuous solver coordinates and accumulated energy transfers in SI units.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct State {
+    /// Integrated heat and mechanical transfers in joules.
+    pub transfers: crate::Transfers,
     /// Wrapped shaft orientation in radians.
     pub angle: f64,
     /// Shaft angular velocity in rad/s.
@@ -51,6 +53,7 @@ impl State {
     /// Apply a scaled time derivative to each continuous coordinate and accumulator.
     pub(crate) fn advance(&self, d: &Self, dt: f64) -> Self {
         Self {
+            transfers: self.transfers.advance(d.transfers, dt),
             angle: self.angle + dt * d.angle,
             omega: self.omega + dt * d.omega,
             wool: self.wool + dt * d.wool,
@@ -79,6 +82,8 @@ impl State {
 /// Instantaneous thermodynamic and mechanical observables evaluated at one state.
 #[derive(Debug, Clone, Copy)]
 pub struct Sample {
+    /// Physical inputs used to interpret this observation.
+    pub parameters: crate::PhysicalParameters,
     /// Instantaneous linkage geometry.
     pub link: Linkage,
     /// Common absolute gas pressure in pascals.

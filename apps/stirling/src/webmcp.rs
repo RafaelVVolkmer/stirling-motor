@@ -18,10 +18,11 @@ struct Selection {
 fn snapshot(ui: &UiHandle) -> Value {
     let r = ui.snapshot();
     let s = r.reading;
+    let group = r.equation_group();
     json!({"language":Language::current().tag(),"time_s":s.state.elapsed,"shaft_angle_deg":r.angle_deg,
     "angular_speed_rad_s":s.state.omega,"pressure_pa":s.sample.pressure,"volume_m3":s.sample.vh+s.sample.vc,
     "base_k":s.state.hot_wall,"flame_gases_k":s.state.plume,"water_k":s.state.water,
-    "recorded":r.guided,"cutaway":r.cutaway,"stage":r.chapter+1,"view":r.inspector_view.as_str(),"component":r.selected,"equation":r.formula})
+    "recorded":r.guided,"cutaway":r.cutaway,"stage":r.chapter+1,"view":r.inspector_view.as_str(),"component":group,"highlighted_component":r.selected,"equation":r.formula})
 }
 
 /// Return discoverable component IDs and zero-based equation indices.

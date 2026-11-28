@@ -3,6 +3,7 @@ use serde::{Deserialize, de::Error};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Deserialize)]
+#[cfg_attr(test, derive(PartialEq))]
 pub struct PartMeta {
     pub key: String,
     pub label: String,
@@ -15,11 +16,13 @@ pub struct PartMeta {
     pub fixed: bool,
 }
 #[derive(Clone, Deserialize)]
+#[cfg_attr(test, derive(PartialEq))]
 pub struct Polyline {
     pub closed: bool,
     pub points: Vec<[f64; 2]>,
 }
 #[derive(Clone, Deserialize)]
+#[cfg_attr(test, derive(PartialEq))]
 pub struct PartFrame {
     pub outline: Vec<Polyline>,
     pub hit: Vec<Polyline>,
@@ -27,10 +30,12 @@ pub struct PartFrame {
     pub leader: Vec<[f64; 2]>,
 }
 #[derive(Clone, Deserialize)]
+#[cfg_attr(test, derive(PartialEq))]
 pub struct Frame {
     pub parts: BTreeMap<String, PartFrame>,
 }
 #[derive(Clone, Deserialize)]
+#[cfg_attr(test, derive(PartialEq))]
 pub struct Interaction {
     pub parts: Vec<PartMeta>,
     pub frames: Vec<Frame>,
@@ -42,6 +47,10 @@ pub struct Interaction {
     pub red_window: Vec<[f64; 2]>,
 }
 impl Interaction {
+    /// Load the compiled hit geometry for the lesson.
+    pub fn bundled() -> Result<Self, String> {
+        crate::scene::packed::interaction()
+    }
     pub fn from_json(bytes: &[u8]) -> Result<Self, serde_json::Error> {
         let data: Self = serde_json::from_slice(bytes)?;
         if data.parts.len() != 14
@@ -77,6 +86,11 @@ impl Interaction {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn compiled_map_matches_every_source_geometry_and_label() {
+        let source = Interaction::from_json(&crate::scene::bundled_interaction().unwrap()).unwrap();
+        assert!(source == Interaction::bundled().unwrap());
+    }
     #[test]
     fn compact_and_legacy_maps_resolve_identical_geometry() {
         let bytes = crate::scene::bundled_interaction().unwrap();

@@ -7,6 +7,7 @@ local log = dir .. "/cargo-test.txt"
 --- Hash the maintained files in archive order.
 local function audit_inputs()
    local files = {
+      "LICENSE",
       "README.md",
       ".editorconfig",
       ".gitattributes",

@@ -5,6 +5,13 @@ use std::sync::Arc;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasGradient, CanvasRenderingContext2d, HtmlCanvasElement, Path2d};
 
+#[derive(Clone, Copy)]
+enum Surface {
+    Frame,
+    Background,
+    Raster([f64; 2]),
+}
+
 enum Paint {
     Solid(String),
     Gradient(CanvasGradient),
@@ -208,18 +215,16 @@ impl CanvasBackend {
     }
 
     fn draw_shapes(&mut self, shapes: &[Arc<Shape>]) -> Result<(), JsValue> {
-        self.draw_vectors(shapes, [800., 360.], true)
+        self.draw_vectors(shapes, Surface::Frame)
     }
 
-    fn draw_vectors(
-        &mut self,
-        shapes: &[Arc<Shape>],
-        origin: [f64; 2],
-        placed: bool,
-    ) -> Result<(), JsValue> {
+    fn draw_vectors(&mut self, shapes: &[Arc<Shape>], surface: Surface) -> Result<(), JsValue> {
         let mut offset = f64::NAN;
         for shape in shapes {
-            let placement = if placed { shape.offset_y } else { 0. };
+            let (origin, placement) = match surface {
+                Surface::Raster(origin) => (origin, 0.),
+                Surface::Frame | Surface::Background => ([800., 360.], shape.offset_y),
+            };
             if offset != placement {
                 offset = placement;
                 self.ctx.set_transform(
@@ -231,7 +236,8 @@ impl CanvasBackend {
                     origin[1] - 100. * offset,
                 )?;
             }
-            if shape.cacheable {
+            // A layer retains its pixels. Paths built just to paint that layer have no second use.
+            if matches!(surface, Surface::Frame) && shape.cacheable {
                 let key = Arc::as_ptr(&shape.p) as usize;
                 if !self.paths.contains_key(&key) {
                     let path = self.prepare(shape)?;
@@ -350,7 +356,10 @@ impl CanvasBackend {
                 .create_element("canvas")?
                 .dyn_into()?;
             let mut layer = Self::with_size(canvas.clone(), width, height)?;
-            layer.draw_vectors(shapes, [800. - origin[0], 360. - origin[1]], false)?;
+            layer.draw_vectors(
+                shapes,
+                Surface::Raster([800. - origin[0], 360. - origin[1]]),
+            )?;
             let raster = RasterRun {
                 shapes: shapes.to_vec(),
                 canvas,
@@ -384,7 +393,7 @@ impl CanvasBackend {
             let mut layer = Self::new(canvas.clone())?;
             layer.ctx.set_fill_style_str("#161616");
             layer.ctx.fill_rect(0., 0., 1600., 700.);
-            layer.draw_shapes(&frame.background)?;
+            layer.draw_vectors(&frame.background, Surface::Background)?;
             self.background = Some((frame.background.clone(), canvas));
             self.paths.clear();
             self.rasters.clear();

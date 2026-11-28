@@ -5,7 +5,7 @@ The Cargo workspace builds a browser application and five libraries. Every displ
 | Package | Direct internal dependencies | Responsibility |
 |---|---|---|
 | `stirling-engine` | Standard library only | SI parameters, continuous state, exact linkage, candle and draft, gas and regenerator, solid and water temperatures, shaft and displacer accelerations, midpoint integration and fuel exhaustion events. |
-| `stirling-experiment` | engine | Commands, sampled readings, copy-on-write history, complete checkpoints, observable definitions and CSV export. The native compatibility module exposes the historical prescribed-angle calculation for comparison with the V18 fixture. |
+| `stirling-experiment` | engine | Commands, sampled readings, shared 64-reading history blocks, checkpoints, trial replay, calibration metadata, observable definitions and CSV export. The native compatibility module exposes the historical prescribed-angle calculation for comparison with the V18 fixture. |
 | `stirling-lesson` | experiment | Equation catalog, stage manifest, physical crossings, pause, replay and branching. A render request carries the reading and its history. |
 | `stirling-scene` | engine, experiment | Projection from a reading into camera coordinates, interaction tracks, vector surfaces, steel fibres, optional Ranim adapter and SVG export. |
 | `stirling-inspector` | engine, experiment, lesson | Component formulas, live series, marker positions, cycle phase legend and SVG layout. |
@@ -82,4 +82,4 @@ Put deterministic tests, physical calculations, mocks and both browser engines o
 
 ## Further verification
 
-The five exact-real Z3 checks and the native refinement scenarios are implemented. Bounded proofs of Rust control flow with Kani, reviewed mutation outcomes beyond the engine, and experimental calibration on held-out prototype measurements are further work. The near-stop friction limiter still uses the production step size in the refinement scenario.
+The five exact-real Z3 checks and the native refinement scenarios are implemented. Bounded proofs of Rust control flow with Kani, reviewed mutation outcomes beyond the engine, and experimental calibration on held-out prototype measurements are further work. At a shaft reversal the midpoint solver locates zero angular velocity, then applies static friction or releases the shaft for the rest of the step.

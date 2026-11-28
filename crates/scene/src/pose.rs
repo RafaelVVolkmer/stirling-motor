@@ -1,5 +1,5 @@
 //! Project a physical observation into the authored camera coordinate system.
-use stirling_engine::{CENTRAL, METRES_PER_VERTICAL_UNIT, WAX_INITIAL};
+use stirling_engine::{CENTRAL, METRES_PER_VERTICAL_UNIT};
 use stirling_experiment::{Experiment, Reading};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
@@ -53,11 +53,14 @@ impl From<&Reading> for Pose {
     /// Project a selected physical reading into the authored scene coordinates.
     fn from(reading: &Reading) -> Self {
         Pose {
-            wool_offset: (reading.state.wool - reading.sample.link.rope_floor) / (2. * CENTRAL)
+            wool_offset: (reading.state.wool
+                - stirling_engine::linkage(reading.state.angle).rope_floor)
+                / (2. * CENTRAL)
                 * 0.65
                 * 1.25
                 * 0.9781476007338057,
-            wax_fraction: (reading.state.wax / WAX_INITIAL).clamp(0., 1.),
+            wax_fraction: (reading.sample.wax_height / (0.50 * METRES_PER_VERTICAL_UNIT))
+                .clamp(0., 1.),
             flame_fraction: reading.sample.flame_height / (0.3627 * METRES_PER_VERTICAL_UNIT),
             gas_temperatures: Some([reading.sample.gas_hot, reading.sample.gas_cold]),
         }

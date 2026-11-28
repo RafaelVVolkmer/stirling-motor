@@ -11,6 +11,23 @@ fn percentile(times: &mut [f64], p: f64) -> f64 {
     times.sort_by(f64::total_cmp);
     times[((times.len() - 1) as f64 * p) as usize]
 }
+// Compare the first write after a checkpoint with the same uninterrupted 2× run.
+fn history_update_cost(checkpoint: bool) -> f64 {
+    let mut run = stirling_experiment::Experiment::prepared();
+    run.kick();
+    for _ in 0..31 {
+        run.advance(1.);
+    }
+    let mut times = Vec::new();
+    for _ in 0..240 {
+        let saved = checkpoint.then(|| run.checkpoint());
+        let start = Instant::now();
+        run.advance(2. / 60.);
+        times.push(start.elapsed().as_secs_f64() * 1000.);
+        black_box(saved);
+    }
+    percentile(&mut times, 0.95)
+}
 fn main() {
     let scene = EngineScene::bundled().unwrap();
     let mut player = PlayerState::new(Manifest::bundled().unwrap());
@@ -37,11 +54,13 @@ fn main() {
         black_box(panels::inspector_svg(&req));
         panel.push(start.elapsed().as_secs_f64() * 1000.);
     }
-    println!(
-        "{{\"environment\":\"native Rust CPU; no browser paint\",\"frames\":480,\"evaluate_p50_ms\":{},\"evaluate_p95_ms\":{},\"panel_p50_ms\":{},\"panel_p95_ms\":{}}}",
-        percentile(&mut evaluate, 0.5),
-        percentile(&mut evaluate, 0.95),
-        percentile(&mut panel, 0.5),
-        percentile(&mut panel, 0.95)
-    );
+    let report = serde_json::json!({
+        "environment":"native Rust CPU", "frames":480,
+        "evaluate_p50_ms":percentile(&mut evaluate,0.5),"evaluate_p95_ms":percentile(&mut evaluate,0.95),
+        "panel_p50_ms":percentile(&mut panel,0.5),"panel_p95_ms":percentile(&mut panel,0.95),
+        "full_history_update_p95_ms":history_update_cost(false),
+        "full_history_after_checkpoint_p95_ms":history_update_cost(true),
+        "reading_bytes":std::mem::size_of::<stirling_experiment::Reading>()
+    });
+    println!("{report}");
 }

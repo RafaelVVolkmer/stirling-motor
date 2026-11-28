@@ -349,6 +349,35 @@ fn sustained_playback_reuses_render_resources() {
     playback_metrics(|| start.elapsed().as_secs_f64() * 1000.);
 }
 
+pub fn startup_metrics(mut now: impl FnMut() -> f64) -> serde_json::Value {
+    use stirling_ranim::{
+        interaction::Interaction,
+        panels,
+        player::{Manifest, PlayerState},
+    };
+    let start = now();
+    let scene = scene::EngineScene::bundled().unwrap();
+    let geometry = now();
+    let interaction = Interaction::bundled().unwrap();
+    let mapped = now();
+    let player = PlayerState::new(Manifest::bundled().unwrap());
+    let prepared = now();
+    let request = player.request();
+    let mut backend = canvas::CanvasBackend::new(HtmlCanvasElement::default()).unwrap();
+    backend
+        .render(&scene.physical_frame(
+            request.angle_deg,
+            stirling_ranim::Pose::from(&request.reading),
+        ))
+        .unwrap();
+    std::hint::black_box(panels::inspector_svg(&request));
+    std::hint::black_box(interaction);
+    let drawn = now();
+    COUNTS.with(|c| *c.borrow_mut() = Counts::default());
+    serde_json::json!({"geometryMs":geometry-start, "interactionMs":mapped-geometry,
+        "lessonMs":prepared-mapped, "firstFrameMs":drawn-prepared, "totalMs":drawn-start})
+}
+
 pub fn playback_metrics(mut now: impl FnMut() -> f64) -> serde_json::Value {
     use stirling_ranim::player::{Manifest, PlayerState};
     let scene = scene::EngineScene::bundled().unwrap();

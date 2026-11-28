@@ -160,7 +160,7 @@ local function browser_scenario(d, url, index, download)
    d:WEBDRIVER_request("POST", "/url", { url = url .. "viewport-test.html" })
    d:WEBDRIVER_request("POST", "/frame", { id = 0 })
    browser_viewport(d, index)
-   d:WEBDRIVER_has("#physics-panel")
+   d:WEBDRIVER_has("#stirling-player:not([data-opening]) #physics-panel")
    assert(
       d:WEBDRIVER_count(".component-label-hit") == 14
          and d:WEBDRIVER_count("#stage-progress button") == 12
@@ -424,10 +424,28 @@ local function browser_scenario(d, url, index, download)
       download .. "/" .. d.engine .. "-" .. sizes[index][1] .. "-experiment.png",
       binary
    )
+   local file = download .. "/ensaio-stirling.json"
+   os.remove(file)
+   d:WEBDRIVER_click("#export-trial")
+   d:WEBDRIVER_wait(function()
+      return uv.fs_stat(file)
+   end, "Trial download")
+   d:WEBDRIVER_click("#reset")
+   d:WEBDRIVER_press("#import-trial", file)
+   d:WEBDRIVER_wait(function()
+      return d:WEBDRIVER_element("#start-condition", "GET", "property/value")
+            == "imported"
+         and d:WEBDRIVER_attr("#engine-interaction", "data-time") == stamp
+   end, "Resume imported trial")
+   assert(d:WEBDRIVER_element("#brake", "GET", "property/value") == "100")
 end
---- Discover and invoke the tools through the active document's native registry.
+--- Exercise native registration when available and the same descriptors in a fixture otherwise.
 local function browser_webmcp(d, url)
    d:WEBDRIVER_request("POST", "/url", { url = url })
+   d:WEBDRIVER_has("html[data-webmcp-status]:not([data-webmcp-status=loading])")
+   if d:WEBDRIVER_attr("html", "data-webmcp-status") == "unavailable" then
+      d:WEBDRIVER_request("POST", "/url", { url = url .. "webmcp-test.html" })
+   end
    d:WEBDRIVER_has("html[data-webmcp-status=ready]")
    local function query(body, args)
       return d:WEBDRIVER_request("POST", "/execute/sync", {
@@ -487,12 +505,174 @@ local function browser_webmcp(d, url)
    assert(
       d:WEBDRIVER_element("#component-picker", "GET", "property/value") == "gas"
    )
+   for _, group in ipairs(invoke("list_equations")) do
+      for _, equation in ipairs(group.equations) do
+         invoke(
+            "select_equation",
+            { component = group.component, equation = equation.index }
+         )
+         local selected = invoke("read_experiment")
+         assert(
+            selected.component == group.component
+               and selected.equation == equation.index
+         )
+      end
+   end
+end
+
+--- Measure the same scenarios on the installed reference and candidate sites.
+local function browser_performance(d, url, download, reference)
+   d:WEBDRIVER_request("POST", "/url", { url = url .. "benchmark.html" })
+   d:WEBDRIVER_has("#start:enabled")
+   if reference then
+      d:WEBDRIVER_request("POST", "/execute/sync", {
+         script = "document.querySelector('#app').src='./reference/index.html?benchmark'",
+         args = {},
+      })
+   end
+   d:WEBDRIVER_click("#start")
+   d:WEBDRIVER_wait(function()
+      return d:WEBDRIVER_attr("#download", "hidden") == json.null
+   end, "Browser benchmark", 360000)
+   local path = download .. "/stirling-browser-performance.json"
+   os.remove(path)
+   d:WEBDRIVER_click("#download")
+   d:WEBDRIVER_wait(function()
+      return uv.fs_stat(path)
+   end, "Benchmark download")
+   local report = json.JSON_decode(sys.SYSTEM_read(path))
+   assert(#report.rows == 6 and report.pausedCallbacksIn500Ms == 0)
+   for i, width in ipairs({ 1280, 390 }) do
+      local row = report.rows[3 * i]
+      assert(row.viewportWidth == width and row.scenario == "full_history")
+      assert(row.playbackSpeed == 2 and row.historySamplesAtStart == 3601)
+      assert(row.callbacks > 1 and row.rafFps > 0)
+   end
+   d:WEBDRIVER_request("POST", "/frame", { id = 0 })
+   report.switchGrowthBytes = d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = [[return (async () => {
+          const {default: init} = await import('./assets/js/stirling_ranim.js');
+          const wasm = await init();
+          const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+          const picker = document.querySelector('#component-picker');
+          const switches = async () => {
+              for (let i = 0; i < 40; i++) {
+                  picker.value = i % 2 ? 'gas' : 'flywheel';
+                  picker.dispatchEvent(new Event('change'));
+                  await frame();
+              }
+          };
+          await switches();
+          const before = wasm.memory.buffer.byteLength;
+          await switches();
+          return wasm.memory.buffer.byteLength - before;
+      })()]],
+      args = {},
+   })
+   d:WEBDRIVER_request("POST", "/frame", { id = json.null })
+   sys.SYSTEM_write(
+      download
+         .. "/"
+         .. d.engine
+         .. (reference and "-baseline" or "")
+         .. "-performance.json",
+      json.JSON_encode(report)
+   )
+   os.remove(path)
+   return report
+end
+
+local function browser_compare(candidate, baseline)
+   assert(candidate.environment == baseline.environment)
+   for i, row in ipairs(candidate.rows) do
+      local prior = baseline.rows[i]
+      assert(
+         row.scenario == prior.scenario
+            and row.viewportWidth == prior.viewportWidth
+      )
+      assert(
+         row.callbackP95Ms <= prior.callbackP95Ms * 1.35 + 2,
+         "Callback P95 regression: " .. row.scenario
+      )
+      assert(
+         row.wasmLinearBytes <= prior.wasmLinearBytes * 1.35 + 4 * 1024 * 1024,
+         "WASM memory regression: " .. row.scenario
+      )
+   end
+   assert(
+      candidate.switchGrowthBytes
+         <= baseline.switchGrowthBytes + 2 * 1024 * 1024,
+      "Memory grew on repeated component changes"
+   )
 end
 
 local M = { BROWSER_withServer = browser_withServer }
+--- Measure navigation up to the first usable controls on the normal page.
+local function browser_startup(d, url)
+   d:WEBDRIVER_request("POST", "/url", { url = url })
+   d:WEBDRIVER_has("#stirling-player:not([data-opening])")
+   local startup = d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = [[const ready = performance.getEntriesByName('stirling-interactive')[0];
+        const wasm = performance.getEntriesByType('resource').filter(r => r.name.endsWith('stirling_ranim_bg.wasm'));
+        const nav = performance.getEntriesByType('navigation')[0];
+        return {navigationToControlsMs:ready.startTime, htmlResponseStartMs:nav.responseStart,
+                wasmRequests:wasm.length, wasmEncodedBytes:wasm.reduce((sum,r) => sum+r.encodedBodySize,0)};]],
+      args = {},
+   })
+   return startup
+end
+--- Check the first paint before allowing the distributed startup script to execute.
+local function browser_opening(d, url)
+   d:WEBDRIVER_request("POST", "/url", { url = url .. "opening-test.html" })
+   d:WEBDRIVER_has("#stirling-player[data-opening] #physics-panel")
+   local canvas = d:WEBDRIVER_find("#scene-canvas")
+   local reading = d:WEBDRIVER_element("#base-k", "GET", "text")
+   assert(reading:match(" K$") and d:WEBDRIVER_find(".dock[inert]"))
+   assert(d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = [[const image = document.querySelector('#opening-engine');
+         if (!image.naturalWidth || !image.getBoundingClientRect().height) return false;
+         const script = document.createElement('script');
+         script.type = 'module';
+         script.textContent = document.querySelector('#deferred-start').textContent;
+         document.body.append(script);
+         return true;]],
+      args = {},
+   }))
+   d:WEBDRIVER_has("#stirling-player:not([data-opening]) .dock:not([inert])")
+   assert(d:WEBDRIVER_find("#scene-canvas") == canvas)
+   assert(d:WEBDRIVER_element("#base-k", "GET", "text") == reading)
+end
+
 --- Run the configured task to completion.
 function M.BROWSER_run()
    sys.SYSTEM_mkdir("temp/reports/browser")
+   local fixtures = { ["/viewport-test.html"] = browser_viewportFixture() }
+   local index = sys.SYSTEM_read("release/dist/index.html")
+   fixtures["/opening-test.html"] = index:gsub(
+      '<script type="module">',
+      '<script type="text/plain" id="deferred-start">',
+      1
+   )
+   fixtures["/webmcp-test.html"] = index:gsub(
+      "<head>",
+      [[<head><script>
+       const tools = [];
+       Object.defineProperty(document, "modelContext", {value: {
+           registerTool(tool) { tools.push(tool); },
+           getTools() { return Promise.resolve(tools); },
+           invokeTool(name, args) { return tools.find(tool => tool.name === name).execute(args); }
+       }});
+   </script>]],
+      1
+   )
+   local reference = os.getenv("STIRLING_BASELINE_SITE")
+   if reference then
+      for _, path in ipairs(sys.SYSTEM_files(reference)) do
+         fixtures["/reference" .. path:sub(#reference + 1)] =
+            sys.SYSTEM_read(path)
+      end
+      assert(fixtures["/reference/index.html"], "Missing baseline site")
+   end
    browser_withServer(function(url)
       for _, engine in ipairs({ "chrome", "firefox" }) do
          local download = assert(uv.fs_realpath("temp/reports/browser"))
@@ -504,6 +684,33 @@ function M.BROWSER_run()
          local passed, why = xpcall(function()
             browser_waitHttp("http://127.0.0.1:" .. port .. "/status")
             d = Driver.WEBDRIVER_new(engine, port, download)
+            local first = browser_startup(d, url)
+            local repeat_visit = browser_startup(d, url)
+            sys.SYSTEM_write(
+               download .. "/" .. engine .. "-startup.json",
+               json.JSON_encode({ first = first, repeat_visit = repeat_visit })
+            )
+            browser_opening(d, url)
+            for _, asset in ipairs({
+               "/assets/js/stirling_ranim.js",
+               "/assets/wasm/stirling_ranim_bg.wasm",
+            }) do
+               fixtures[asset] = false
+               d:WEBDRIVER_request("POST", "/url", { url = url })
+               d:WEBDRIVER_has(
+                  "html[data-webmcp-status=startup-failed] #retry-startup"
+               )
+               assert(
+                  d:WEBDRIVER_element("#boot-error [role=alert]", "GET", "text")
+                     == "Não foi possível carregar a simulação."
+               )
+               d:WEBDRIVER_has("#stirling-player[data-opening] #opening-engine")
+               fixtures[asset] = nil
+               d:WEBDRIVER_click("#retry-startup")
+               d:WEBDRIVER_has(
+                  "#stirling-player:not([data-opening]) #physics-panel"
+               )
+            end
             browser_webmcp(d, url)
             d:WEBDRIVER_request(
                "POST",
@@ -513,40 +720,12 @@ function M.BROWSER_run()
             for _, i in ipairs({ 6, 7 }) do
                browser_scenario(d, url, i, download)
             end
-            d:WEBDRIVER_request(
-               "POST",
-               "/url",
-               { url = url .. "benchmark.html" }
-            )
-            d:WEBDRIVER_has("#start:enabled")
-            d:WEBDRIVER_click("#start")
-            d:WEBDRIVER_wait(function()
-               return d:WEBDRIVER_attr("#download", "hidden") == json.null
-            end, "Browser benchmark", 360000)
-            local path = download .. "/stirling-browser-performance.json"
-            os.remove(path)
-            d:WEBDRIVER_click("#download")
-            d:WEBDRIVER_wait(function()
-               return uv.fs_stat(path)
-            end, "Benchmark download")
-            local report = json.JSON_decode(sys.SYSTEM_read(path))
-            assert(#report.rows == 6 and report.pausedCallbacksIn500Ms == 0)
-            for i, width in ipairs({ 1280, 390 }) do
-               local row = report.rows[3 * i]
-               assert(
-                  row.viewportWidth == width and row.scenario == "full_history"
-               )
-               assert(
-                  row.playbackSpeed == 2 and row.historySamplesAtStart == 3601
-               )
-               assert(row.callbacks > 1 and row.rafFps > 0)
+            local baseline = reference
+               and browser_performance(d, url, download, true)
+            local candidate = browser_performance(d, url, download, false)
+            if baseline then
+               browser_compare(candidate, baseline)
             end
-            assert(
-               uv.fs_rename(
-                  path,
-                  download .. "/" .. engine .. "-performance.json"
-               )
-            )
          end, debug.traceback)
          if d then
             pcall(d.WEBDRIVER_close, d)
@@ -556,7 +735,7 @@ function M.BROWSER_run()
          end
          assert(passed, why)
       end
-   end, { ["/viewport-test.html"] = browser_viewportFixture() })
+   end, fixtures)
 end
 return M
 

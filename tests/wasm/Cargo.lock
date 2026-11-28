@@ -225,6 +225,8 @@ version = "1.0.0"
 name = "stirling-experiment"
 version = "1.0.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "stirling-engine",
 ]
 

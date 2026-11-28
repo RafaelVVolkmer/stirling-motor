@@ -8,14 +8,39 @@
   <title data-i18n="page.title">{{page.title}}</title>
   <link rel="icon" type="image/x-icon" href="./assets/icons/stirling-favicon.ico">
   <link rel="stylesheet" href="./assets/css/player.css">
+  <link rel="modulepreload" href="./assets/js/stirling_ranim.js">
+  <link rel="preload" href="./assets/wasm/stirling_ranim_bg.wasm" as="fetch" type="application/wasm" crossorigin>
 </head>
 <body>
-  <main id="stirling-player" class="page">
-    <p id="boot-status" role="status"><span data-i18n="page.loading">{{page.loading}}</span>
-      <span class="boot-help" data-i18n="page.help">{{page.help}}</span>
-    </p>
-    <noscript data-i18n="page.noscript">{{page.noscript}}</noscript>
+  <main id="stirling-player" class="page" data-opening>
+    <!--player-->
   </main>
-  <script type="module" src="./assets/js/stirling_ranim.js"></script>
+  <noscript><p class="startup-notice">{{page.noscript}}</p></noscript>
+  <aside id="boot-error" class="startup-notice" hidden>
+    <p role="alert">{{page.startup_error}}</p>
+    <button class="button" type="button" id="retry-startup">{{page.retry}}</button>
+  </aside>
+  <script type="module">
+    const startup = import("./assets/js/stirling_ranim.js");
+    try {
+      document.modelContext?.waitForToolsUntil?.(startup);
+    } catch (error) {
+      console.warn("WebMCP discovery delay unavailable", error);
+    }
+    try {
+      await startup;
+      const player = document.getElementById("stirling-player");
+      for (const controls of player.querySelectorAll("[data-startup-controls]")) {
+        controls.removeAttribute("inert");
+      }
+      player.removeAttribute("data-opening");
+      globalThis.performance?.mark?.("stirling-interactive");
+    } catch (error) {
+      console.error("Simulation startup failed", error);
+      document.documentElement.dataset.webmcpStatus = "startup-failed";
+      document.getElementById("boot-error").hidden = false;
+      document.getElementById("retry-startup").onclick = () => location.reload();
+    }
+  </script>
 </body>
 </html>

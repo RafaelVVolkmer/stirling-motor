@@ -1,8 +1,7 @@
 //! Candle, ventilation and heat incident on the chamber base.
 use crate::State;
 use crate::parameters::{
-    AMBIENT, AREA, BORE, BURN, CANDLE_FOOT, CANDLE_RADIUS, G, PCI, RADIANT_FRACTION, VENT_RADIUS,
-    VENTS, WAX_DENSITY,
+    AMBIENT, AREA, BORE, CANDLE_FOOT, CANDLE_RADIUS, G, PCI, RADIANT_FRACTION, VENT_RADIUS, VENTS,
 };
 use std::f64::consts::PI;
 pub(super) struct Flame {
@@ -14,7 +13,7 @@ pub(super) struct Flame {
     pub(super) air_flow: f64,
 }
 /// Evaluate oxygen-limited heat release, flame geometry and transfer to the base.
-pub(super) fn flame(s: &State, lit: bool, inlet: f64) -> Flame {
+pub(super) fn flame(s: &State, lit: bool, inlet: f64, params: &crate::PhysicalParameters) -> Flame {
     // Effective inlet speed combines entrainment in still air with the draft
     // of the warm support can. The two equal banks of vents act in series.
     let vent_area = (VENTS as f64) * PI * VENT_RADIUS.powi(2);
@@ -23,13 +22,13 @@ pub(super) fn flame(s: &State, lit: bool, inlet: f64) -> Flame {
     let free_area = vent_area * inlet / (1. + inlet.powi(2)).sqrt();
     let air_flow = 0.62 * free_area * draft * 1.19;
     let burn_rate = if lit {
-        (BURN * ((s.wick - 400.) / 120.).clamp(0., 1.)).min(air_flow * 0.232 / 3.46)
+        (params.burn_rate * ((s.wick - 400.) / 120.).clamp(0., 1.)).min(air_flow * 0.232 / 3.46)
     } else {
         0.
     };
     let flame_w = burn_rate * PCI * 0.97;
-    let wax_height = s.wax.max(0.) / (WAX_DENSITY * PI * CANDLE_RADIUS.powi(2));
-    let free_flame = 0.042 * (burn_rate / BURN).powf(0.4);
+    let wax_height = s.wax.max(0.) / (params.wax_density * PI * CANDLE_RADIUS.powi(2));
+    let free_flame = 0.042 * (burn_rate / params.burn_rate).powf(0.4);
     let distance = -(CANDLE_FOOT + wax_height);
     // Finite circular receiver, effective point-source coupling at the flame centroid.
     let flame_height = free_flame.min(distance.max(0.));

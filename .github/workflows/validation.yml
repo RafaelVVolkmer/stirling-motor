@@ -52,8 +52,18 @@ jobs:
       - id: firefox
         uses: browser-actions/setup-firefox@v1
       - uses: browser-actions/setup-geckodriver@v1
+      - name: Check out the benchmark reference
+        uses: actions/checkout@v4
+        with:
+          ref: b1d4372229cb4df672f2a45493f5cb5ec8d5a1e1
+          path: temp/performance-reference
+          persist-credentials: false
+      - name: Build reference player for same-runner measurements
+        working-directory: temp/performance-reference
+        run: lua5.4 scripts/stirling.lua build
       - run: lua5.4 scripts/stirling.lua browser
         env:
+          STIRLING_BASELINE_SITE: temp/performance-reference/release/dist
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
           FIREFOX_BIN: ${{ steps.firefox.outputs.firefox-path }}
       - name: Install browser auditing tools

@@ -1,6 +1,11 @@
 //! Time samples from the coupled engine. The renderer and plots share this state.
+use crate::History;
 use std::{collections::VecDeque, rc::Rc};
+#[path = "trial.rs"]
+mod trial;
 use stirling_engine::{Engine, Sample, State};
+use trial::Preparation;
+pub use trial::{Calibration, Command, Origin, Parameter, RecordedCommand};
 
 /// Maximum number of observations retained by a running experiment.
 pub const HISTORY_CAPACITY: usize = 3601;
@@ -14,6 +19,9 @@ pub struct Reading {
     pub brake_w: f64,
     pub inlet: f64,
     pub moles: f64,
+    pub lit: bool,
+    /// The operator applied a command at this instant in the recorded history.
+    pub after_command: bool,
 }
 impl Reading {
     /// Capture observables and derivatives from a single physical state.
@@ -27,17 +35,23 @@ impl Reading {
             brake_w: engine.brake_power(),
             inlet: engine.inlet_fraction(),
             moles: engine.charge_mol(),
+            lit: engine.is_lit(),
+            after_command: false,
         }
     }
 }
 
 #[derive(Clone, Debug)]
 pub struct Experiment {
+    origin: Rc<Engine>,
+    preparation: Preparation,
+    calibration: Rc<Calibration>,
+    commands: Rc<Vec<RecordedCommand>>,
     engine: Engine,
     transient_tail: bool,
     pub revision: u64,
     steps_until_sample: u8,
-    history: Rc<VecDeque<Reading>>,
+    history: Rc<History>,
 }
 // A restored or newly prepared run may have the same elapsed time as another.
 /// Issue a new thread-local history revision for render invalidation.
@@ -52,14 +66,20 @@ fn next_revision() -> u64 {
 impl Default for Experiment {
     /// Begin a cold run with its initial reading at time zero.
     fn default() -> Self {
-        Self::from_engine(Engine::default())
+        let mut run = Self::from_engine(Engine::default());
+        run.preparation = Preparation::Cold;
+        run
     }
 }
 impl Experiment {
     /// Initialize the sampling clock and anchor history at the supplied engine state.
     pub fn from_engine(engine: Engine) -> Self {
-        let history = Rc::new(VecDeque::from([Reading::new(&engine)]));
+        let history = Rc::new([Reading::new(&engine)].into_iter().collect());
         Self {
+            origin: Rc::new(engine.clone()),
+            preparation: Preparation::Checkpoint,
+            calibration: Rc::new(Calibration::new(engine.parameters())),
+            commands: Rc::default(),
             engine,
             transient_tail: false,
             history,
@@ -75,6 +95,9 @@ impl Experiment {
     }
     /// Share the current snapshot of the bounded observation history.
     pub fn history(&self) -> Rc<VecDeque<Reading>> {
+        self.history.contiguous().clone()
+    }
+    pub fn history_view(&self) -> Rc<History> {
         self.history.clone()
     }
     /// Return the current shaft angle in degrees.
@@ -83,7 +106,9 @@ impl Experiment {
     }
     /// Begin a run from the reproducible preheated engine state.
     pub fn prepared() -> Self {
-        Self::from_engine(Engine::preheated())
+        let mut run = Self::from_engine(crate::prepared_engine());
+        run.preparation = Preparation::Preheated;
+        run
     }
     /// Sample one step ahead on an independent clone for local trend estimation.
     pub fn following(&self) -> Reading {
@@ -92,35 +117,26 @@ impl Experiment {
         Reading::new(&probe)
     }
     /// Replace the current-time reading after an operator command.
-    fn record(&mut self) {
+    fn record(&mut self, command: Command) {
+        Rc::make_mut(&mut self.commands).push(RecordedCommand {
+            time_s: self.engine.state().elapsed,
+            command,
+        });
         self.transient_tail = false;
         self.revision = next_revision();
-        let r = self.reading();
-        Self::push(&mut self.history, r);
-    }
-    /// Append a distinct simulation time and enforce the rolling history limit.
-    fn push(history: &mut Rc<VecDeque<Reading>>, r: Reading) {
-        let history = Rc::make_mut(history);
-        if history
-            .back()
-            .is_some_and(|s| s.state.elapsed == r.state.elapsed)
-        {
-            history.pop_back();
-        }
-        history.push_back(r);
-        while history.len() > HISTORY_CAPACITY {
-            history.pop_front();
-        }
+        let mut r = self.reading();
+        r.after_command = true;
+        Rc::make_mut(&mut self.history).push(r);
     }
     /// Apply one handle impulse and record the resulting state.
     pub fn kick(&mut self) {
         self.engine.kick();
-        self.record();
+        self.record(Command::Kick);
     }
     /// Set the ignition command and capture its immediate effects.
     pub fn light(&mut self, lit: bool) {
         self.engine.set_lit(lit);
-        self.record();
+        self.record(Command::Light(lit));
     }
     /// Read the load as a fraction of full brake.
     pub fn brake_fraction(&self) -> f64 {
@@ -129,22 +145,53 @@ impl Experiment {
     /// Set the viscous brake and update the current reading.
     pub fn brake(&mut self, level: f64) {
         self.engine.set_load(level);
-        self.record();
+        self.record(Command::Brake(self.engine.brake_fraction()));
     }
     /// Set the inlet aperture and update the current reading.
     pub fn inlet(&mut self, level: f64) {
         self.engine.set_inlet(level);
-        self.record();
+        self.record(Command::Inlet(self.engine.inlet_fraction()));
     }
     /// Advance both the solver and its physical-time sampling clock.
     pub fn advance(&mut self, dt: f64) {
-        self.advance_events(dt, |_, _, _| false);
+        self.advance_sampled(dt, |_, _, _| false);
     }
     /// Observe each accepted physical substep, including the sampling phase.
     pub fn advance_events(
         &mut self,
         dt: f64,
         mut observe: impl FnMut(&Engine, u8, &Rc<VecDeque<Reading>>) -> bool,
+    ) -> bool {
+        self.advance_sampled(dt, |e, phase, history| {
+            observe(e, phase, history.contiguous())
+        })
+    }
+    /// Supply an exact checkpoint on demand when an observer detects a crossing.
+    pub fn advance_with_checkpoints(
+        &mut self,
+        dt: f64,
+        mut observe: impl FnMut(&Engine, &dyn Fn() -> Checkpoint) -> bool,
+    ) -> bool {
+        let journal = (
+            self.preparation,
+            self.origin.clone(),
+            self.calibration.clone(),
+            self.commands.clone(),
+        );
+        self.advance_sampled(dt, |engine, phase, history| {
+            observe(engine, &|| Checkpoint {
+                journal: Some(journal.clone()),
+                engine: engine.at_step_boundary(),
+                history: history.clone(),
+                until_sample: phase,
+                transient: phase != 20,
+            })
+        })
+    }
+    fn advance_sampled(
+        &mut self,
+        dt: f64,
+        mut observe: impl FnMut(&Engine, u8, &Rc<History>) -> bool,
     ) -> bool {
         let before = self.engine.state().elapsed;
         let stopped = self.engine.advance_until(dt, |engine| {
@@ -154,7 +201,7 @@ impl Experiment {
             }
             self.steps_until_sample -= 1;
             if self.steps_until_sample == 0 {
-                Self::push(&mut self.history, Reading::new(engine));
+                Rc::make_mut(&mut self.history).push(Reading::new(engine));
                 self.steps_until_sample = 20;
             }
             observe(engine, self.steps_until_sample, &self.history)
@@ -162,7 +209,7 @@ impl Experiment {
         if self.engine.state().elapsed != before {
             self.revision = next_revision();
             if self.steps_until_sample != 20 {
-                Self::push(&mut self.history, Reading::new(&self.engine));
+                Rc::make_mut(&mut self.history).push(Reading::new(&self.engine));
                 self.transient_tail = true;
             }
         }
@@ -171,6 +218,12 @@ impl Experiment {
     /// Capture the solver, command settings, fractional step and sampled history.
     pub fn checkpoint(&self) -> Checkpoint {
         Checkpoint {
+            journal: Some((
+                self.preparation,
+                self.origin.clone(),
+                self.calibration.clone(),
+                self.commands.clone(),
+            )),
             engine: self.engine.clone(),
             history: self.history.clone(),
             until_sample: self.steps_until_sample,
@@ -179,6 +232,14 @@ impl Experiment {
     }
     /// Resume the saved sampling schedule and publish a fresh revision for observers.
     pub fn restore(&mut self, mark: &Checkpoint) {
+        if let Some((preparation, origin, calibration, commands)) = &mark.journal {
+            self.preparation = *preparation;
+            self.origin = origin.clone();
+            self.calibration = calibration.clone();
+            self.commands = commands.clone();
+        } else {
+            Rc::make_mut(&mut self.commands).retain(|entry| entry.time_s < mark.time());
+        }
         self.engine = mark.engine.clone();
         self.steps_until_sample = mark.until_sample;
         self.transient_tail = mark.transient;
@@ -188,15 +249,22 @@ impl Experiment {
             .back()
             .is_none_or(|r| r.state.elapsed != self.engine.state().elapsed)
         {
-            Self::push(&mut self.history, Reading::new(&self.engine));
+            Rc::make_mut(&mut self.history).push(Reading::new(&self.engine));
         }
         self.revision = next_revision();
     }
 }
+type Journal = (
+    Preparation,
+    Rc<Engine>,
+    Rc<Calibration>,
+    Rc<Vec<RecordedCommand>>,
+);
 #[derive(Clone, Debug)]
 pub struct Checkpoint {
+    journal: Option<Journal>,
     engine: Engine,
-    history: Rc<VecDeque<Reading>>,
+    history: Rc<History>,
     until_sample: u8,
     transient: bool,
 }
@@ -204,8 +272,9 @@ impl Checkpoint {
     /// Capture an exact substep crossing with its pending sampling interval.
     pub fn at_event(engine: &Engine, until_sample: u8, history: &Rc<VecDeque<Reading>>) -> Self {
         Self {
+            journal: None,
             engine: engine.at_step_boundary(),
-            history: history.clone(),
+            history: Rc::new(history.iter().copied().collect()),
             until_sample,
             transient: until_sample != 20,
         }

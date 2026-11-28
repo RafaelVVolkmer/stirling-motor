@@ -1,5 +1,5 @@
 //! Two common-pressure control volumes exchange enthalpy through the regenerator.
-use crate::parameters::{AREA, CP_R, MATRIX_CAPACITY, R};
+use crate::parameters::{AREA, CP_R, R, STEEL_CP};
 use crate::{Sample, State};
 pub(super) struct GasRates {
     pub(super) energy: f64,
@@ -30,7 +30,7 @@ pub(super) fn rates(s: &State, a: &Sample, dvol: f64) -> GasRates {
     // with the resulting outlet enthalpy. UA is estimated per half-bed.
     let cap_estimate = flux.abs() / donor;
     let effectiveness = if cap_estimate > 0. {
-        -(-0.45 / cap_estimate).exp_m1()
+        -(-a.parameters.regenerator_ua / cap_estimate).exp_m1()
     } else {
         1.
     };
@@ -51,7 +51,9 @@ pub(super) fn rates(s: &State, a: &Sample, dvol: f64) -> GasRates {
     GasRates {
         energy: qh + qc + q_first + q_second - a.pressure * dvol,
         hot_moles: mole_flow,
-        matrix: (-reg_hot - from_hot_face - axial_matrix) / (0.5 * MATRIX_CAPACITY),
-        matrix_cold: (-reg_cold - from_cold_face + axial_matrix) / (0.5 * MATRIX_CAPACITY),
+        matrix: (-reg_hot - from_hot_face - axial_matrix)
+            / (0.5 * (a.parameters.wool_mass * STEEL_CP)),
+        matrix_cold: (-reg_cold - from_cold_face + axial_matrix)
+            / (0.5 * (a.parameters.wool_mass * STEEL_CP)),
     }
 }

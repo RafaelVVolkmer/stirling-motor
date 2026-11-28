@@ -1,14 +1,11 @@
 //! Instantaneous gas, combustion and thermal-mechanical balances.
-use crate::parameters::{
-    ATM, COLD_SKIN, CV_R, GAS_FILM_COEFFICIENT, HOT_SKIN, MEMBRANE_AREA, NYLON_DAMPING, NYLON_K,
-    PCI, R,
-};
-use crate::{Engine, Sample, State, combustion, gas, linkage, mechanism, thermal_network, volumes};
+use crate::parameters::{ATM, COLD_SKIN, CV_R, HOT_SKIN, NYLON_DAMPING, NYLON_K, PCI, R};
+use crate::{Engine, Sample, State, combustion, gas, mechanism, thermal_network, volumes};
 impl Engine {
     /// Evaluate the common gas pressure, the two cell temperatures and the actuator forces.
     pub(crate) fn sample_at(&self, s: &State) -> Sample {
-        let link = linkage(s.angle);
-        let (vh, vc) = volumes(&link, s.wool);
+        let link = self.params.linkage(s.angle);
+        let (vh, vc) = volumes(&link, s.wool, &self.params);
         let pressure = s.energy / (CV_R * (vh + vc));
         let gas_hot = pressure * vh / (s.hot_moles * R);
         let gas_cold = pressure * vc / ((self.moles - s.hot_moles) * R);
@@ -18,9 +15,10 @@ impl Engine {
         } else {
             0.
         };
-        let flame = combustion::flame(s, self.lit, self.inlet);
-        let torque = (pressure - ATM) * MEMBRANE_AREA * link.dy;
+        let flame = combustion::flame(s, self.lit, self.inlet, &self.params);
+        let torque = (pressure - ATM) * self.params.membrane_area() * link.dy;
         Sample {
+            parameters: self.params,
             link,
             pressure,
             gas_hot,
@@ -36,8 +34,8 @@ impl Engine {
             air_flow: flame.air_flow,
             torque,
             gas_wall_w: [
-                GAS_FILM_COEFFICIENT * HOT_SKIN * (s.hot_wall - gas_hot),
-                GAS_FILM_COEFFICIENT * COLD_SKIN * (s.cold_wall - gas_cold),
+                self.params.gas_film * HOT_SKIN * (s.hot_wall - gas_hot),
+                self.params.gas_film * COLD_SKIN * (s.cold_wall - gas_cold),
             ],
         }
     }
@@ -49,12 +47,18 @@ impl Engine {
 
     /// Evaluate the coupled balances using an observation at this same time level.
     pub(crate) fn rates_at(&self, s: &State, a: Sample) -> State {
+        self.rates_on_branch(s, a, s.omega)
+    }
+
+    pub(crate) fn rates_on_branch(&self, s: &State, a: Sample, slip: f64) -> State {
         let l = a.link;
-        let dvol = MEMBRANE_AREA * l.dy * s.omega;
+        let dvol = self.params.membrane_area() * l.dy * s.omega;
         let gas = gas::rates(s, &a, dvol);
         let temperatures = thermal_network::rates(s, &a);
-        let (shaft_acceleration, wool_acceleration) = mechanism::accelerations(s, &a, self.load);
+        let (shaft_acceleration, wool_acceleration) =
+            mechanism::accelerations(s, &a, self.load, slip);
         State {
+            transfers: crate::Transfers::rates(s, &a, temperatures.rejected),
             angle: s.omega,
             omega: shaft_acceleration,
             wool: s.wool_v,

@@ -180,6 +180,7 @@ stirling_task(
          sys.SYSTEM_mkdir(assert(dest:match("^(.*)/")))
          assert(sys.uv.fs_copyfile(path, dest))
       end
+      require("scripts.fuzz").FUZZ_seed(working .. "/corpus/engine")
       sys.SYSTEM_evidence("fuzz.txt", {
          "cargo",
          "+nightly-2026-11-09",
