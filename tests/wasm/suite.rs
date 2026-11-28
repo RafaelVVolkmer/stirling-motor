@@ -29,7 +29,7 @@ pub fn verify() {
             visited += 1;
         }
     }
-    assert_eq!(visited, 63);
+    assert_eq!(visited, 74);
     for (i, angle) in [
         0., 45., 90., 120., 150., 180., 210., 240., 270., 300., 330., 360.,
     ]

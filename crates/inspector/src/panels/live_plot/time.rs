@@ -28,7 +28,7 @@ struct Point {
 pub(super) fn path(
     plot: &Plot,
     data: &History,
-    key: &str,
+    q: &stirling_experiment::quantities::Quantity,
     value: impl Fn(&Reading) -> Option<f64>,
 ) -> String {
     let mut points = data
@@ -39,7 +39,7 @@ pub(super) fn path(
             Some(Point {
                 time,
                 value: value(reading)?,
-                sector: sector(key, reading.state.rotation),
+                sector: sector(q.key, reading.state.rotation),
                 band: if data.len() <= 4 * TIME_BANDS {
                     i
                 } else {
@@ -84,7 +84,11 @@ pub(super) fn path(
         for p in [first, extrema[0], extrema[1], last] {
             if previous_time != Some(p.time) {
                 let (x, y) = plot.position(p.time, p.value);
-                write!(path, "{command} {x:.2} {y:.2} ").unwrap();
+                if q.per_lap() && command == 'L' {
+                    write!(path, "H {x:.2} V {y:.2} ").unwrap();
+                } else {
+                    write!(path, "{command} {x:.2} {y:.2} ").unwrap();
+                }
                 previous_time = Some(p.time);
                 command = 'L';
             }
@@ -128,7 +132,7 @@ mod tests {
             },
         };
         let q = quantities::get(key).unwrap();
-        path(&plot, &data.iter().copied().collect(), key, |r| q.value(r))
+        path(&plot, &data.iter().copied().collect(), q, |r| q.value(r))
     }
 
     #[test]

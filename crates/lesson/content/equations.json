@@ -230,6 +230,13 @@
           "expression": "$power = $force × $velocity",
           "effect": "relation.piston.power.effect",
           "explanation": "relation.piston.power.explain"
+        },
+        {
+          "result": "face_force",
+          "title": "relation.thermo.face_force.title",
+          "expression": "$face_force = $pressure · $area",
+          "effect": "relation.thermo.face_force.effect",
+          "explanation": "relation.thermo.face_force.explain"
         }
       ]
     },
@@ -310,6 +317,41 @@
           "expression": "$efficiency = 100 × $brake_work / $fuel_energy",
           "effect": "relation.gas.efficiency.effect",
           "explanation": "relation.gas.efficiency.explain"
+        },
+        {
+          "result": "pressure_volume",
+          "title": "relation.thermo.pressure_volume.title",
+          "expression": "$pressure · $volume = $moles · $gas_r · $mean_gas",
+          "effect": "relation.thermo.pressure_volume.effect",
+          "explanation": "relation.thermo.pressure_volume.explain"
+        },
+        {
+          "result": "delta_energy",
+          "title": "relation.thermo.delta_energy.title",
+          "expression": "$delta_energy = $net_heat − $interval_work",
+          "effect": "relation.thermo.delta_energy.effect",
+          "explanation": "relation.thermo.delta_energy.explain"
+        },
+        {
+          "result": "lap_work",
+          "title": "relation.thermo.lap_work.title",
+          "expression": "$lap_work = $lap_hot − $lap_cold − $lap_storage",
+          "effect": "relation.thermo.lap_work.effect",
+          "explanation": "relation.thermo.lap_work.explain"
+        },
+        {
+          "result": "lap_efficiency",
+          "title": "relation.thermo.lap_efficiency.title",
+          "expression": "$lap_efficiency = $lap_work / $lap_hot",
+          "effect": "relation.thermo.lap_efficiency.effect",
+          "explanation": "relation.thermo.lap_efficiency.explain"
+        },
+        {
+          "result": "carnot",
+          "title": "relation.thermo.carnot.title",
+          "expression": "$carnot = 1 − $cold_wall / $hot_wall",
+          "effect": "relation.thermo.carnot.effect",
+          "explanation": "relation.thermo.carnot.explain"
         }
       ]
     },
@@ -350,6 +392,20 @@
           "expression": "$hot_net = $hot_capacity × $hot_rate",
           "effect": "relation.chamber.hot_net.effect",
           "explanation": "relation.chamber.hot_net.explain"
+        },
+        {
+          "result": "pressure_volume",
+          "title": "relation.thermo.pressure_volume.title",
+          "expression": "$pressure · $volume = $moles · $gas_r · $mean_gas",
+          "effect": "relation.thermo.pressure_volume.effect",
+          "explanation": "relation.thermo.pressure_volume.explain"
+        },
+        {
+          "result": "lap_work",
+          "title": "relation.thermo.lap_work.title",
+          "expression": "$lap_work = $lap_hot − $lap_cold − $lap_storage",
+          "effect": "relation.thermo.lap_work.effect",
+          "explanation": "relation.thermo.lap_work.explain"
         }
       ]
     },
@@ -383,6 +439,13 @@
           "expression": "$water_rate = $bath_power / $bath_cap",
           "effect": "relation.cold.water_rate.effect",
           "explanation": "relation.cold.water_rate.explain"
+        },
+        {
+          "result": "carnot",
+          "title": "relation.thermo.carnot.title",
+          "expression": "$carnot = 1 − $cold_wall / $hot_wall",
+          "effect": "relation.thermo.carnot.effect",
+          "explanation": "relation.thermo.carnot.explain"
         }
       ]
     },
@@ -416,6 +479,20 @@
           "expression": "$hot_net = $hot_capacity × $hot_rate",
           "effect": "relation.hot.hot_net.effect",
           "explanation": "relation.chamber.hot_net.explain"
+        },
+        {
+          "result": "lap_efficiency",
+          "title": "relation.thermo.lap_efficiency.title",
+          "expression": "$lap_efficiency = $lap_work / $lap_hot",
+          "effect": "relation.thermo.lap_efficiency.effect",
+          "explanation": "relation.thermo.lap_efficiency.explain"
+        },
+        {
+          "result": "carnot",
+          "title": "relation.thermo.carnot.title",
+          "expression": "$carnot = 1 − $cold_wall / $hot_wall",
+          "effect": "relation.thermo.carnot.effect",
+          "explanation": "relation.thermo.carnot.explain"
         }
       ]
     },

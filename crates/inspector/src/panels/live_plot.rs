@@ -5,49 +5,19 @@ use stirling_experiment::{Reading, quantities::Quantity};
 // Keep the last complete lap and the current trace in view. A reversal at the
 // zero mark must not accidentally discard the preceding pressure–volume path.
 fn pv_window(data: &History) -> (usize, Option<f64>) {
-    use std::f64::consts::{PI, TAU};
-    let mut latest = None;
+    let last_work = data.back().and_then(Reading::last_lap_work);
+    let mut last_direction = None;
     for i in (1..data.len()).rev() {
-        let a = &data[i - 1];
-        let b = &data[i];
-        let delta = b.state.angle - a.state.angle;
-        if delta.abs() <= PI {
-            continue;
-        }
-        let forward = delta < 0.;
-        let span = if forward { delta + TAU } else { delta - TAU };
-        let offset = if forward {
-            TAU - a.state.angle
-        } else {
-            -a.state.angle
-        };
-        if span == 0. {
-            continue;
-        }
-        let t = offset / span;
-        // Interpolate accumulated work at the same shaft orientation on each
-        // lap. Endpoint slopes are the boundary-work identity dW/dθ = p dV/dθ.
-        let slope = |r: &Reading| {
-            r.sample.pressure * r.sample.parameters.membrane_area() * r.sample.link.dy
-        };
-        let work = a.state.work_j
-            + t * t * (3. - 2. * t) * (b.state.work_j - a.state.work_j)
-            + span * t * (1. - t) * ((1. - t) * slope(a) - t * slope(b));
-        if let Some((direction, end)) = latest {
-            if direction == forward {
-                return (i - 1, Some(end - work));
+        let delta = data[i].state.angle - data[i - 1].state.angle;
+        if delta.abs() > std::f64::consts::PI {
+            let forward = delta < 0.;
+            if let Some(previous) = last_direction {
+                return (if previous == forward { i - 1 } else { 0 }, last_work);
             }
-            return (0, None);
+            last_direction = Some(forward);
         }
-        latest = Some((forward, work));
     }
-    if let (Some((true, work)), Some(first)) = (latest, data.front())
-        && first.state.angle == 0.
-        && first.state.rotation == 0.
-    {
-        return (0, Some(work - first.state.work_j));
-    }
-    (0, None)
+    (0, last_work)
 }
 #[derive(Clone, Copy)]
 struct Scale {
@@ -305,7 +275,25 @@ pub(super) fn draw(out: &mut String, top: f64, req: &RenderRequest, q: &Quantity
         y: Scale::from_values(data.iter().filter_map(value), 0.05),
     };
     plot.axes(out, size * 0.92, tr("chart.time"));
-    let path = time::path(&plot, data, q.key, value);
+    let path = time::path(&plot, data, q, value);
+    if q.per_lap() && current.is_none() {
+        let tip = if q.key == "lap_efficiency" && r.last_lap_work().is_some() {
+            "chart.no_hot_input"
+        } else {
+            "chart.complete_turn"
+        };
+        let rows = wrap(tr(tip), (bounds.w / (size * 0.58)) as usize);
+        for (i, row) in rows.iter().enumerate() {
+            centered(
+                out,
+                bounds.x + bounds.w / 2.,
+                bounds.y + bounds.h / 2. + i as f64 * size * 1.25,
+                size,
+                MUTED,
+                row,
+            );
+        }
+    }
     let (x, y) = plot.position(r.state.elapsed, current.unwrap_or(plot.y.min));
     write!(out,"<path d='{path}' stroke='{TEAL}' fill='none' stroke-width='2.2'/><circle data-live-marker='current' data-value='{}' cx='{x:.2}' cy='{y:.2}' r='3' fill='{TEAL}' display='{}'/>",current.map(|v|v.to_string()).unwrap_or_default(),if current.is_some(){"inline"}else{"none"}).unwrap();
     write!(out,"<rect data-probe='{}' role='slider' tabindex='0' aria-label='{}' aria-valuemin='0' aria-valuemax='{}' aria-valuenow='{}' aria-valuetext='{}' data-x-min='{}' data-x-max='{}' data-y-min='{}' data-y-max='{}' x='{}' y='{}' width='{}' height='{}' fill='transparent'/>",q.key,esc(&message("chart.explore",&[label])),data.len()-1,data.len()-1,esc(&summary),plot.x.min,plot.x.max,plot.y.min,plot.y.max,bounds.x,bounds.y,bounds.w,bounds.h).unwrap();

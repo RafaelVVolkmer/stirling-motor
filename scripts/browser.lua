@@ -485,15 +485,19 @@ local function browser_scenario(d, url, index, download)
             d:WEBDRIVER_has("#physics-panel[data-formula-view='" .. i .. "']")
             assert(
                d:WEBDRIVER_count("#scene-panel [data-experiment-chart]") == 1
-                  and d:WEBDRIVER_count("#scene-panel [data-cycle-chart]")
-                     == 1
+                  and d:WEBDRIVER_count("#scene-panel [data-cycle-chart]") == 1
+                  and d:WEBDRIVER_attr(
+                        "[data-experiment-chart]",
+                        "data-quantity"
+                     )
+                     == component.relations[i + 1].result
             )
             browser_activate(d, "#inspector-back")
             d:WEBDRIVER_has("#physics-panel[data-formula-view=list]")
             count = count + 1
          end
       end
-      assert(count == 63)
+      assert(count == 74)
    end
    d:WEBDRIVER_click("#settings-toggle")
    d:WEBDRIVER_click("#reset")
@@ -969,6 +973,14 @@ local function browser_stability(d, url, download)
       d:WEBDRIVER_has("#theory-dialog details[open]")
       browser_activate(d, "#theory-dialog form button")
       d:WEBDRIVER_has("#theory-toggle:focus")
+      browser_activate(d, "#theory-toggle")
+      browser_activate(d, "#theory-dialog button[value='piston/face_force']")
+      d:WEBDRIVER_has("#theory-dialog:not([open])")
+      d:WEBDRIVER_has(
+         "#physics-panel[data-selected=piston] [data-quantity=face_force]"
+      )
+      d:WEBDRIVER_has("#scene-panel [data-disclosure]:focus")
+      d:WEBDRIVER_click("#chapter-count")
       for _, stage in ipairs({ 10, 3, 0 }) do
          d:WEBDRIVER_click("#stage-" .. stage)
          d:WEBDRIVER_has("#stage-" .. stage .. "[aria-current=step]")

@@ -147,6 +147,9 @@ struct Trial {
     commands: Vec<RecordedCommand>,
     coordinate_units: BTreeMap<String, String>,
     readings: Vec<Observation>,
+    // A bounded history may begin partway through a lap, after its anchor was evicted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    first_cycle: Option<CycleMeter>,
     energy_j: Value,
 }
 fn units() -> BTreeMap<String, String> {
@@ -208,7 +211,7 @@ impl Experiment {
         };
         self.replay_from(initial, times)
     }
-    fn replay_from(&self, mut engine: Engine, times: &[f64]) -> Result<Vec<Reading>, String> {
+    fn replay_from(&self, engine: Engine, times: &[f64]) -> Result<Vec<Reading>, String> {
         use stirling_engine::STEP;
         let mut commands = self.commands.iter().peekable();
         let origin = engine.state().elapsed;
@@ -218,7 +221,8 @@ impl Experiment {
         let mut previous_time = 0.;
         let mut current_tick = 0;
         let mut result = Vec::with_capacity(times.len());
-        let mut advance_to = |engine: &mut Engine, target_tick: u64| {
+        let mut replay = Self::from_engine(engine);
+        let mut advance_to = |engine: &mut Experiment, target_tick: u64| {
             let ticks = target_tick - current_tick;
             for _ in 0..ticks / ticks_per_second {
                 engine.advance(1.);
@@ -232,11 +236,12 @@ impl Experiment {
             }
             let target_tick = tick(time).min(tick(end));
             while let Some(entry) = commands.next_if(|entry| tick(entry.time_s) <= target_tick) {
-                advance_to(&mut engine, tick(entry.time_s));
-                entry.command.apply(&mut engine);
+                advance_to(&mut replay, tick(entry.time_s));
+                entry.command.apply(&mut replay.engine);
+                replay.record(entry.command);
             }
-            advance_to(&mut engine, target_tick);
-            result.push(Reading::new(&engine));
+            advance_to(&mut replay, target_tick);
+            result.push(replay.reading());
             previous_time = time;
         }
         Ok(result)
@@ -287,6 +292,11 @@ impl Experiment {
             transient_tail: self.transient_tail,
             commands: (*self.commands).clone(),
             coordinate_units: units(),
+            first_cycle: self
+                .history
+                .front()
+                .filter(|r| r.state.elapsed > self.origin.state().elapsed)
+                .map(|r| r.cycle),
             readings: self
                 .history
                 .iter()
@@ -314,18 +324,26 @@ impl Experiment {
     pub fn trial_for_comparison(input: &str) -> Result<Self, String> {
         let file: Trial = serde_json::from_str(input).map_err(|e| e.to_string())?;
         let same_build = file.build == env!("TRIAL_BUILD");
+        let seed = file.first_cycle;
         let run = Self::load_trial(file)?;
         if same_build {
-            run.verify_recipe()?;
+            run.verify_recipe(seed)?;
         }
         Ok(run)
     }
     /// Reproduce the recorded states with the current solver, including trials from another build.
     pub fn verify_trial(input: &str) -> Result<(), String> {
         let file: Trial = serde_json::from_str(input).map_err(|e| e.to_string())?;
-        Self::load_trial(file)?.verify_recipe()
+        let seed = file.first_cycle;
+        Self::load_trial(file)?.verify_recipe(seed)
     }
-    fn verify_recipe(&self) -> Result<(), String> {
+    fn verify_recipe(&self, seed: Option<CycleMeter>) -> Result<(), String> {
+        if let Some(seed) = seed {
+            let first = self.history.front().unwrap();
+            if self.replay_at(&[first.state.elapsed])?[0].cycle != seed {
+                return Err("Command replay differs from the initial cycle measurement".into());
+            }
+        }
         let mut engine = self.origin.at_step_boundary();
         let mut phase = 20;
         // File timestamps come from accepted solver steps. Decimal measurement
@@ -427,7 +445,13 @@ impl Experiment {
                     ..file.checkpoint
                 },
             )?;
-            let mut r = Reading::new(&frame);
+            let mut r = Reading::new(&frame, origin.state(), history.back());
+            if history.is_empty()
+                && time > from
+                && let Some(seed) = file.first_cycle
+            {
+                r.cycle = seed;
+            }
             r.after_command = entry.after_command;
             history.push_back(r);
         }

@@ -50,6 +50,7 @@
 .theory-sections summary { padding: 10px 4px; cursor: pointer; }
 .theory-sections summary:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
 .theory-sections var { color: var(--link); font-style: normal; }
+.theory-sections .button { color: var(--link); }
 .theory-sections p { margin: 0 4px 12px; }
 #event-status { position: absolute; bottom: 100%; z-index: 4; margin: 4px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
 .settings select { max-width: 70%; }

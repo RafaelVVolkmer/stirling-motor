@@ -429,7 +429,7 @@ where
     };
     attr(&host, "class", "page")?;
     if host
-        .query_selector("#lesson-panel[data-shell='5']")?
+        .query_selector("#lesson-panel[data-shell='6']")?
         .is_none()
     {
         // A cached Pages document can load the current module through its
@@ -439,7 +439,7 @@ where
         {
             let link = document.create_element("link")?;
             attr(&link, "rel", "stylesheet")?;
-            attr(&link, "href", "./assets/css/player.css?shell=5")?;
+            attr(&link, "href", "./assets/css/player.css?shell=6")?;
             head.append_child(&link)?;
         }
         host.set_inner_html(SHELL);
@@ -579,18 +579,27 @@ where
         ("diagram-toggle", "diagram-dialog"),
         ("theory-toggle", "theory-dialog"),
     ] {
-        let doc = document.clone();
+        let dialog = el(&document, modal)?.dyn_into::<web_sys::HtmlDialogElement>()?;
+        let open = dialog.clone();
         on(&el(&document, toggle)?, "click", move |event| {
             event.stop_propagation();
-            if let Ok(dialog) = el(&doc, modal).and_then(|e| {
-                e.dyn_into::<web_sys::HtmlDialogElement>()
-                    .map_err(Into::into)
-            }) {
-                let _ = dialog.show_modal();
-            }
+            open.set_return_value("");
+            let _ = open.show_modal();
         })?;
         let doc = document.clone();
-        on(&el(&document, modal)?, "close", move |_| {
+        let handle = UiHandle {
+            runtime: runtime.clone(),
+        };
+        let closed = dialog.clone();
+        on(&dialog, "close", move |_| {
+            if modal == "theory-dialog"
+                && let Some((group, quantity)) = closed.return_value().split_once('/')
+            {
+                if let Err(error) = handle.open_guide_chart(group, quantity) {
+                    handle.runtime.borrow_mut().report_error(error);
+                }
+                return;
+            }
             if let Some(button) = doc
                 .get_element_by_id(toggle)
                 .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())

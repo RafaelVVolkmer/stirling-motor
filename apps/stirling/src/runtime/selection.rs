@@ -15,4 +15,19 @@ impl UiHandle {
         rt.invalidate();
         rt.render()
     }
+
+    pub(super) fn open_guide_chart(&self, group: &str, quantity: &str) -> Result<(), JsValue> {
+        let index = crate::catalog::catalog()
+            .parts
+            .get(group)
+            .and_then(|part| part.relations.iter().position(|r| r.result.key == quantity))
+            .ok_or("Unknown guide equation")?;
+        let doc = self.runtime.borrow().document.clone();
+        close_menu(&doc, "cycle-menu", "cycle-toggle");
+        self.select_equation(group, index)?;
+        if let Some(card) = doc.query_selector("#scene-panel [data-disclosure]")? {
+            card.dyn_into::<web_sys::SvgElement>()?.focus()?;
+        }
+        Ok(())
+    }
 }

@@ -1,5 +1,5 @@
 //! Time samples from the coupled engine. The renderer and plots share this state.
-use crate::History;
+use crate::{History, cycle_meter::CycleMeter};
 use std::{collections::VecDeque, rc::Rc};
 #[path = "trial.rs"]
 mod trial;
@@ -13,6 +13,9 @@ pub const HISTORY_CAPACITY: usize = 3601;
 #[derive(Clone, Copy, Debug)]
 pub struct Reading {
     pub state: State,
+    pub(crate) delta_energy: f64,
+    pub(crate) interval_work: f64,
+    pub(crate) cycle: CycleMeter,
     pub sample: Sample,
     pub rates: State,
     pub brake_coefficient: f64,
@@ -24,16 +27,25 @@ pub struct Reading {
     pub after_command: bool,
 }
 impl Reading {
+    /// Boundary work of the most recently completed mechanical turn, in joules.
+    pub fn last_lap_work(&self) -> Option<f64> {
+        self.cycle.last.map(|lap| lap.work)
+    }
+
     /// Liquid temperature in kelvin when the jacket contains water.
     pub fn water_temperature(&self) -> Option<f64> {
         self.sample.water_present.then_some(self.state.water)
     }
 
     /// Capture observables and derivatives from a single physical state.
-    fn new(engine: &Engine) -> Self {
+    fn new(engine: &Engine, origin: &State, previous: Option<&Reading>) -> Self {
         let (sample, rates) = engine.sample_and_rates();
-        Self {
-            state: *engine.state(),
+        let state = *engine.state();
+        let mut reading = Self {
+            state,
+            delta_energy: state.energy - origin.energy,
+            interval_work: state.work_j - origin.work_j,
+            cycle: CycleMeter::default(),
             sample,
             rates,
             brake_coefficient: engine.brake_coefficient(),
@@ -42,7 +54,12 @@ impl Reading {
             moles: engine.charge_mol(),
             lit: engine.is_lit(),
             after_command: false,
-        }
+        };
+        reading.cycle = previous.map_or_else(
+            || CycleMeter::start(&reading),
+            |last| last.cycle.observe(last, &reading),
+        );
+        reading
     }
 }
 
@@ -79,7 +96,11 @@ impl Default for Experiment {
 impl Experiment {
     /// Initialize the sampling clock and anchor history at the supplied engine state.
     pub fn from_engine(engine: Engine) -> Self {
-        let history = Rc::new([Reading::new(&engine)].into_iter().collect());
+        let history = Rc::new(
+            [Reading::new(&engine, engine.state(), None)]
+                .into_iter()
+                .collect(),
+        );
         Self {
             origin: Rc::new(engine.clone()),
             preparation: Preparation::Checkpoint,
@@ -96,7 +117,7 @@ impl Experiment {
 impl Experiment {
     /// Return the live state and its instantaneous observables.
     pub fn reading(&self) -> Reading {
-        Reading::new(&self.engine)
+        Reading::new(&self.engine, self.origin.state(), self.history.back())
     }
     /// Share the current snapshot of the bounded observation history.
     pub fn history(&self) -> Rc<VecDeque<Reading>> {
@@ -117,9 +138,9 @@ impl Experiment {
     }
     /// Sample one step ahead on an independent clone for local trend estimation.
     pub fn following(&self) -> Reading {
-        let mut probe = self.engine.clone();
+        let mut probe = self.clone();
         probe.advance(stirling_engine::STEP);
-        Reading::new(&probe)
+        probe.reading()
     }
     /// Replace the current-time reading after an operator command.
     fn record(&mut self, command: Command) {
@@ -211,7 +232,8 @@ impl Experiment {
             }
             self.steps_until_sample -= 1;
             if self.steps_until_sample == 0 {
-                Rc::make_mut(&mut self.history).push(Reading::new(engine));
+                let r = Reading::new(engine, self.origin.state(), self.history.back());
+                Rc::make_mut(&mut self.history).push(r);
                 self.steps_until_sample = 20;
             }
             observe(engine, self.steps_until_sample, &self.history)
@@ -219,7 +241,8 @@ impl Experiment {
         if self.engine.state().elapsed != before {
             self.revision = next_revision();
             if self.steps_until_sample != 20 {
-                Rc::make_mut(&mut self.history).push(Reading::new(&self.engine));
+                let r = self.reading();
+                Rc::make_mut(&mut self.history).push(r);
                 self.transient_tail = true;
             }
         }
@@ -259,7 +282,8 @@ impl Experiment {
             .back()
             .is_none_or(|r| r.state.elapsed != self.engine.state().elapsed)
         {
-            Rc::make_mut(&mut self.history).push(Reading::new(&self.engine));
+            let r = self.reading();
+            Rc::make_mut(&mut self.history).push(r);
         }
         self.revision = next_revision();
     }

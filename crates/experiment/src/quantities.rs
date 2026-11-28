@@ -12,6 +12,14 @@ pub struct Quantity {
     evaluate: fn(&Reading) -> f64,
 }
 impl Quantity {
+    /// A completed-turn measurement held until the next turn.
+    pub fn per_lap(&self) -> bool {
+        matches!(
+            self.key,
+            "lap_work" | "lap_efficiency" | "lap_hot" | "lap_cold" | "lap_storage"
+        )
+    }
+
     pub fn value(&self, r: &Reading) -> Option<f64> {
         let value = (self.evaluate)(r);
         value.is_finite().then_some(value)
@@ -302,6 +310,46 @@ quantities![
         .sample
         .parameters
         .axle_height()),
+    ("face_force", "F", "N", |r| r.sample.pressure
+        * r.sample.parameters.membrane_area()),
+    ("pressure_volume", "pV", "J", |r| r.sample.pressure
+        * (r.sample.vh + r.sample.vc)),
+    ("mean_gas", "T", "K", |r| (r.state.hot_moles
+        * r.sample.gas_hot
+        + (r.moles - r.state.hot_moles) * r.sample.gas_cold)
+        / r.moles),
+    ("delta_energy", "ΔU", "J", |r| r.delta_energy),
+    ("interval_work", "W", "J", |r| r.interval_work),
+    ("net_heat", "Q", "J", |r| r.delta_energy + r.interval_work),
+    ("lap_work", "W", "J", |r| r
+        .last_lap_work()
+        .unwrap_or(f64::NAN)),
+    ("lap_hot", "Qq", "J", |r| r
+        .cycle
+        .last
+        .map_or(f64::NAN, |lap| lap.hot)),
+    ("lap_cold", "Qf", "J", |r| r
+        .cycle
+        .last
+        .map_or(f64::NAN, |lap| lap.hot
+            - lap.work
+            - lap.storage_change)),
+    ("lap_efficiency", "η", "1", |r| r
+        .cycle
+        .last
+        .filter(|lap| lap.hot > 0.)
+        .map_or(f64::NAN, |lap| lap.work / lap.hot)),
+    ("carnot", "ηᵢ", "1", |r| {
+        if r.state.hot_wall >= r.state.cold_wall {
+            1. - r.state.cold_wall / r.state.hot_wall
+        } else {
+            f64::NAN
+        }
+    }),
+    ("lap_storage", "ΔE", "J", |r| r
+        .cycle
+        .last
+        .map_or(f64::NAN, |lap| lap.storage_change)),
 ];
 pub fn get(key: &str) -> Option<&'static Quantity> {
     ALL.iter().find(|q| q.key == key)

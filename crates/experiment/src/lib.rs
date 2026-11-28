@@ -1,5 +1,6 @@
 //! Experiment commands, physical observations, replay, and tabular export.
 mod checkpoint_format;
+mod cycle_meter;
 mod experiment;
 /// The nominal warm-up is fully determined by the solver and regenerated with it.
 fn prepared_engine() -> stirling_engine::Engine {

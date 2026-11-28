@@ -2920,4 +2920,169 @@
     <en>With reservoirs at 300 K and 400 K, the limit is 25%. If the cold reservoir warms to 320 K while the hot one stays at 400 K, the limit falls to 20%. Try removing the water in the simulator and watch the rotation. Actual efficiency also depends on losses and on heat transfer throughout the cycle.</en>
     <es>Con focos a 300 K y 400 K, el límite es del 25%. Si el foco frío se calienta hasta 320 K y el caliente permanece a 400 K, baja al 20%. Prueba a retirar el agua en el simulador y observa la rotación. La eficiencia real también depende de las pérdidas y de los intercambios de calor durante el ciclo.</es>
   </message>
+  <message id="quantity.face_force">
+    <pt>Força do gás na face interna</pt>
+    <en>Gas force on the inner face</en>
+    <es>Fuerza del gas en la cara interna</es>
+  </message>
+  <message id="quantity.pressure_volume">
+    <pt>Produto pressão–volume</pt>
+    <en>Pressure–volume product</en>
+    <es>Producto presión–volumen</es>
+  </message>
+  <message id="quantity.mean_gas">
+    <pt>Temperatura média molar do ar</pt>
+    <en>Mole-weighted air temperature</en>
+    <es>Temperatura media molar del aire</es>
+  </message>
+  <message id="quantity.delta_energy">
+    <pt>Variação de energia interna</pt>
+    <en>Internal energy change</en>
+    <es>Variación de energía interna</es>
+  </message>
+  <message id="quantity.net_heat">
+    <pt>Calor líquido recebido pelo gás</pt>
+    <en>Net heat into the gas</en>
+    <es>Calor neto recibido por el gas</es>
+  </message>
+  <message id="quantity.interval_work">
+    <pt>Trabalho do gás desde o início</pt>
+    <en>Gas work since the start</en>
+    <es>Trabajo del gas desde el inicio</es>
+  </message>
+  <message id="quantity.lap_work">
+    <pt>Trabalho da última volta</pt>
+    <en>Work over the last turn</en>
+    <es>Trabajo de la última vuelta</es>
+  </message>
+  <message id="quantity.lap_hot">
+    <pt>Calor líquido da parede quente por volta</pt>
+    <en>Net heat from the hot wall per turn</en>
+    <es>Calor neto de la pared caliente por vuelta</es>
+  </message>
+  <message id="quantity.lap_cold">
+    <pt>Calor líquido cedido à parede fria por volta</pt>
+    <en>Net heat delivered to the cold wall per turn</en>
+    <es>Calor neto cedido a la pared fría por vuelta</es>
+  </message>
+  <message id="quantity.lap_efficiency">
+    <pt>Rendimento térmico por volta</pt>
+    <en>Thermal efficiency per turn</en>
+    <es>Rendimiento térmico por vuelta</es>
+  </message>
+  <message id="quantity.carnot">
+    <pt>Limite ideal de Carnot</pt>
+    <en>Ideal Carnot limit</en>
+    <es>Límite ideal de Carnot</es>
+  </message>
+  <message id="chart.complete_turn">
+    <pt>Complete uma volta para obter a primeira medida.</pt>
+    <en>Complete one turn for the first measurement.</en>
+    <es>Completa una vuelta para obtener la primera medida.</es>
+  </message>
+  <message id="chart.no_hot_input">
+    <pt>A fonte quente precisa fornecer calor nesta volta.</pt>
+    <en>The hot source must supply heat over this turn.</en>
+    <es>La fuente caliente debe aportar calor en esta vuelta.</es>
+  </message>
+  <message id="relation.thermo.face_force.title">
+    <pt>Força sobre uma face</pt>
+    <en>Force on one face</en>
+    <es>Fuerza sobre una cara</es>
+  </message>
+  <message id="relation.thermo.face_force.effect">
+    <pt>A pressão absoluta do gás atua sobre a área efetiva da membrana.</pt>
+    <en>Absolute gas pressure acts on the effective diaphragm area.</en>
+    <es>La presión absoluta del gas actúa sobre el área efectiva de la membrana.</es>
+  </message>
+  <message id="relation.thermo.face_force.explain">
+    <pt>O gráfico mostra a força que o gás exerce na face interna. Com a mesma área, dobrar a pressão dobra essa força. A atmosfera também pressiona a face externa. Para obter a força de pressão transmitida à biela, use a diferença entre a pressão interna e a atmosférica.</pt>
+    <en>The graph shows the force exerted by the gas on the inner face. At fixed area, doubling the pressure doubles this force. The atmosphere also presses on the outer face. Use the difference between internal and atmospheric pressure to find the pressure force transmitted to the rod.</en>
+    <es>El gráfico muestra la fuerza que el gas ejerce en la cara interna. A igual área, duplicar la presión duplica esa fuerza. La atmósfera también presiona la cara externa. Usa la diferencia entre la presión interna y la atmosférica para obtener la fuerza de presión transmitida a la biela.</es>
+  </message>
+  <message id="relation.thermo.pressure_volume.title">
+    <pt>Equação de Clapeyron</pt>
+    <en>Ideal gas law</en>
+    <es>Ecuación de Clapeyron</es>
+  </message>
+  <message id="relation.thermo.pressure_volume.effect">
+    <pt>O produto pV acompanha a temperatura absoluta média da carga de ar.</pt>
+    <en>The product pV follows the mean absolute temperature of the air charge.</en>
+    <es>El producto pV sigue la temperatura absoluta media de la carga de aire.</es>
+  </message>
+  <message id="relation.thermo.pressure_volume.explain">
+    <pt>A curva mostra pressão absoluta vezes volume total. As duas regiões têm a mesma pressão e temperaturas diferentes. Para aplicar a equação à carga inteira, cada temperatura recebe um peso proporcional à quantidade de gás naquela região. Com n fixo, pV aumenta quando essa média sobe. O trabalho de uma volta é a área orientada do laço no gráfico p–V ao lado.</pt>
+    <en>The curve shows absolute pressure times total volume. The two regions share a pressure and have different temperatures. To apply the law to the whole charge, weight each temperature by the amount of gas in its region. With fixed n, pV rises as the mean warms. Work per turn is the signed area enclosed on the adjacent p–V plot.</en>
+    <es>La curva muestra la presión absoluta por el volumen total. Las regiones comparten la presión y tienen temperaturas distintas. Para aplicar la ley a toda la carga, cada temperatura se pondera por la cantidad de gas de su región. Con n fijo, pV crece al subir esa media. El trabajo por vuelta es el área con signo del lazo en el gráfico p–V contiguo.</es>
+  </message>
+  <message id="relation.thermo.delta_energy.title">
+    <pt>Primeira lei da termodinâmica</pt>
+    <en>First law of thermodynamics</en>
+    <es>Primera ley de la termodinámica</es>
+  </message>
+  <message id="relation.thermo.delta_energy.effect">
+    <pt>O calor recebido aumenta a energia do ar na medida em que excede o trabalho de expansão.</pt>
+    <en>Heat received increases the energy of the air to the extent that it exceeds expansion work.</en>
+    <es>El calor recibido aumenta la energía del aire en la medida en que supera el trabajo de expansión.</es>
+  </message>
+  <message id="relation.thermo.delta_energy.explain">
+    <pt>O gráfico mede a mudança de energia interna do ar desde o estado inicial do ensaio. Q reúne as trocas de calor do gás com as paredes e a palha. W é o trabalho de fronteira acumulado nesse mesmo intervalo. Na compressão, W pode diminuir. Ao voltar ao mesmo estado termodinâmico, a variação de energia interna é zero.</pt>
+    <en>The graph measures the change in the internal energy of the air since the initial state of the run. Q includes heat exchanged with the walls and regenerator. W is the boundary work accumulated over the same interval. During compression W can decrease. Returning to the same thermodynamic state gives zero change in internal energy.</en>
+    <es>El gráfico mide el cambio de energía interna del aire desde el estado inicial del ensayo. Q reúne los intercambios de calor con las paredes y el regenerador. W es el trabajo de frontera acumulado en el mismo intervalo. En la compresión W puede disminuir. Al volver al mismo estado termodinámico, la variación de energía interna es cero.</es>
+  </message>
+  <message id="relation.thermo.lap_work.title">
+    <pt>Balanço de calor do ciclo</pt>
+    <en>Cycle heat balance</en>
+    <es>Balance de calor del ciclo</es>
+  </message>
+  <message id="relation.thermo.lap_work.effect">
+    <pt>W = Qq − Qf quando gás e regenerador voltam ao estado térmico inicial.</pt>
+    <en>W = Qq − Qf when gas and regenerator return to their initial thermal state.</en>
+    <es>W = Qq − Qf cuando el gas y el regenerador vuelven a su estado térmico inicial.</es>
+  </message>
+  <message id="relation.thermo.lap_work.explain">
+    <pt>Cada degrau mostra o trabalho de fronteira acumulado entre duas passagens por 0° separadas por uma volta. O calor recebido da base é integrado nesse intervalo. O calor cedido à parede fria é obtido pelo balanço do gás e da palha. Em regime periódico, o calor recebido da base menos o calor cedido à parede fria é igual ao trabalho. Durante o aquecimento, parte desse saldo altera a energia armazenada no gás e na palha. O gráfico usa o trabalho efetivamente realizado pelo gás.</pt>
+    <en>Each step shows the boundary work between two passages through 0° one turn apart. Heat received from the base is integrated over that interval. Heat released to the cold wall follows from the gas and regenerator energy balance. In periodic operation the heat received from the base minus the heat rejected to the cold wall equals the work. During warm-up some of this balance changes energy stored in the gas and regenerator. The graph uses the actual work done by the gas.</en>
+    <es>Cada escalón muestra el trabajo de frontera entre dos pasos por 0° separados por una vuelta. El calor recibido de la base se integra en ese intervalo. El calor cedido a la pared fría se obtiene del balance de energía del gas y del regenerador. En régimen periódico, el calor recibido de la base menos el cedido a la pared fría equivale al trabajo. Durante el calentamiento, parte de ese saldo cambia la energía almacenada en el gas y el regenerador. El gráfico usa el trabajo realizado por el gas.</es>
+  </message>
+  <message id="relation.thermo.lap_efficiency.title">
+    <pt>Rendimento térmico do gás</pt>
+    <en>Gas thermal efficiency</en>
+    <es>Rendimiento térmico del gas</es>
+  </message>
+  <message id="relation.thermo.lap_efficiency.effect">
+    <pt>Compare o trabalho de uma volta completa com o calor fornecido pela parede quente na mesma volta.</pt>
+    <en>Compare the work of one full turn with heat supplied by the hot wall over that turn.</en>
+    <es>Compara el trabajo de una vuelta completa con el calor suministrado por la pared caliente durante esa vuelta.</es>
+  </message>
+  <message id="relation.thermo.lap_efficiency.explain">
+    <pt>A curva é atualizada ao completar uma volta com calor líquido positivo vindo da base. Um valor de 0,25 significa 25%. Durante o aquecimento ou resfriamento, a razão também reflete a energia armazenada. Um valor negativo indica trabalho líquido recebido pelo gás. A eficiência no freio, que usa a energia do combustível, tem seu próprio gráfico.</pt>
+    <en>The curve gives a new ratio for each completed turn with positive net heat from the base. A value of 0.25 means 25%. During warm-up or cooling the ratio also reflects stored energy. A negative value indicates net work done on the gas. Brake efficiency, based on fuel energy, has its own graph.</en>
+    <es>La curva da una nueva razón por cada vuelta completa con calor neto positivo desde la base. Un valor de 0,25 significa 25%. Al calentarse o enfriarse el motor, la razón también refleja la energía almacenada. Un valor negativo indica trabajo neto recibido por el gas. La eficiencia del freno, basada en la energía del combustible, tiene su propio gráfico.</es>
+  </message>
+  <message id="relation.thermo.carnot.title">
+    <pt>Limite de Carnot</pt>
+    <en>Carnot limit</en>
+    <es>Límite de Carnot</es>
+  </message>
+  <message id="relation.thermo.carnot.effect">
+    <pt>A diferença entre as temperaturas das paredes limita o rendimento de um ciclo reversível.</pt>
+    <en>The temperature difference between the walls limits the efficiency of a reversible cycle.</en>
+    <es>La diferencia entre las temperaturas de las paredes limita el rendimiento de un ciclo reversible.</es>
+  </message>
+  <message id="relation.thermo.carnot.explain">
+    <pt>Para cada instante, o gráfico toma a base e a parede fria como fontes mantidas nas temperaturas indicadas, em kelvin. Um Stirling reversível com regeneração perfeita atingiria esse limite. Se a parede fria aquecer com a base à mesma temperatura de antes, o limite diminui. Quando as temperaturas se igualam, ele é zero. Multiplique a leitura por 100 para obter a porcentagem.</pt>
+    <en>At each instant the graph treats the base and cold wall as reservoirs held at their indicated temperatures in kelvins. A reversible Stirling cycle with perfect regeneration would reach this limit. If the cold wall warms while the base stays at its previous temperature, the limit falls. It reaches zero at equal temperatures. Multiply the reading by 100 for a percentage.</en>
+    <es>En cada instante el gráfico toma la base y la pared fría como focos mantenidos a sus temperaturas indicadas en kelvin. Un Stirling reversible con regeneración perfecta alcanzaría ese límite. Si la pared fría se calienta y la base conserva su temperatura anterior, el límite disminuye. Llega a cero cuando las temperaturas se igualan. Multiplica la lectura por 100 para obtener el porcentaje.</es>
+  </message>
+  <message id="quantity.lap_storage">
+    <pt>Variação de energia do gás e do regenerador por volta</pt>
+    <en>Change in gas and regenerator energy per turn</en>
+    <es>Variación de energía del gas y del regenerador por vuelta</es>
+  </message>
+  <message id="theory.chart">
+    <pt>Ver gráfico</pt>
+    <en>View graph</en>
+    <es>Ver gráfico</es>
+  </message>
 </messages>
