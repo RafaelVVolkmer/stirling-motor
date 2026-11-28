@@ -62,7 +62,21 @@ function package_check.PACKAGE_CHECK_rebuild()
    local html = sys.SYSTEM_read(site .. "/index.html")
    local module = assert(html:match('rel="modulepreload" href="%./([^"]+)"'))
    local wasm = assert(html:match('href="%./(assets/wasm/[^"]+)"'))
-   local css = assert(html:match('rel="stylesheet" href="%./([^"]+)"'))
+   local benchmark = sys.SYSTEM_read(site .. "/benchmark.html")
+   local css = assert(benchmark:match('rel="stylesheet" href="%./([^"]+)"'))
+   local inline = assert(html:match("<style>(.-)</style>"))
+   assert(
+      inline
+         == sys.SYSTEM_read(site .. "/" .. css)
+            :gsub('url%("%.%./', 'url("./assets/'),
+      "Opening layout differs from the distributed stylesheet"
+   )
+   for font in inline:gmatch('url%("%./([^"]+)"%)') do
+      assert(
+         uv.fs_stat(site .. "/" .. font),
+         "Missing inline style asset: " .. font
+      )
+   end
    for _, asset in ipairs({ module, wasm, css }) do
       assert(
          sys.SYSTEM_sha(site .. "/" .. asset):sub(1, 16)

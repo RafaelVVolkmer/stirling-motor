@@ -215,11 +215,9 @@ function exports.BUILD_WEB_build()
    local renderer = build_native(stage)
    local messages = build_bindings(stage)
    local css = stage .. "/dist/assets/css/player.css"
-   sys.SYSTEM_write(
-      css,
-      sys.SYSTEM_read(web .. "/style/player.css")
-         .. sys.SYSTEM_read(web .. "/formatting/layout.css")
-   )
+   local player_css = sys.SYSTEM_read(web .. "/style/player.css")
+      .. sys.SYSTEM_read(web .. "/formatting/layout.css")
+   sys.SYSTEM_write(css, player_css)
    local stylesheet = "assets/css/player."
       .. sys.SYSTEM_sha(css):sub(1, 16)
       .. ".css"
@@ -258,6 +256,11 @@ function exports.BUILD_WEB_build()
                return escape(value)
             end)
          if pair[1] == "index.html" then
+            -- Embed the layout with its markup. Relative font URLs now start
+            -- at the project page instead of the assets/css directory.
+            page = page:gsub("/%* player%-styles %*/", function()
+               return player_css:gsub('url%("%.%./', 'url("./assets/')
+            end, 1)
             local player = build_player(renderer, messages)
             page = page:gsub("<!%-%-player%-%->", function()
                return player

@@ -820,8 +820,8 @@ local function browser_startup(d, url)
    return startup
 end
 --- Check the first paint before allowing the distributed startup script to execute.
-local function browser_opening(d, url)
-   d:WEBDRIVER_request("POST", "/url", { url = url .. "opening-test.html" })
+local function browser_opening(d, page)
+   d:WEBDRIVER_request("POST", "/url", { url = page })
    d:WEBDRIVER_has("#stirling-player[data-opening] #physics-panel")
    local canvas = d:WEBDRIVER_find("#scene-canvas")
    local reading = d:WEBDRIVER_element("#base-k", "GET", "text")
@@ -829,6 +829,8 @@ local function browser_opening(d, url)
    assert(d:WEBDRIVER_request("POST", "/execute/sync", {
       script = [[const image = document.querySelector('#opening-engine');
          if (!image.naturalWidth || !image.getBoundingClientRect().height) return false;
+         if (getComputedStyle(document.querySelector('.lesson')).display !== 'grid' ||
+             document.querySelector('.language-picker svg').getBoundingClientRect().width !== 16) return false;
          const script = document.createElement('script');
          script.type = 'module';
          script.textContent = document.querySelector('#deferred-start').textContent;
@@ -1044,6 +1046,14 @@ function M.BROWSER_run(smoke)
       fixtures[prefix .. file:sub(#"release/dist/" + 1)] = sys.SYSTEM_read(file)
    end
    fixtures[prefix .. "opening-test.html"] = fixtures["/opening-test.html"]
+   -- Serve a cached document from a previous deployment with its hashed
+   -- JS and WASM removed, as happens when Pages replaces the artifact.
+   fixtures[prefix .. "cached-opening.html"] = fixtures["/opening-test.html"]
+      :gsub("stirling_ranim%.[%da-f]+%.js", "stirling_ranim.expired.js")
+      :gsub(
+         "stirling_ranim_bg%.[%da-f]+%.wasm",
+         "stirling_ranim_bg.expired.wasm"
+      )
    fixtures[prefix .. "viewport-test.html"] =
       browser_viewportFixture():gsub("src='./'", "src='opening-test.html'", 1)
    fixtures["/previous-shell.html"] = index
@@ -1086,7 +1096,8 @@ function M.BROWSER_run(smoke)
                download .. "/" .. engine .. "-startup.json",
                json.JSON_encode({ first = first, repeat_visit = repeat_visit })
             )
-            browser_opening(d, url)
+            browser_opening(d, url .. "opening-test.html")
+            browser_opening(d, url .. prefix:sub(2) .. "cached-opening.html")
             for _, asset in ipairs({
                assert(index:match('rel="modulepreload" href="%.([^"]+)"')),
                assert(index:match('href="%.(/assets/wasm/[^"]+)"')),
