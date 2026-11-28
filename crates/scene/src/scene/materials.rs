@@ -1,7 +1,7 @@
 //! Surface materials in the imported camera coordinates.
 //! A front-facing cylinder normal is (cos a, sin a) in screen/depth axes.
 use super::*;
-use crate::Pose;
+use crate::{Pose, studio};
 
 fn group(id: &str) -> &str {
     id.trim_start_matches('/').split('/').next().unwrap_or("")
@@ -11,6 +11,7 @@ pub(super) fn actuated(id: &str) -> bool {
         group(id),
         "11" | "12" | "27" | "31" | "32" | "33" | "34" | "35"
     ) || id.starts_with("/25/")
+        || id == "/0/68"
         || id == "/22"
         || id == "/23/12"
         || id.starts_with("/26/")
@@ -45,63 +46,233 @@ fn tin_texture(g: [Point; 2]) -> Option<Arc<SurfaceTexture>> {
                 } else {
                     0.
                 };
-                let value = if rib > 0. { 1. } else { 0. };
-                [value, value, value, rib.abs()]
+                // Forming marks follow the rolled sheet. Keep the return of the
+                // top lip and the crimp at the foot darker than the open wall.
+                let contact = 0.21 * studio::lobe(height - 0.991, 0.018)
+                    + 0.15 * studio::lobe(height - 0.035, 0.028);
+                let grain = 0.009 * (height * 577.).sin() + 0.006 * (height * 271.).cos();
+                let relief = rib + grain - contact;
+                let value = if relief > 0. { 1. } else { 0. };
+                [value, value, value, relief.abs()]
             })
             .collect()
     });
     Some(Arc::new(SurfaceTexture { axis, colors }))
 }
 
+// Across a folded strip the normal turns much faster than around the cylinder.
+// Map the profile to the two local arcs so its crest stays on the rolled edge.
+fn folded_edge(s: &mut Shape) {
+    let Some(path) = s.p.first() else { return };
+    if path.len() != 16 {
+        return;
+    }
+    let [a, b, c] = [path[0], path[3], path[12]];
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    let length = dx.hypot(dy);
+    if length < 0.0001 {
+        return;
+    }
+    let normal = [-dy / length, dx / length];
+    let height = (c[0] - a[0]) * normal[0] + (c[1] - a[1]) * normal[1];
+    if height.abs() < 0.0001 {
+        return;
+    }
+    s.g = [a, [a[0] + height * normal[0], a[1] + height * normal[1]]];
+    let base = std::array::from_fn::<_, 3, _>(|i| 0.5 * (s.f[0][i] + s.f[1][i]));
+    let profile = [-0.31, -0.08, 0.20, 0.38, 0.12, -0.11, -0.32];
+    s.f = Arc::new(
+        profile
+            .into_iter()
+            .map(|gain: f64| {
+                let rgb = base.map(|v| {
+                    if gain >= 0. {
+                        mix(v, 0.94, gain)
+                    } else {
+                        v * (1. + gain)
+                    }
+                });
+                [rgb[0], rgb[1], rgb[2], 1.]
+            })
+            .collect(),
+    );
+    s.w = 1.1;
+    s.s = s.f.clone();
+}
+
+// On the horizontal tin tray, the candle interrupts the broad studio return
+// and adds an amber reflection around its foot while the wick burns.
+fn tray_colors(flame: f64) -> Vec<Color> {
+    (0..=16)
+        .map(|i| {
+            let x = (i as f64 - 8.) / 8.;
+            let light = 0.24 + 0.33 * studio::reflection(x, 0.6, 0.28)
+                - 0.14 * studio::lobe(x - 0.11, 0.23);
+            let warm = 0.34 * flame.clamp(0., 1.5) * studio::lobe(x, 0.36);
+            [
+                light + warm,
+                light * 0.99 + 0.57 * warm,
+                light * 0.96 + 0.20 * warm,
+                1.,
+            ]
+        })
+        .collect()
+}
+
+fn shade_wire(s: &mut Shape) {
+    // The paired outlines preserve the wire gauge and the bends. Across
+    // the wire, the nearer lip reflects the same upper-left softbox.
+    if s.w >= 2.
+        && s.s[0][3] > 0.
+        && let Some(path) = s.p.first()
+        && let (Some(a), Some(b)) = (path.first(), path.last())
+    {
+        let dx = b[0] - a[0];
+        let dy = b[1] - a[1];
+        let len = dx.hypot(dy);
+        if len > 0.001 {
+            let side = if 0.52 * dy + 0.61 * dx >= 0. { 1. } else { -1. };
+            let k = side * s.w * 0.005 / len;
+            s.g = [
+                [a[0] - dy * k, a[1] + dx * k],
+                [a[0] + dy * k, a[1] - dx * k],
+            ];
+            let opacity = s.s[0][3];
+            s.s = Arc::new(vec![
+                [0.54, 0.56, 0.56, opacity],
+                [0.87, 0.89, 0.87, opacity],
+                [0.42, 0.46, 0.47, opacity],
+                [0.16, 0.18, 0.20, opacity],
+            ]);
+        }
+    }
+}
+
 pub(super) fn prepare(id: &str, s: &mut Shape) {
-    if id == "/23/14/0/3" {
-        // One reflection spans the entire CD face, under the hub and angle marker.
-        let opacity = s.f[0][3];
+    if id == "/10/0" {
+        // Bare metal inside the hot chamber, surrounded by the painted wall.
+        s.g = [[-4.78, -1.48], [-3.52, -1.70]];
         s.f = Arc::new(vec![
-            [0.32, 0.36, 0.42, opacity],
-            [0.56, 0.62, 0.68, opacity],
-            [0.77, 0.84, 0.82, opacity],
-            [0.89, 0.86, 0.78, opacity],
-            [0.66, 0.64, 0.70, opacity],
-            [0.48, 0.53, 0.60, opacity],
-            [0.66, 0.72, 0.76, opacity],
+            [0.21, 0.23, 0.22, 1.],
+            [0.45, 0.47, 0.43, 1.],
+            [0.34, 0.35, 0.31, 1.],
+            [0.20, 0.21, 0.21, 1.],
+            [0.29, 0.30, 0.29, 1.],
+        ]);
+        s.s = s.f.clone();
+        return;
+    }
+    if id == "/0/68" {
+        s.g = [[-5.34, -2.68], [-2.96, -2.68]];
+        s.f = Arc::new(tray_colors(0.));
+        s.s = s.f.clone();
+        return;
+    }
+    if id == "/25/42" {
+        // The top surface and its melt pool follow the receding wax.
+        s.g = [[-4.40, -2.13], [-3.90, -2.13]];
+        s.f = Arc::new(vec![
+            [0.87, 0.82, 0.66, 1.],
+            [0.98, 0.92, 0.74, 1.],
+            [0.75, 0.66, 0.46, 1.],
+            [0.66, 0.54, 0.35, 1.],
+            [0.82, 0.74, 0.55, 1.],
+            [0.96, 0.89, 0.70, 1.],
+        ]);
+        return;
+    }
+    if id == "/23/14/0/3" {
+        // The foil is a plane. A stationary softbox and a narrow spectral
+        // return sit underneath the separate rotating pin and hub geometry.
+        let opacity = 0.94;
+        s.g = [[-3.40, 2.68], [-2.00, 1.44]];
+        s.f = Arc::new(vec![
+            [0.25, 0.29, 0.33, opacity],
+            [0.43, 0.49, 0.53, opacity],
+            [0.75, 0.82, 0.84, opacity],
+            [0.94, 0.95, 0.91, opacity],
+            [0.73, 0.77, 0.78, opacity],
+            [0.36, 0.40, 0.45, opacity],
+            [0.24, 0.27, 0.31, opacity],
+            [0.39, 0.41, 0.48, opacity],
+            [0.60, 0.58, 0.62, opacity],
+            [0.66, 0.69, 0.62, opacity],
+            [0.46, 0.54, 0.55, opacity],
+            [0.32, 0.37, 0.42, opacity],
         ]);
         return;
     }
     let part = group(id);
+    let c = s.f[0];
+    let radius = match part {
+        "0" | "1" | "2" | "3" => 1.187,
+        "14" | "15" | "16" | "17" => 1.05,
+        "20" => 0.28,
+        "25" => 0.27,
+        _ => 0.644,
+    };
+    let normal_x = |x: f64| ((x + 4.15) / radius).clamp(-1., 1.);
+    let nx = normal_x((s.g[0][0] + s.g[1][0]) * 0.5);
     if part == "15" {
-        // The original water took much of its blue from the painted vessel.
-        // Keep the liquid visibly blue over bare steel without hiding its base.
+        // The water plane reflects a strip of sky near the far meniscus.
+        let [x, y] = s.g[0];
+        let glint = studio::lobe(y - 0.58 + 0.17 * nx, 0.033) * studio::lobe(x + 4.55, 0.64);
         for color in Arc::make_mut(&mut s.f) {
-            color[3] = 1. - (1. - color[3]).powi(3);
+            *color = [
+                0.14 + 0.56 * glint,
+                0.45 + 0.39 * glint,
+                0.53 + 0.34 * glint,
+                (1.45 * color[3] + 0.23 * glint).min(0.88),
+            ];
         }
         return;
     }
     if matches!(id, "/23/11" | "/23/12") {
-        s.w = 1.6;
-        s.s = Arc::new(vec![[0.84, 0.89, 0.82, 0.88]]);
+        s.w = 1.35;
+        s.s = Arc::new(vec![[0.86, 0.87, 0.77, 0.83], [0.67, 0.72, 0.68, 0.69]]);
         return;
     }
     if part == "24" || id.starts_with("/23/0/") {
-        // Bent wire retains the original paired outlines and its joint locations.
-        for c in Arc::make_mut(&mut s.s) {
-            let v = 0.25 * c[0] + 0.57 * c[1] + 0.18 * c[2];
-            c[..3].copy_from_slice(&[0.16 + 0.76 * v, 0.18 + 0.76 * v, 0.19 + 0.8 * v]);
+        shade_wire(s);
+        return;
+    }
+    if part == "3" {
+        // Each punched hole already has an open centre and an inner bevel.
+        // Use the directed tangent of its rim to shade the thickness.
+        if c[3] > 0.
+            && let Some(path) = s.p.first()
+            && path.len() >= 4
+        {
+            let dx = path[3][0] - path[0][0];
+            let dy = path[3][1] - path[0][1];
+            let light = ((-0.52 * dy - 0.61 * dx) / dx.hypot(dy).max(1e-9)).max(0.);
+            let v = 0.17 + 0.63 * light;
+            s.f = Arc::new(vec![[v, v * 0.99, v * 0.96, 1.]]);
+        }
+        return;
+    }
+    if matches!(part, "2" | "6" | "9" | "16" | "17") {
+        let v = 0.48 + 0.48 * studio::reflection(nx, 0.45, 0.14);
+        if c[3] > 0. {
+            // Plane across the thickness of a sawn edge.
+            let [x0, x1] = s.g.map(|p| p[0]);
+            s.g = [[x0.min(x1), 0.], [x0.max(x1), 0.]];
+            s.f = Arc::new(vec![
+                [0.80, 0.81, 0.78, 1.],
+                [0.52, 0.54, 0.52, 1.],
+                [0.23, 0.25, 0.25, 1.],
+            ]);
+        }
+        for edge in Arc::make_mut(&mut s.s) {
+            edge[..3].copy_from_slice(&[v, v * 1.015, v * 1.025]);
         }
         return;
     }
     if !matches!(
         part,
-        "0" | "1" | "5" | "6" | "7" | "9" | "10" | "13" | "14" | "16" | "17" | "19" | "20" | "25"
+        "0" | "1" | "5" | "7" | "8" | "10" | "13" | "14" | "19" | "20" | "25"
     ) {
-        return;
-    }
-    let c = s.f[0];
-    if matches!(part, "6" | "9" | "16" | "17") {
-        // Exposed cut sheet and rolled rims catch light even on painted cans.
-        for edge in Arc::make_mut(&mut s.s) {
-            edge[..3].copy_from_slice(&[0.76, 0.80, 0.81]);
-        }
         return;
     }
     if c[3] < 0.35 {
@@ -117,10 +288,12 @@ pub(super) fn prepare(id: &str, s: &mut Shape) {
             [-3.59, (360. - bottom) / 100.],
         ];
         s.f = Arc::new(vec![
-            [0.12, 0.46, 0.45, 0.91],
-            [0.39, 0.75, 0.68, 0.93],
-            [0.18, 0.60, 0.56, 0.91],
-            [0.08, 0.36, 0.37, 0.94],
+            [0.08, 0.33, 0.30, 1.],
+            [0.24, 0.55, 0.46, 1.],
+            [0.52, 0.74, 0.63, 1.],
+            [0.26, 0.60, 0.51, 1.],
+            [0.11, 0.40, 0.34, 1.],
+            [0.06, 0.25, 0.24, 1.],
         ]);
         return;
     }
@@ -128,49 +301,60 @@ pub(super) fn prepare(id: &str, s: &mut Shape) {
     if part == "0" && s.f.len() == 2 && s.g[0][1] == s.g[1][1] {
         s.texture = tin_texture(s.g);
     }
-    let radius = match part {
-        "0" | "1" => 1.187,
-        "14" => 1.05,
-        "20" => 0.28,
-        "25" => 0.27,
-        _ => 0.644,
-    };
-    let metal = matches!(part, "0" | "1" | "14");
+    let metal = matches!(part, "0" | "1" | "8" | "14");
+    let wall = s.f.len() == 2 && s.g[0][1] == s.g[1][1];
+    let interior = wall && s.g[1][0] < s.g[0][0];
     let stops = Arc::make_mut(&mut s.f);
     let last = stops.len() - 1;
     for (i, color) in stops.iter_mut().enumerate() {
-        // Evaluate the light at the authored stops. Adjacent cylinder facets
-        // share their endpoint normals, including across the cutaway.
         let t = if last == 0 {
             0.5
         } else {
             i as f64 / last as f64
         };
-        let x = mix(s.g[0][0], s.g[1][0], t);
-        let nx = ((x + 4.15) / radius).clamp(-1., 1.);
+        let nx = normal_x(mix(s.g[0][0], s.g[1][0], t));
         let nz = (1. - nx * nx).sqrt();
-        let diffuse = (0.86 * nz - 0.51 * nx).max(0.);
-        let highlight = (-((nx + 0.44) / 0.33).powi(2)).exp();
-        let gain = 0.64 + 0.30 * diffuse;
-        let gloss = if metal { 0.16 } else { 0.065 } * highlight;
-        // Group 14 is the sheet of the cold-water jacket. Its blue channel
-        // encodes the imported facet lighting. Map that to a darker tin finish;
-        // the water above it is a separate translucent surface.
-        if part == "14" {
-            let light = ((color[2] - 0.68) / 0.32).clamp(0., 1.);
-            color[..3].fill(0.86 * mix(0.36, 0.92, light));
-        }
-        for (channel, v) in color[..3].iter_mut().enumerate() {
-            let tint = match part {
-                "0" | "1" | "14" => [0.90, 0.95, 1.0][channel],
-                "25" => [1.04, 1.00, 0.89][channel],
-                _ => 1.,
+        // The inside of the far wall faces into the cavity. It sees less of
+        // the studio and the reflected strip runs around the opposite normal.
+        let normal = if interior { -nx } else { nx };
+        let ny = if wall { 0. } else { 0.45 };
+        let fill = studio::diffuse(normal, ny, nz);
+        if metal {
+            let shine = studio::reflection(normal, ny, 0.09);
+            let sheet = if wall { 0.17 } else { 0.31 };
+            let mut v = sheet + 0.29 * fill + 0.62 * shine;
+            if interior {
+                v = 0.06 + 0.77 * v;
+            }
+            if part == "8" {
+                v *= 0.70;
+            }
+            color[..3].copy_from_slice(&[
+                (v * 0.99).min(1.),
+                v.min(1.),
+                (0.018 + 0.99 * v).min(1.),
+            ]);
+        } else {
+            let shine = studio::reflection(normal, ny, 0.21);
+            let gloss = if part == "25" { 0.09 } else { 0.23 } * shine;
+            let tint = if part == "25" {
+                [1.05, 0.98, 0.84]
+            } else {
+                [1.; 3]
             };
-            *v = (*v * gain * tint + gloss).clamp(0., 1.);
+            for (v, tint) in color[..3].iter_mut().zip(tint) {
+                *v = (*v * (0.64 + 0.44 * fill) * tint + gloss).min(1.);
+            }
         }
     }
     if matched_outline {
+        if wall && metal && s.w > 0. {
+            s.w = s.w.max(1.05);
+        }
         s.s = s.f.clone();
+    }
+    if part == "1" && wall {
+        folded_edge(s);
     }
     if matches!(id, "/25/44" | "/25/45") {
         s.g = [[-4.15, -2.135], [-4.15, -1.78]];
@@ -190,6 +374,13 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
     if !actuated(id) {
         return Some(s);
     }
+    if id == "/0/68" {
+        let mut tray = (*s).clone();
+        tray.cacheable = false;
+        tray.f = Arc::new(tray_colors(p.flame_fraction));
+        tray.s = tray.f.clone();
+        return Some(Arc::new(tray));
+    }
     // The coloured dots are Eulerian temperature markers, not molecular trajectories.
     if let Some(temps) = p.gas_temperatures {
         match group(id) {
@@ -198,10 +389,14 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
                 let fraction = ((temperature - 275.) / 100.).clamp(0., 1.);
                 let mut shape = (*s).clone();
                 shape.cacheable = false;
+                let volume = matches!(group(id), "11" | "12");
                 let color = |c: &mut Color| {
                     c[0] = 0.18 + 0.82 * fraction;
                     c[1] = 0.67 - 0.31 * fraction;
                     c[2] = 0.97 - 0.71 * fraction;
+                    if volume {
+                        c[3] *= 0.32;
+                    }
                 };
                 for c in Arc::make_mut(&mut shape.f) {
                     color(c);
@@ -285,4 +480,35 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
         shape.offset_y = -drop;
     }
     Some(Arc::new(shape))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extinguishing_the_wick_removes_the_local_reflection_from_the_tray() {
+        let assets = VectorAssets::bundled().unwrap();
+        let tray = assets.objects.iter().find(|t| t.id == "/0/68").unwrap();
+        assert!(!tray.background);
+        let sample = |flame_fraction| {
+            apply(
+                &tray.id,
+                assets.shapes[tray.samples[0] as usize].clone(),
+                Pose {
+                    flame_fraction,
+                    ..Pose::default()
+                },
+            )
+            .unwrap()
+        };
+        let lit = sample(1.);
+        let dark = sample(0.);
+        assert!(Arc::ptr_eq(&lit.p, &dark.p));
+        let middle = lit.f.len() / 2;
+        let red = lit.f[middle][0] - dark.f[middle][0];
+        let blue = lit.f[middle][2] - dark.f[middle][2];
+        assert!(red > 0.2 && blue < red / 2.);
+        assert!((lit.f[0][0] - dark.f[0][0]).abs() < 0.001);
+    }
 }

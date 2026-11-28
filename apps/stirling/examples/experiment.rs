@@ -96,6 +96,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             );
             return Ok(());
         }
+        [mode, trial] if mode == "--verify-trial" => {
+            Experiment::verify_trial(&fs::read_to_string(trial)?)?;
+            println!("Command replay matches the recorded observations, final controls and sampling phase.");
+            return Ok(());
+        }
         [mode, trial, measurements] if mode == "--compare" => {
             return compare(trial.as_ref(), measurements.as_ref(), None);
         }
@@ -107,7 +112,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         [] => Experiment::prepared(),
         _ => return Err(
-            "Expected --default-calibration, --calibration FILE or --compare TRIAL MEASUREMENTS"
+            "Expected --default-calibration, --calibration FILE, --verify-trial TRIAL or --compare TRIAL MEASUREMENTS"
                 .into(),
         ),
     };

@@ -18,12 +18,13 @@ type FrameCallback = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
 struct Runtime {
     state: PlayerState,
     document: Document,
-    render: Box<dyn FnMut(RenderRequest) -> Result<(), JsValue>>,
+    render: Box<dyn FnMut(RenderRequest, f64) -> Result<(), JsValue>>,
     overlay: Overlay,
     dirty: bool,
     last_timestamp: Option<f64>,
     last_story: Option<(bool, Option<usize>)>,
     panel_width: i32,
+    scene_scale: f64,
     cutaway: bool,
     last_controls: Option<(PlaybackMode, bool, usize, bool, Option<usize>)>,
     frame_callback: Option<FrameCallback>,
@@ -312,7 +313,7 @@ impl Runtime {
             }
             self.last_story = Some(story_key);
         }
-        (self.render)(request)?;
+        (self.render)(request, self.scene_scale)?;
         self.dirty = false;
         Ok(())
     }
@@ -338,9 +339,15 @@ where
     Ok(())
 }
 
+fn scene_scale(canvas: &Element, window: &web_sys::Window) -> f64 {
+    // Quarter-size steps avoid rebuilding every raster for a one-pixel resize.
+    let physical_width = canvas.get_bounding_client_rect().width() * window.device_pixel_ratio();
+    ((physical_width / 1600. * 4.).ceil() / 4.).clamp(0.5, 2.)
+}
+
 pub(crate) fn mount<F>(render: F, interaction: Interaction) -> Result<UiHandle, JsValue>
 where
-    F: FnMut(RenderRequest) -> Result<(), JsValue> + 'static,
+    F: FnMut(RenderRequest, f64) -> Result<(), JsValue> + 'static,
 {
     let window = web_sys::window().ok_or_else(|| err("Janela indisponível"))?;
     let document = window
@@ -383,6 +390,7 @@ where
         last_timestamp: None,
         last_story: None,
         panel_width: el(&document, "formula-scroll")?.client_width(),
+        scene_scale: scene_scale(&el(&document, "scene-canvas")?, &window),
         cutaway: true,
         last_controls: None,
         frame_callback: None,
@@ -758,6 +766,8 @@ where
     }
     {
         let copy = runtime.clone();
+        let canvas = el(&document, "scene-canvas")?;
+        let viewport = window.clone();
         let listener = Closure::<dyn FnMut(Event)>::new(move |_| {
             let mut rt = copy.borrow_mut();
             let width = rt
@@ -765,6 +775,7 @@ where
                 .get_element_by_id("formula-scroll")
                 .map_or(660, |panel| panel.client_width());
             rt.panel_width = width;
+            rt.scene_scale = scene_scale(&canvas, &viewport);
             rt.invalidate();
         });
         window.add_event_listener_with_callback("resize", listener.as_ref().unchecked_ref())?;

@@ -257,3 +257,56 @@ fn reading_panel_and_csv_agree_on_every_quantity_including_undefined_values() {
         }
     }
 }
+
+#[test]
+fn imported_trial_recovers_stage_marks_across_reset_and_the_seam() {
+    use stirling_ranim::experiment::Experiment;
+    let mut direct = PlayerState::new(Manifest::bundled().unwrap());
+    direct.seek_chapter(4);
+    let mut imported = direct.clone();
+    let file = direct.experiment.export_trial().unwrap();
+    imported.import_experiment(Experiment::import_trial(&file).unwrap());
+    assert!((150.0..151.).contains(&imported.angle()));
+    for player in [&mut direct, &mut imported] {
+        player.speed = 1.;
+        player.toggle_run();
+        for _ in 0..1000 {
+            if player.angle() >= 250. {
+                break;
+            }
+            player.advance(0.001);
+        }
+        assert!((250.0..252.).contains(&player.angle()));
+        assert_eq!(player.chapter(), 7);
+        player.previous();
+        assert!((240.0..241.).contains(&player.angle()));
+    }
+    assert_eq!(
+        direct.experiment.reading().state,
+        imported.experiment.reading().state
+    );
+    imported.reset();
+    assert_eq!(imported.chapter(), 4);
+    assert!((150.0..151.).contains(&imported.angle()));
+    assert!(!imported.can_previous());
+    imported.next();
+    imported.advance(1.);
+    assert_eq!(imported.chapter(), 5);
+    imported.previous();
+    assert_eq!(imported.chapter(), 4);
+
+    direct.seek_chapter(10);
+    imported.import_experiment(
+        Experiment::import_trial(&direct.experiment.export_trial().unwrap()).unwrap(),
+    );
+    for stage in [11, 1, 2] {
+        imported.next();
+        imported.advance(1.);
+        assert_eq!(imported.chapter(), stage);
+    }
+    imported.previous();
+    assert!((45.0..46.).contains(&imported.angle()));
+    imported.previous();
+    assert_eq!(imported.chapter(), 11);
+    assert!(imported.angle() < 1.);
+}

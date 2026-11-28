@@ -3,6 +3,7 @@ use std::f64::consts::{PI, TAU};
 use std::sync::{Arc, OnceLock};
 
 use crate::scene::{Color, Point, Shape};
+use crate::studio;
 use stirling_engine::{CENTRAL, linkage};
 
 const HEIGHT: f64 = 0.803_333_333_333_333_3;
@@ -122,18 +123,18 @@ fn strand(
     let z = points.iter().copied().map(depth).sum::<f64>() / points.len() as f64;
     let path = cubic_path(&projected, false);
     let g = [projected[0], projected[projected.len() - 1]];
-    // A broad reflection on the upper left gives the bundle volume while
-    // individual fibres retain their own brightness and occlude one another.
     let midpoint = points[points.len() / 2];
-    let nx = (project(midpoint)[0] + 4.15) / 0.52;
-    let ny = 1. + 2. * midpoint[1] / HEIGHT;
-    let light = (0.68 - 0.37 * nx + 0.28 * ny).clamp(0.30, 1.);
-    let shade = (f64::from(shade) * light) as u8;
+    let nx = ((project(midpoint)[0] + 4.15) / 0.52).clamp(-1., 1.);
+    let ny = (1. + 2. * midpoint[1] / HEIGHT).clamp(-1., 1.);
+    let nz = (1. - nx * nx - ny * ny).max(0.).sqrt();
+    let fill = studio::diffuse(nx, ny, nz);
+    let strip = studio::reflection(nx, ny, 0.12);
+    let shade = (f64::from(shade) * (0.45 + 0.38 * fill) + 84. * strip).min(245.) as u8;
     shapes.push(Shape {
         p: vec![path.clone()].into(),
         f: vec![grey(0, 0.0)].into(),
-        s: vec![grey(27, 0.62)].into(),
-        w: width + 0.26,
+        s: vec![grey(21, 0.56)].into(),
+        w: width + 0.34,
         g,
         z: z + 0.015,
         texture: None,
@@ -145,9 +146,9 @@ fn strand(
         p: vec![path].into(),
         f: vec![grey(0, 0.0)].into(),
         s: vec![
-            grey(shade.saturating_sub(34), 0.87),
+            grey(shade.saturating_sub(47), 0.76),
             grey(shade, 0.98),
-            grey(shade.saturating_sub(45), 0.82),
+            grey(shade.saturating_sub(34), 0.75),
         ]
         .into(),
         w: width,
@@ -158,14 +159,28 @@ fn strand(
         cacheable: true,
         bounds: None,
     });
-    if glint && projected.len() > 5 {
-        let first = projected.len() / 3;
+    if glint && strip > 0.21 && projected.len() > 5 {
+        // A ribbon flashes where its tangent runs across the incident light.
+        let first = projected
+            .windows(2)
+            .enumerate()
+            .max_by(|(_, a), (_, b)| {
+                let facing = |seg: &[Point]| {
+                    let dx = seg[1][0] - seg[0][0];
+                    let dy = seg[1][1] - seg[0][1];
+                    (0.61 * dx + 0.52 * dy).abs() / dx.hypot(dy).max(1e-9)
+                };
+                facing(a).total_cmp(&facing(b))
+            })
+            .unwrap()
+            .0
+            .saturating_sub(1);
         let last = (first + 4).min(projected.len());
         shapes.push(Shape {
             p: vec![cubic_path(&projected[first..last], false)].into(),
             f: vec![grey(0, 0.0)].into(),
-            s: vec![grey(shade.saturating_add(40), 0.74)].into(),
-            w: width * 0.40,
+            s: vec![grey(shade.saturating_add(55), 0.91)].into(),
+            w: width * 0.65,
             g,
             z: z + 0.03,
             texture: None,
@@ -208,77 +223,48 @@ fn build() -> Wool {
     let mut shapes = Vec::with_capacity(1200);
     let mut all_points = Vec::with_capacity(9000);
 
-    // Inset the irregular shadow to preserve dark gaps between the outer fibres.
-    let mut surface_points = Vec::new();
-    for i in 0..50 {
-        for j in 0..72 {
-            surface_points.push(project(surface(
-                (i as f64 + 0.5) / 50.0,
-                j as f64 * TAU / 72.0,
-                -0.008,
-            )));
-        }
-    }
-    let envelope = hull(surface_points);
-    let center = project([0.0, -HEIGHT * 0.5, 0.0]);
-    let mut shadow = Vec::new();
-    for (i, p) in envelope.iter().enumerate() {
-        let scale = 0.945 + 0.018 * (i as f64 * 1.97).sin();
-        shadow.push([
-            center[0] + scale * (p[0] - center[0]),
-            center[1] + scale * (p[1] - center[1]),
-        ]);
-    }
-    shapes.push(Shape {
-        p: vec![cubic_path(&shadow, true)].into(),
-        f: vec![grey(46, 0.97), grey(72, 0.98), grey(29, 0.98)].into(),
-        s: vec![grey(0, 0.0)].into(),
-        w: 0.0,
-        g: [
-            [center[0] - 0.38, center[1] + 0.22],
-            [center[0] + 0.38, center[1] - 0.22],
-        ],
-        z: depth([0.0, -HEIGHT * 0.5, -0.05]),
-        texture: None,
-        offset_y: 0.0,
-        cacheable: true,
-        bounds: None,
-    });
-
-    // Overlap differently oriented locks on the visible hemisphere and rim.
-    const SHADES: [u8; 7] = [111, 141, 168, 198, 141, 168, 224];
-    for i in 0..620 {
-        let v = rng.between(0.025, 0.975);
-        let azimuth = if i < 510 {
-            rng.between(-1.12, 2.17)
+    // Build loose locks from neighbouring ribbons. Space remains between the
+    // locks all the way through the tuft; the chamber shows through those pores.
+    const SHADES: [u8; 7] = [145, 178, 200, 126, 191, 154, 215];
+    for i in 0..72 {
+        let v = rng.between(0.045, 0.955);
+        let azimuth = if i < 56 {
+            rng.between(-1.20, 2.24)
         } else {
             rng.between(-PI, PI)
         };
-        let span_v = rng.between(0.028, 0.12);
-        let span_a = rng.between(0.10, 0.46);
-        let phase = rng.between(0.0, TAU);
-        let turns = rng.between(0.65, 1.55);
-        let slant = rng.between(-0.95, 0.95);
-        let lift = rng.between(-0.018, 0.016);
-        let width = rng.between(0.34, 0.72);
-        let mut points = Vec::with_capacity(16);
-        for j in 0..16 {
-            let t = j as f64 / 15.0;
-            let q = phase + t * TAU * turns;
-            let u =
-                v + span_v * (q.sin() + slant * (2.0 * t - 1.0)) + 0.006 * (3.1 * q + phase).sin();
-            let a = azimuth + span_a * (q.cos() + 0.55 * (t - 0.5)) + 0.025 * (2.7 * q).sin();
-            points.push(surface(u, a, lift + 0.003 * (2.0 * q).sin()));
+        let phase = rng.between(0., TAU);
+        let v_drift = rng.between(-0.24, 0.24);
+        let sweep = rng.between(0.53, 1.42);
+        let crimp = rng.between(0.032, 0.11);
+        let curl = rng.between(0.50, 1.28);
+        let lift = rng.between(-0.065, 0.013);
+        let strand_count = 3 + (rng.unit() * 5.) as usize;
+        for j in 0..strand_count {
+            let dv = rng.between(-0.042, 0.042);
+            let da = rng.between(-0.082, 0.082);
+            let lag = rng.between(-0.60, 0.60);
+            let width = rng.between(0.46, 0.91);
+            let points: Vec<_> = (0..16)
+                .map(|k| {
+                    let t = k as f64 / 15.;
+                    let q = phase + lag + t * curl * TAU;
+                    let h =
+                        v + dv + v_drift * (t - 0.5) + crimp * (q.sin() + 0.21 * (2.6 * q).cos());
+                    let a =
+                        azimuth + da + sweep * (t - 0.5) + 0.19 * q.cos() + 0.046 * (2.2 * q).sin();
+                    surface(h, a, lift + 0.009 * (q + lag).sin())
+                })
+                .collect();
+            strand(
+                &mut shapes,
+                &mut all_points,
+                &points,
+                width,
+                SHADES[(i + j) % SHADES.len()],
+                j % 2 == 0,
+            );
         }
-        strand(
-            &mut shapes,
-            &mut all_points,
-            &points,
-            width,
-            (f64::from(SHADES[i % SHADES.len()]) * (0.79 + 0.28 * (azimuth + 0.48).cos().max(0.)))
-                .min(249.) as u8,
-            i % 5 == 0,
-        );
     }
 
     // Fold longer fibres over the tuft in short depth-sorted segments.
@@ -301,7 +287,7 @@ fn build() -> Wool {
             &mut shapes,
             &mut all_points,
             &points,
-            rng.between(0.31, 0.55),
+            rng.between(0.47, 0.74),
             SHADES[(i + 3) % SHADES.len()],
             i % 7 == 0,
         );

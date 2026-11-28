@@ -431,3 +431,25 @@ fn calibration_rejects_invalid_combinations_and_changes_observations() {
         (e.sample().pressure - ATM) * p.membrane_area() * e.sample().link.dy
     );
 }
+#[test]
+fn resume_rejects_a_charge_that_leaves_the_thermal_domain_in_one_step() {
+    let params = PhysicalParameters {
+        gas_film: 400.,
+        ..PhysicalParameters::default()
+    };
+    let mut motor = Engine::configured(params).unwrap();
+    let ratio = 1001. / motor.sample().pressure;
+    motor.s.energy *= ratio;
+    motor.s.hot_moles *= ratio;
+    motor.moles *= ratio;
+    motor.s.hot_wall = 4000.;
+    motor.s.cold_wall = 4000.;
+    let checkpoint = motor.checkpoint();
+    assert!((1000. ..1002.).contains(&motor.sample().pressure));
+    motor.advance(STEP);
+    assert!(motor.s.energy < 0. || motor.sample().gas_hot < 0. || motor.sample().gas_cold < 0.);
+    assert_eq!(
+        Engine::resume(params, checkpoint).unwrap_err(),
+        "Checkpoint leaves the solver domain on the next step"
+    );
+}

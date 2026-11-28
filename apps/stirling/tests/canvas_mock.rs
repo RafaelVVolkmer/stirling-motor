@@ -265,8 +265,13 @@ impl CanvasRenderingContext2d {
 pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients() {
     let assets = scene::VectorAssets::bundled().unwrap();
     let surface = HtmlCanvasElement::default();
-    let mut renderer = canvas::CanvasBackend::new(surface.clone()).unwrap();
+    let mut scale = 1.;
+    let mut renderer = canvas::CanvasBackend::new(surface.clone(), scale).unwrap();
     for i in 0..120 {
+        if i == 60 {
+            scale = 1.75;
+            renderer = canvas::CanvasBackend::new(surface.clone(), scale).unwrap();
+        }
         let frame = assets.evaluate_pose(
             (i as f64 * std::f64::consts::E) % 360.,
             Some(stirling_ranim::Pose {
@@ -313,7 +318,8 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
             assert!(
                 a.iter()
                     .zip(b)
-                    .all(|(a, b)| (a[0] - b[0]).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9)
+                    .all(|(a, b)| (scale * a[0] - b[0]).abs() < 1e-9
+                        && (scale * a[1] - b[1]).abs() < 1e-9)
             );
         }
         drop(output);
@@ -326,7 +332,11 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
         renderer.render(&frame).unwrap();
         COUNTS.with(|c| {
             let c = c.borrow();
-            assert_eq!(c.backgrounds, 1, "background is drawn once");
+            assert_eq!(
+                c.backgrounds,
+                if i < 60 { 1 } else { 2 },
+                "background is drawn once per resolution"
+            );
             assert!(
                 c.paths - paths < 1100,
                 "warm path cache: {}",
@@ -363,7 +373,7 @@ pub fn startup_metrics(mut now: impl FnMut() -> f64) -> serde_json::Value {
     let player = PlayerState::new(Manifest::bundled().unwrap());
     let prepared = now();
     let request = player.request();
-    let mut backend = canvas::CanvasBackend::new(HtmlCanvasElement::default()).unwrap();
+    let mut backend = canvas::CanvasBackend::new(HtmlCanvasElement::default(), 1.).unwrap();
     backend
         .render(&scene.physical_frame(
             request.angle_deg,
@@ -382,7 +392,7 @@ pub fn playback_metrics(mut now: impl FnMut() -> f64) -> serde_json::Value {
     use stirling_ranim::player::{Manifest, PlayerState};
     let scene = scene::EngineScene::bundled().unwrap();
     let mut player = PlayerState::new(Manifest::bundled().unwrap());
-    let mut backend = canvas::CanvasBackend::new(HtmlCanvasElement::default()).unwrap();
+    let mut backend = canvas::CanvasBackend::new(HtmlCanvasElement::default(), 1.).unwrap();
     player.toggle_run();
     RECORD_CURVES.set(false);
     let mut elapsed = Vec::with_capacity(480);

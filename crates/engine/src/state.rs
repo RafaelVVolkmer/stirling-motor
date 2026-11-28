@@ -50,6 +50,28 @@ pub struct State {
 }
 
 impl State {
+    pub(crate) fn cumulative_j(&self) -> [f64; 7] {
+        let t = self.transfers;
+        [
+            self.brake_j,
+            self.fuel_j,
+            t.ignition,
+            t.bearing,
+            t.nylon,
+            t.contact,
+            t.drag,
+        ]
+    }
+
+    /// Check irreversible transfers and remaining fuel between two recorded states.
+    pub fn counters_follow(&self, earlier: &Self) -> bool {
+        self.cumulative_j()
+            .into_iter()
+            .zip(earlier.cumulative_j())
+            .all(|(now, before)| nondecreasing(before, now))
+            && nondecreasing(self.wax, earlier.wax)
+    }
+
     /// Apply a scaled time derivative to each continuous coordinate and accumulator.
     pub(crate) fn advance(&self, d: &Self, dt: f64) -> Self {
         Self {
@@ -77,6 +99,11 @@ impl State {
             elapsed: self.elapsed + dt * d.elapsed,
         }
     }
+}
+
+// Allow roundoff near zero and at the scale of the accumulated quantity.
+pub(crate) fn nondecreasing(before: f64, now: f64) -> bool {
+    now >= before - 32. * f64::EPSILON * before.abs().max(1.)
 }
 
 /// Instantaneous thermodynamic and mechanical observables evaluated at one state.

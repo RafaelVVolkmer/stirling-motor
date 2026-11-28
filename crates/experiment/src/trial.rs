@@ -22,6 +22,16 @@ pub enum Command {
     Brake(f64),
     Inlet(f64),
 }
+impl Command {
+    fn apply(self, engine: &mut Engine) {
+        match self {
+            Self::Kick => engine.kick(),
+            Self::Light(lit) => engine.set_lit(lit),
+            Self::Inlet(level) => engine.set_inlet(level),
+            Self::Brake(level) => engine.set_load(level),
+        }
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RecordedCommand {
@@ -214,12 +224,7 @@ impl Experiment {
             let target_tick = tick(time).min(tick(end));
             while let Some(entry) = commands.next_if(|entry| tick(entry.time_s) <= target_tick) {
                 advance_to(&mut engine, tick(entry.time_s));
-                match entry.command {
-                    Command::Kick => engine.kick(),
-                    Command::Light(lit) => engine.set_lit(lit),
-                    Command::Inlet(level) => engine.set_inlet(level),
-                    Command::Brake(level) => engine.set_load(level),
-                }
+                entry.command.apply(&mut engine);
             }
             advance_to(&mut engine, target_tick);
             result.push(Reading::new(&engine));
@@ -289,16 +294,76 @@ impl Experiment {
         .map_err(|e| e.to_string())
     }
     pub fn import_trial(input: &str) -> Result<Self, String> {
-        Self::load_trial(input, true)
-    }
-    /// Read the measurements and command recipe for a cross-build comparison.
-    pub fn trial_for_comparison(input: &str) -> Result<Self, String> {
-        Self::load_trial(input, false)
-    }
-    fn load_trial(input: &str, require_same_build: bool) -> Result<Self, String> {
         let file: Trial = serde_json::from_str(input).map_err(|e| e.to_string())?;
-        if file.version != 1 || require_same_build && file.build != env!("TRIAL_BUILD") {
-            return Err("Incompatible trial version or solver build".into());
+        if file.build != env!("TRIAL_BUILD") {
+            return Err("Incompatible solver build".into());
+        }
+        Self::load_trial(file)
+    }
+    /// Check same-build observations before comparison, preserving cross-build replay.
+    pub fn trial_for_comparison(input: &str) -> Result<Self, String> {
+        let file: Trial = serde_json::from_str(input).map_err(|e| e.to_string())?;
+        let same_build = file.build == env!("TRIAL_BUILD");
+        let run = Self::load_trial(file)?;
+        if same_build {
+            run.verify_recipe()?;
+        }
+        Ok(run)
+    }
+    /// Reproduce the recorded states with the current solver, including trials from another build.
+    pub fn verify_trial(input: &str) -> Result<(), String> {
+        let file: Trial = serde_json::from_str(input).map_err(|e| e.to_string())?;
+        Self::load_trial(file)?.verify_recipe()
+    }
+    fn verify_recipe(&self) -> Result<(), String> {
+        let mut engine = self.origin.at_step_boundary();
+        let mut phase = 20;
+        // File timestamps come from accepted solver steps. Decimal measurement
+        // times in replay_at may be rounded, but journal timestamps must match.
+        let mut advance_to = |engine: &mut Engine, time| -> Result<(), String> {
+            while engine.state().elapsed < time {
+                engine.advance_until(1., |e| {
+                    phase = if phase == 1 { 20 } else { phase - 1 };
+                    e.state().elapsed >= time
+                });
+            }
+            if engine.state().elapsed != time {
+                return Err(format!("No matching solver step at {time} s"));
+            }
+            Ok(())
+        };
+        let mut commands = self.commands.iter().peekable();
+        for reading in self.history.iter() {
+            let time = reading.state.elapsed;
+            let mut after_command = false;
+            while let Some(entry) = commands.next_if(|c| c.time_s <= time) {
+                advance_to(&mut engine, entry.time_s)?;
+                entry.command.apply(&mut engine);
+                after_command = entry.time_s == time;
+            }
+            advance_to(&mut engine, time)?;
+            if *engine.state() != reading.state
+                || engine.is_lit() != reading.lit
+                || engine.inlet_fraction() != reading.inlet
+                || engine.brake_coefficient() != reading.brake_coefficient
+                || after_command != reading.after_command
+            {
+                return Err(format!(
+                    "Command replay differs from the recorded state at {time} s"
+                ));
+            }
+        }
+        let last = self.history.back().unwrap();
+        if phase != self.steps_until_sample
+            || self.transient_tail != (phase != 20 && !last.after_command)
+        {
+            return Err("Command replay differs from the recorded sampling phase".into());
+        }
+        Ok(())
+    }
+    fn load_trial(file: Trial) -> Result<Self, String> {
+        if file.version != 1 {
+            return Err("Incompatible trial version".into());
         }
         let p = file.calibration.physical()?;
         let origin = Engine::resume(p, file.initial)?;
@@ -324,6 +389,7 @@ impl Experiment {
             last = entry.time_s;
         }
         let mut history = VecDeque::new();
+        let mut previous = file.initial.state;
         for entry in file.readings {
             let time = entry.state.elapsed;
             if !(from..=to).contains(&time)
@@ -333,6 +399,12 @@ impl Experiment {
             {
                 return Err("Invalid reading time".into());
             }
+            if !entry.state.counters_follow(&previous) {
+                return Err(format!(
+                    "Irreversible energy or fuel counter runs backwards at {time} s"
+                ));
+            }
+            previous = entry.state;
             let frame = Engine::resume(
                 p,
                 EngineCheckpoint {
@@ -399,6 +471,7 @@ mod tests {
         run.brake(0.25);
         let file = run.export_trial().unwrap();
         let mut copy = Experiment::import_trial(&file).unwrap();
+        Experiment::verify_trial(&file).unwrap();
         assert_eq!(copy.history().len(), HISTORY_CAPACITY);
         assert_eq!(copy.commands.len(), 3);
         assert_eq!(
@@ -414,6 +487,56 @@ mod tests {
         let invalid = file.replace("\"version\":1", "\"version\":999");
         assert!(Experiment::import_trial(&invalid).is_err());
     }
+    #[test]
+    fn verification_rejects_missing_commands_and_edited_observations() {
+        let mut run = Experiment::default();
+        run.kick();
+        run.brake(0.4);
+        run.advance(0.1 + 0.3 * STEP);
+        let valid = run.export_trial().unwrap();
+        Experiment::verify_trial(&valid).unwrap();
+        let mut file: Trial = serde_json::from_str(&valid).unwrap();
+        file.commands.clear();
+        let changed = serde_json::to_string(&file).unwrap();
+        assert!(Experiment::import_trial(&changed).is_ok());
+        assert!(Experiment::verify_trial(&changed).is_err());
+        assert!(Experiment::trial_for_comparison(&changed).is_err());
+
+        let mut file: Trial = serde_json::from_str(&valid).unwrap();
+        file.readings[1].state.omega += 0.1;
+        assert!(Experiment::verify_trial(&serde_json::to_string(&file).unwrap()).is_err());
+        file.build = "other-solver".into();
+        let cross_build = serde_json::to_string(&file).unwrap();
+        assert!(Experiment::trial_for_comparison(&cross_build).is_ok());
+        assert!(Experiment::verify_trial(&cross_build).is_err());
+    }
+
+    #[test]
+    fn import_checks_counter_signs_and_progression_but_accepts_signed_work() {
+        let mut run = Experiment::default();
+        run.kick();
+        run.brake(0.6);
+        run.advance(0.1);
+        let valid = run.export_trial().unwrap();
+        for value in [-1., 0.] {
+            let mut file: Trial = serde_json::from_str(&valid).unwrap();
+            file.checkpoint.state.brake_j = value;
+            file.readings.last_mut().unwrap().state.brake_j = value;
+            assert!(Experiment::import_trial(&serde_json::to_string(&file).unwrap()).is_err());
+        }
+        let mut file: Trial = serde_json::from_str(&valid).unwrap();
+        for s in std::iter::once(&mut file.initial.state)
+            .chain(file.readings.iter_mut().map(|r| &mut r.state))
+            .chain(std::iter::once(&mut file.checkpoint.state))
+        {
+            s.work_j -= 10.;
+            s.indicated_j -= 10.;
+            s.transfers.handle -= 10.;
+            s.transfers.rejected -= 10.;
+        }
+        assert!(Experiment::import_trial(&serde_json::to_string(&file).unwrap()).is_ok());
+    }
+
     #[test]
     fn integrated_energy_closes_after_kick_braking_and_extinction() {
         let mut run = Experiment::default();

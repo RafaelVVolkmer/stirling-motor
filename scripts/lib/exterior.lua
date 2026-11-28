@@ -157,6 +157,33 @@ local function exterior_build(source)
                }
             )
          end
+         -- Expose the same sheet thickness at each punch as at the cut edge.
+         local inside = stand - 0.03125
+         for j = 2, #l - 1 do
+            local outer = S.SHELLS_line(
+               exterior_point(stand, l[j], a),
+               exterior_point(stand, r[j], b)
+            )
+            local inner = S.SHELLS_line(
+               exterior_point(inside, l[j], a),
+               exterior_point(inside, r[j], b)
+            )
+            if j % 2 == 1 then
+               outer, inner = S.SHELLS_reverse(outer), S.SHELLS_reverse(inner)
+            end
+            exterior_face(
+               3,
+               outer,
+               inner,
+               exterior_depth(
+                  (stand + inside) / 2,
+                  (l[j] + r[j]) / 2,
+                  (a + b) / 2
+               ),
+               { { 0.32, 0.32, 0.32, 1 } },
+               0
+            )
+         end
       else
          exterior_wall(0, stand, base, top, "/0/44", "/0/21", a, b)
       end

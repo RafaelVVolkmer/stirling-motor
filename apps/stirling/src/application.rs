@@ -36,17 +36,17 @@ pub fn start() -> Result<(), JsValue> {
     use crate::browser_benchmark::{Stage, clock, measure};
     let timer = clock(&document);
     let handle = crate::runtime::mount(
-        move |request| {
+        move |request, scale| {
             let mut backend = copy.borrow_mut();
-            if backend.is_none() {
+            if backend.as_ref().is_none_or(|b| b.scale != scale) {
                 let canvas: HtmlCanvasElement = document
                     .get_element_by_id("scene-canvas")
                     .unwrap()
                     .dyn_into()?;
-                *backend = Some(CanvasBackend::new(canvas)?);
+                *backend = Some(CanvasBackend::new(canvas, scale)?);
             }
             let pose = stirling_scene::Pose::from(&request.reading);
-            let scene_key = (request.angle_deg, pose, request.cutaway);
+            let scene_key = (request.angle_deg, pose, request.cutaway, scale);
             if previous_scene != Some(scene_key) {
                 measure(timer.as_ref(), Stage::Canvas, || {
                     let frame = if request.cutaway {

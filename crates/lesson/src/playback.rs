@@ -319,6 +319,18 @@ impl PlayerState {
         self.mode = PlaybackMode::Paused;
         self.target = None;
         self.marks.clear();
+        if self.initial == Initial::Imported {
+            let state = self.experiment.reading().state;
+            let chapters = &self.manifest.chapters;
+            self.stage = chapters
+                .partition_point(|c| c.angle.to_radians() <= state.angle)
+                .saturating_sub(1);
+            if self.stage == 0 && state.rotation >= std::f64::consts::TAU {
+                self.stage = chapters.len() - 1;
+            }
+            self.marks
+                .push_back((self.stage, self.experiment.checkpoint()));
+        }
         self.missed_event = false;
         self.selected = None;
         self.formula = None;

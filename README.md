@@ -82,9 +82,14 @@ Generate a starting calibration with the native tool below. Set a distinct datas
 ```sh
 cargo run --release --locked --example experiment -- --default-calibration > nominal.json
 cargo run --release --locked --example experiment -- --export-trial --calibration nominal.json > cold-trial.json
+cargo run --release --locked --example experiment -- --verify-trial cold-trial.json
 cargo run --release --locked --example experiment -- --compare cold-trial.json observations.csv
 cargo run --release --locked --example experiment -- --compare cold-trial.json observations.csv candidate.json
 ```
+
+`--verify-trial` replays the journal from its initial checkpoint and checks every retained observation, the final controls and the sampling phase against the current solver. It exits with an error on the first discrepancy. The fractional time left before the next solver step is range-checked on import. Commands record accepted step times, so their timestamps alone cannot reconstruct that fraction.
+
+The native comparison runs the same verification automatically for a matching build. When comparing across builds, use `--verify-trial` with the originating solver for an exact reference. Browser import checks checkpoint admissibility, one step of evolution, and the progression of irreversible transfers and remaining fuel. Long trials open without replaying the whole journal.
 
 A measurement CSV starts with `time_s,rpm,base_k,water_k,wax_kg`. Use a decimal point, ordered physical times inside the trial and empty fields for unmeasured quantities. The comparison replays every command, including commands older than the displayed history, samples the nearest solver step and reports sample count and RMSE in each column's unit. A candidate calibration repeats the saved cold or 100-second preheat preparation. A custom initial checkpoint uses its recorded parameters.
 

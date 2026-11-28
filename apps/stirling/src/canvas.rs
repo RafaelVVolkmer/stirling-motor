@@ -39,6 +39,7 @@ const MIN_RASTER_SHAPES: usize = 4;
 
 pub(crate) struct CanvasBackend {
     ctx: CanvasRenderingContext2d,
+    pub(crate) scale: f64,
     paths: HashMap<usize, PreparedPath>,
     background: Option<(Arc<Vec<Arc<Shape>>>, HtmlCanvasElement)>,
     rasters: HashMap<(usize, usize), RasterRun>,
@@ -51,11 +52,16 @@ impl CanvasBackend {
         (self.raster_bytes, self.rasters.len())
     }
 
-    pub(crate) fn new(canvas: HtmlCanvasElement) -> Result<Self, JsValue> {
-        Self::with_size(canvas, 1600, 700)
+    pub(crate) fn new(canvas: HtmlCanvasElement, scale: f64) -> Result<Self, JsValue> {
+        Self::with_size(canvas, (1600. * scale) as u32, (700. * scale) as u32, scale)
     }
 
-    fn with_size(canvas: HtmlCanvasElement, width: u32, height: u32) -> Result<Self, JsValue> {
+    fn with_size(
+        canvas: HtmlCanvasElement,
+        width: u32,
+        height: u32,
+        scale: f64,
+    ) -> Result<Self, JsValue> {
         canvas.set_width(width);
         canvas.set_height(height);
         let ctx: CanvasRenderingContext2d = canvas
@@ -66,6 +72,7 @@ impl CanvasBackend {
         ctx.set_line_cap("round");
         Ok(Self {
             ctx,
+            scale,
             paths: HashMap::new(),
             background: None,
             rasters: HashMap::new(),
@@ -228,12 +235,12 @@ impl CanvasBackend {
             if offset != placement {
                 offset = placement;
                 self.ctx.set_transform(
-                    100.,
+                    100. * self.scale,
                     0.,
                     0.,
-                    -100.,
-                    origin[0],
-                    origin[1] - 100. * offset,
+                    -100. * self.scale,
+                    origin[0] * self.scale,
+                    (origin[1] - 100. * offset) * self.scale,
                 )?;
             }
             // A layer retains its pixels. Paths built just to paint that layer have no second use.
@@ -334,9 +341,9 @@ impl CanvasBackend {
                 max[0] = max[0].max(b[2]);
                 max[1] = max[1].max(b[3] + 100. * shape.offset_y);
             }
-            let origin = [min[0].floor(), min[1].floor()];
-            let width = (max[0].ceil() - origin[0]) as u32;
-            let height = (max[1].ceil() - origin[1]) as u32;
+            let origin = min.map(|v| (v * self.scale).floor());
+            let width = ((max[0] * self.scale).ceil() - origin[0]) as u32;
+            let height = ((max[1] * self.scale).ceil() - origin[1]) as u32;
             let Some(bytes) = (width as usize)
                 .checked_mul(height as usize)
                 .and_then(|n| n.checked_mul(4))
@@ -355,10 +362,10 @@ impl CanvasBackend {
                 .unwrap()
                 .create_element("canvas")?
                 .dyn_into()?;
-            let mut layer = Self::with_size(canvas.clone(), width, height)?;
+            let mut layer = Self::with_size(canvas.clone(), width, height, self.scale)?;
             layer.draw_vectors(
                 shapes,
-                Surface::Raster([800. - origin[0], 360. - origin[1]]),
+                Surface::Raster([800. - origin[0] / self.scale, 360. - origin[1] / self.scale]),
             )?;
             let raster = RasterRun {
                 shapes: shapes.to_vec(),
@@ -373,7 +380,7 @@ impl CanvasBackend {
         self.ctx.draw_image_with_html_canvas_element(
             &raster.canvas,
             raster.origin[0],
-            raster.origin[1] - 100. * shapes[0].offset_y,
+            raster.origin[1] - 100. * self.scale * shapes[0].offset_y,
         )?;
         Ok(true)
     }
@@ -390,9 +397,11 @@ impl CanvasBackend {
                 .unwrap()
                 .create_element("canvas")?
                 .dyn_into()?;
-            let mut layer = Self::new(canvas.clone())?;
+            let mut layer = Self::new(canvas.clone(), self.scale)?;
             layer.ctx.set_fill_style_str("#161616");
-            layer.ctx.fill_rect(0., 0., 1600., 700.);
+            layer
+                .ctx
+                .fill_rect(0., 0., 1600. * self.scale, 700. * self.scale);
             layer.draw_vectors(&frame.background, Surface::Background)?;
             self.background = Some((frame.background.clone(), canvas));
             self.paths.clear();
