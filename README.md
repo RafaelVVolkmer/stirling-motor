@@ -16,6 +16,8 @@ Open `http://127.0.0.1:8081/`. An optional port follows `serve`. Run `build` to 
 
 The browser starts downloading the JavaScript module and WebAssembly in parallel. Cargo packs the original vector tracks and hit regions by storing coordinate differences between angular samples. Values that cannot round-trip through the compact representation retain their full floating-point bits. Cargo also runs the nominal 100-second warm-up once at build time and embeds its checkpoint. Custom calibrations still use the solver for their own warm-up.
 
+In the cutaway, translucent red and blue identify the hot and cold gas spaces. Violet streams at both edges trace the direction of transfer through the regenerator. Their displacement follows the fraction of the sealed charge in the hot cell, including when the flow reverses or a checkpoint is restored. The inspector reports the temperatures of both regions in kelvin.
+
 The build renders the initial chart and temperatures from the first recorded state. When changing the engine artwork, regenerate its opening image from that same state using GdkPixbuf with SVG support and ImageMagick.
 
 ```sh
@@ -89,7 +91,7 @@ cargo run --release --locked --example experiment -- --compare cold-trial.json o
 
 `--verify-trial` replays the journal from its initial checkpoint and checks every retained observation, the final controls and the sampling phase against the current solver. It exits with an error on the first discrepancy. The fractional time left before the next solver step is range-checked on import. Commands record accepted step times, so their timestamps alone cannot reconstruct that fraction.
 
-The native comparison runs the same verification automatically for a matching build. When comparing across builds, use `--verify-trial` with the originating solver for an exact reference. Browser import checks checkpoint admissibility, one step of evolution, and the progression of irreversible transfers and remaining fuel. Long trials open without replaying the whole journal.
+The native comparison runs the same verification automatically for a matching build. When comparing across builds, use `--verify-trial` with the originating solver for an exact reference. Browser import checks checkpoint admissibility, one step of evolution, the local gas-cell thermal time scale relative to the solver step, and the progression of irreversible transfers and remaining fuel. Long trials open without replaying the whole journal.
 
 A measurement CSV starts with `time_s,rpm,base_k,water_k,wax_kg`. Use a decimal point, ordered physical times inside the trial and empty fields for unmeasured quantities. The comparison replays every command, including commands older than the displayed history, samples the nearest solver step and reports sample count and RMSE in each column's unit. A candidate calibration repeats the saved cold or 100-second preheat preparation. A custom initial checkpoint uses its recorded parameters.
 

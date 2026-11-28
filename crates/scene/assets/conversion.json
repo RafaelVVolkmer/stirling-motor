@@ -1,10 +1,1 @@
-{
-  "objects": 8120,
-  "shapes": 63933,
-  "uncompressed_bytes": 35260118,
-  "compressed_bytes": 5671822,
-  "static_objects": 7294,
-  "samples": 121,
-  "video_assets": false,
-  "removed_legacy_wool_tracks": 217
-}
+{"compressed_bytes":5743069,"objects":8538,"removed_legacy_wool_tracks":217,"samples":121,"shapes":64351,"static_objects":7712,"uncompressed_bytes":35776047,"video_assets":false}

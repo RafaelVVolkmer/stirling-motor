@@ -279,6 +279,7 @@ pub fn real_backend_preserves_curves_and_reuses_background_paths_and_gradients()
                 flame_fraction: 1.4,
                 wool_offset: 0.002,
                 gas_temperatures: Some([315., 298.]),
+                hot_charge_fraction: 0.48,
             }),
         );
         renderer.render(&frame).unwrap();

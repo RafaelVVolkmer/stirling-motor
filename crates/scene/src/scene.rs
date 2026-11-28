@@ -6,6 +6,7 @@ use std::sync::Arc;
 use flate2::read::GzDecoder;
 use serde::Deserialize;
 
+mod gas_mist;
 mod materials;
 use crate::Pose;
 
@@ -347,7 +348,16 @@ impl VectorAssets {
                 envelope[3] = envelope[3].max(b[3]);
                 depth = depth.min(self.shapes[index as usize].z);
             }
+            if !self.exterior && (track.id.starts_with("/11/") || track.id.starts_with("/12/")) {
+                // A slack nylon moves the wool independently of the angle samples.
+                // Reserve the gas strip up to the chamber ends at its own depth.
+                envelope[1] = envelope[1].min(280.);
+                envelope[3] = envelope[3].max(539.);
+            }
             grid.insert(envelope, depth);
+        }
+        if !self.exterior {
+            gas_mist::reserve(&mut grid);
         }
         let (wool_bounds, wool_depth) = crate::steel_wool::motion_envelope();
         grid.insert(wool_bounds, wool_depth);
@@ -445,6 +455,11 @@ impl VectorAssets {
                     self.shapes[index as usize].clone()
                 }
             };
+            if self.exterior
+                && matches!(track.id.split('/').nth(1), Some("11" | "12" | "33" | "34"))
+            {
+                continue;
+            }
             if let Some(p) = pose {
                 if let Some(shape) = materials::apply(&track.id, shape, p) {
                     moving.push((order, shape));
@@ -454,6 +469,14 @@ impl VectorAssets {
             }
         }
         if !self.exterior {
+            if let Some(p) = pose.filter(|p| p.gas_temperatures.is_some()) {
+                moving.extend(
+                    gas_mist::passages(p.hot_charge_fraction)
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, s)| (self.objects.len() + i, s)),
+                );
+            }
             moving.extend(
                 crate::steel_wool::placed_shapes(degrees, pose.map_or(0., |p| p.wool_offset))
                     .into_iter()

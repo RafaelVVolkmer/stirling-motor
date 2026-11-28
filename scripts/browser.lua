@@ -83,6 +83,109 @@ local function browser_viewport(d, index)
       return math.abs(d:WEBDRIVER_rect("html").width - sizes[index][1]) < 1
    end, "Incorrect CSS viewport")
 end
+--- Check the paused canvas and its real SVG hit targets after viewport changes.
+local function browser_density(d, url, download, density, prior)
+   if not prior then
+      d:WEBDRIVER_request("POST", "/url", { url = url .. "viewport-test.html" })
+      d:WEBDRIVER_request("POST", "/frame", { id = 0 })
+      d:WEBDRIVER_has("#stirling-player:not([data-opening]) #physics-panel")
+   end
+   local time = d:WEBDRIVER_attr("#engine-interaction", "data-time")
+   local angle = d:WEBDRIVER_attr("#engine-interaction", "data-angle")
+   if prior then
+      assert(time == prior.time and angle == prior.angle)
+      d:WEBDRIVER_wait(function()
+         return d:WEBDRIVER_request("POST", "/execute/sync", {
+            script = [[const c = document.querySelector('#scene-canvas');
+               const scale = Math.min(2,Math.max(0.5,Math.ceil(c.getBoundingClientRect().width*devicePixelRatio/400)/4));
+               return Math.abs(devicePixelRatio-arguments[0]) < 0.02 && c.width === 1600*scale;]],
+            args = { density },
+         })
+      end, "Stationary viewport did not redraw at the new DPR")
+   end
+   local rows, warm = {}, nil
+   -- Repeat the same raster sizes after one warm pass and record WASM memory.
+   for cycle = 1, 3 do
+      for _, index in ipairs({ 7, 6, 5 }) do
+         browser_viewport(d, index)
+         local row = d:WEBDRIVER_wait(
+            function()
+               return d:WEBDRIVER_request("POST", "/execute/sync", {
+                  script = [=[return (async () => {
+                  const c = document.querySelector('#scene-canvas');
+                  const r = c.getBoundingClientRect(), dpr = devicePixelRatio;
+                  const scale = Math.min(2, Math.max(0.5, Math.ceil(r.width*dpr/400)/4));
+                  if (c.width !== 1600*scale || c.height !== 700*scale) return false;
+                  const ctx = c.getContext('2d');
+                  const buf = ctx.getImageData(0,0,Math.round(900*scale),c.height);
+                  const pixel = (x,y) => 4*(Math.floor(y*scale)*buf.width + Math.floor(x*scale));
+                  const view = document.querySelector('.engine-stage').getBoundingClientRect();
+                  for (const [x,y,id] of [[546,85,'flywheel'],[347,110,'upper_shell']]) {
+                     const left = r.left+x*r.width/1600, top = r.top+y*r.height/700;
+                     if (left < view.left || left >= view.right || top < view.top || top >= view.bottom) return false;
+                     const hit = document.elementFromPoint(left,top);
+                     if (hit?.closest('.component-hit')?.dataset.component !== id) return false;
+                     const i = pixel(x,y), [red,green,blue] = buf.data.subarray(i,i+3);
+                     if (id === 'upper_shell' ? red-green < 35 : Math.min(red,blue) < 85) return false;
+                     hit.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                     await new Promise(requestAnimationFrame);
+                     if (document.querySelector('#physics-panel').dataset.selected !== id) return false;
+                  }
+                  const bounds = [900,700,0,0];
+                  for (let y=0; y<700; y+=4) for (let x=0; x<900; x+=4) {
+                     const i = pixel(x,y);
+                     if (Math.max(...buf.data.subarray(i,i+3)) < 55) continue;
+                     bounds[0] = Math.min(bounds[0],x); bounds[1] = Math.min(bounds[1],y);
+                     bounds[2] = Math.max(bounds[2],x); bounds[3] = Math.max(bounds[3],y);
+                  }
+                  const {default:init} = await import('./assets/js/stirling_ranim.js');
+                  return {dpr, width:c.width, height:c.height, bounds, wasmBytes:(await init()).memory.buffer.byteLength};
+               })()]=],
+                  args = {},
+               })
+            end,
+            "Paused canvas pixels or component hit targets after resize",
+            15000
+         )
+         assert(not density or math.abs(row.dpr - density) < 0.02)
+         local b = row.bounds
+         assert(
+            b[1] >= 248
+               and b[1] <= 272
+               and b[2] <= 24
+               and b[2] >= 8
+               and b[3] >= 592
+               and b[3] <= 612
+               and b[4] >= 652
+               and b[4] <= 672,
+            "Clipped or misplaced paused assembly"
+         )
+         assert(
+            d:WEBDRIVER_attr("#engine-interaction", "data-time") == time
+               and d:WEBDRIVER_attr("#engine-interaction", "data-angle")
+                  == angle
+         )
+         rows[#rows + 1] = row
+      end
+      if cycle == 1 then
+         warm = rows[#rows].wasmBytes
+      end
+   end
+   assert(
+      rows[#rows].wasmBytes <= warm + 2 * 1024 * 1024,
+      "WASM growth after repeated canvas resize"
+   )
+   sys.SYSTEM_write(
+      download
+         .. "/"
+         .. d.engine
+         .. "-resize-"
+         .. tostring(math.floor(rows[1].dpr * 100 + 0.5))
+         .. ".json",
+      json.JSON_encode(rows) .. "\n"
+   )
+   return { time = time, angle = angle }
+end
 --- Check readable chart labels, header dimensions and plot alignment.
 local function browser_readable(d)
    local hdr, panel =
@@ -725,6 +828,28 @@ function M.BROWSER_run()
             local candidate = browser_performance(d, url, download, false)
             if baseline then
                browser_compare(candidate, baseline)
+            end
+            local paused = browser_density(d, url, download)
+            if engine == "chrome" then
+               d:WEBDRIVER_request("POST", "/goog/cdp/execute", {
+                  cmd = "Emulation.setDeviceMetricsOverride",
+                  params = {
+                     width = 1780,
+                     height = 1050,
+                     deviceScaleFactor = 1.75,
+                     mobile = false,
+                  },
+               })
+               browser_density(d, url, download, 1.75, paused)
+            else
+               d:WEBDRIVER_close()
+               d = Driver.WEBDRIVER_new(engine, port, download, 1.75)
+               d:WEBDRIVER_request(
+                  "POST",
+                  "/window/rect",
+                  { width = 1780, height = 1050 }
+               )
+               browser_density(d, url, download, 1.75)
             end
          end, debug.traceback)
          if d then

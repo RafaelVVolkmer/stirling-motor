@@ -345,6 +345,25 @@ fn scene_scale(canvas: &Element, window: &web_sys::Window) -> f64 {
     ((physical_width / 1600. * 4.).ceil() / 4.).clamp(0.5, 2.)
 }
 
+// Moving a paused window between screens can change DPR without resizing it.
+fn watch_density(window: web_sys::Window, canvas: Element, runtime: Rc<RefCell<Runtime>>) {
+    let resolution = format!("(resolution: {}dppx)", window.device_pixel_ratio());
+    let Ok(Some(query)) = window.match_media(&resolution) else {
+        return;
+    };
+    let current = query.clone();
+    let changed = Closure::once_into_js(move || {
+        current.set_onchange(None);
+        {
+            let mut rt = runtime.borrow_mut();
+            rt.scene_scale = scene_scale(&canvas, &window);
+            rt.invalidate();
+        }
+        watch_density(window, canvas, runtime);
+    });
+    query.set_onchange(Some(changed.unchecked_ref()));
+}
+
 pub(crate) fn mount<F>(render: F, interaction: Interaction) -> Result<UiHandle, JsValue>
 where
     F: FnMut(RenderRequest, f64) -> Result<(), JsValue> + 'static,
@@ -767,6 +786,7 @@ where
     {
         let copy = runtime.clone();
         let canvas = el(&document, "scene-canvas")?;
+        watch_density(window.clone(), canvas.clone(), copy.clone());
         let viewport = window.clone();
         let listener = Closure::<dyn FnMut(Event)>::new(move |_| {
             let mut rt = copy.borrow_mut();

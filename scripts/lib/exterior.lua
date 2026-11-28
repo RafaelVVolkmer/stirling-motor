@@ -26,9 +26,108 @@ local function exterior_arc(r, h, a, b)
       exterior_point(r, h, b),
    }
 end
+--- Close the shallow dome at the centre of the pressed floor.
+local function exterior_dishCentre(face)
+   local cap = {}
+   for a = 0, 315, 45 do
+      cap = S.SHELLS_join(cap, exterior_arc(0.307, -1.513, a, a + 45))
+   end
+   face.p = { cap }
+   face.z = round(-1.513 * 8 * S.tilt)
+end
+--- Turn the stamped can ends around the same camera axis as the shell.
+--- Each station specifies radius and axial height in projected scene units.
+local function exterior_ends(closure)
+   local faces = {}
+   local function exterior_profile(group, name, stations, full)
+      local first, last = -178, 62
+      if full then
+         if closure then
+            return
+         end
+         last = 182
+      elseif closure then
+         first, last = 62, 182
+      end
+      for i = 2, #stations do
+         local lo, hi = stations[i - 1], stations[i]
+         for a = first, last - 20, 20 do
+            local b = a + 20
+            local lower = exterior_arc(lo[1], lo[2], a, b)
+            local upper = exterior_arc(hi[1], hi[2], a, b)
+            local r, h = (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2
+            local paint = hi[3] and { 0.045, 0.36, 0.16, 1 }
+               or { 0.65, 0.67, 0.69, 1 }
+            faces[#faces + 1] = {
+               ("/%d/formed/%s/%d/%d"):format(group, name, i, a),
+               {
+                  p = { S.SHELLS_band(lower, upper) },
+                  f = { paint },
+                  s = { paint },
+                  w = 0.45,
+                  g = { lower[1], lower[4] },
+                  z = round(
+                     8 * (h * S.tilt + r * sin(rad(a + 10)) * cos(elevation))
+                  ),
+               },
+            }
+         end
+      end
+   end
+   -- The red support has an open mouth. The fold returns down its inner wall.
+   exterior_profile(5, "mouth", {
+      { 0.549, 2.753 },
+      { 0.566, 2.768 },
+      { 0.569, 2.795 },
+      { 0.552, 2.813 },
+      { 0.526, 2.817 },
+      { 0.506, 2.803 },
+      { 0.501, 2.782 },
+      { 0.463, 2.770 },
+      { 0.461, 2.749 },
+   }, true)
+   -- The membrane seats inside the green rim. The cut exposes its return.
+   exterior_profile(13, "seat", {
+      { 0.644, 0.39 },
+      { 0.648, 0.47, true },
+      { 0.673, 0.525, true },
+      { 0.701, 0.556, true },
+      { 0.703, 0.588, true },
+      { 0.714, 0.598 },
+      { 0.714, 0.618 },
+      { 0.697, 0.634 },
+      { 0.673, 0.634 },
+      { 0.657, 0.620 },
+   }, false)
+   -- Drawn aluminium turns under the green body onto a narrow standing ring.
+   exterior_profile(10, "heel", {
+      { 0.491, -1.654 },
+      { 0.520, -1.671 },
+      { 0.548, -1.667 },
+      { 0.563, -1.649 },
+      { 0.569, -1.614 },
+   }, true)
+   exterior_profile(7, "shoulder", {
+      { 0.569, -1.614 },
+      { 0.576, -1.575 },
+      { 0.597, -1.537, true },
+      { 0.627, -1.481, true },
+      { 0.642, -1.431, true },
+      { 0.64375, -1.3858, true },
+   }, false)
+   -- The exposed floor is dished up inside the foot, including in the cut.
+   exterior_profile(10, "dish", {
+      { 0.569, -1.614 },
+      { 0.540, -1.606 },
+      { 0.516, -1.562 },
+      { 0.442, -1.534 },
+      { 0.307, -1.513 },
+   }, true)
+   return faces
+end
 --- Build the closed housing in depth order.
 local function exterior_build(source)
-   local added = {}
+   local added = exterior_ends(true)
    --- Append a generated face to the shape tracks.
    local function exterior_add(group, s)
       added[#added + 1] = { ("/%d/exterior/%d"):format(group, #added), s }
@@ -303,6 +402,7 @@ local function exterior_build(source)
       g = { { -4.62, h }, { -3.68, h } },
       z = 8 * h * S.tilt,
    })
+   added[#added][1] = "/5/lid"
    local removed = { "/2/0", "/2/1", "/9/0", "/9/1", "/14/3203", "/14/3204" }
    for id in pairs(source) do
       local n = tonumber(id:match("^/23/0/[12]/(%d+)$"))
@@ -317,6 +417,11 @@ local function exterior_build(source)
    table.sort(removed)
    return { added = added, removed = removed }
 end
-return { EXTERIOR_build = exterior_build, EXTERIOR_point = exterior_point }
+return {
+   EXTERIOR_build = exterior_build,
+   EXTERIOR_point = exterior_point,
+   EXTERIOR_ends = exterior_ends,
+   EXTERIOR_dishCentre = exterior_dishCentre,
+}
 
 -- EOF

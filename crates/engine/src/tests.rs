@@ -453,3 +453,26 @@ fn resume_rejects_a_charge_that_leaves_the_thermal_domain_in_one_step() {
         "Checkpoint leaves the solver domain on the next step"
     );
 }
+
+#[test]
+fn resume_rejects_a_thin_charge_that_survives_the_first_step() {
+    let params = PhysicalParameters {
+        gas_film: 400.,
+        ..PhysicalParameters::default()
+    };
+    let mut engine = Engine::configured(params).unwrap();
+    engine.s.hot_wall = 1000.;
+    engine.s.cold_wall = 1000.;
+    assert!(Engine::resume(params, engine.checkpoint()).is_ok());
+    let ratio = 1001. / engine.sample().pressure;
+    engine.s.energy *= ratio;
+    engine.s.hot_moles *= ratio;
+    engine.moles *= ratio;
+    let checkpoint = engine.checkpoint();
+    engine.advance(STEP);
+    assert!(engine.sample().gas_cold > 0.);
+    assert_eq!(
+        Engine::resume(params, checkpoint).unwrap_err(),
+        "Gas-cell thermal time scale is shorter than the solver step"
+    );
+}

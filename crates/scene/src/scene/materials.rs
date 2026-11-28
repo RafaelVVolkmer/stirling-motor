@@ -149,17 +149,66 @@ fn shade_wire(s: &mut Shape) {
     }
 }
 
+// Recover the normal of each stamped annular band from its two meridian
+// stations. Lighting the section normal gives the rolled lip its rounded edge.
+fn formed_sheet(s: &mut Shape, start: f64) {
+    let a = start.to_radians();
+    let Some(path) = s.p.first().filter(|p| p.len() == 16) else {
+        return;
+    };
+    let radial_change = (path[12][0] - path[0][0]) / a.cos();
+    let height_change =
+        path[12][1] - path[0][1] + radial_change * 12_f64.to_radians().sin() * a.sin();
+    let length = height_change.hypot(radial_change);
+    if !length.is_finite() || length < 1e-8 {
+        return;
+    }
+    let (radial, ny) = (height_change / length, -radial_change / length);
+    let painted = s.f[0][1] > 2. * s.f[0][0];
+    let stops = [start, start + 10., start + 20.].map(|angle| {
+        let (az, ax) = angle.to_radians().sin_cos();
+        let (nx, nz) = (radial * ax, radial * az);
+        let light = studio::diffuse(nx, ny, nz);
+        let reflection = studio::reflection(nx, ny, if painted { 0.22 } else { 0.085 });
+        if painted && 0.208 * ny + 0.978 * nz >= 0. {
+            let sheen = 0.13 * reflection;
+            [
+                0.023 + sheen,
+                0.19 + 0.23 * light + sheen,
+                0.081 + sheen,
+                1.,
+            ]
+        } else {
+            let v = (0.16 + 0.49 * light + 0.36 * reflection).min(0.98);
+            [v * 0.97, v, 0.020 + 0.98 * v, 1.]
+        }
+    });
+    s.f = Arc::new(stops.to_vec());
+    s.s = s.f.clone();
+}
+
 pub(super) fn prepare(id: &str, s: &mut Shape) {
-    if id == "/10/0" {
-        // Bare metal inside the hot chamber, surrounded by the painted wall.
-        s.g = [[-4.78, -1.48], [-3.52, -1.70]];
+    if id.contains("/formed/")
+        && let Some(angle) = id.rsplit('/').next().and_then(|a| a.parse().ok())
+    {
+        formed_sheet(s, angle);
+        return;
+    }
+    if id == "/5/lid" || id.starts_with("/5/73/") {
+        s.g = [[-4.72, 2.78], [-3.58, 2.78]];
         s.f = Arc::new(vec![
-            [0.21, 0.23, 0.22, 1.],
-            [0.45, 0.47, 0.43, 1.],
-            [0.34, 0.35, 0.31, 1.],
-            [0.20, 0.21, 0.21, 1.],
-            [0.29, 0.30, 0.29, 1.],
+            [0.30, 0.32, 0.34, 1.],
+            [0.78, 0.79, 0.80, 1.],
+            [0.49, 0.51, 0.52, 1.],
         ]);
+        s.s = s.f.clone();
+        return;
+    }
+    if id == "/10/0" {
+        // The dome flattens into the same upward-facing aluminium at its centre.
+        let v =
+            0.16 + 0.49 * studio::diffuse(0., 1., 0.) + 0.36 * studio::reflection(0., 1., 0.085);
+        s.f = Arc::new(vec![[v * 0.97, v, 0.020 + 0.98 * v, 1.]]);
         s.s = s.f.clone();
         return;
     }
@@ -381,30 +430,48 @@ pub(super) fn apply(id: &str, s: Arc<Shape>, p: Pose) -> Option<Arc<Shape>> {
         tray.s = tray.f.clone();
         return Some(Arc::new(tray));
     }
-    // The coloured dots are Eulerian temperature markers, not molecular trajectories.
     if let Some(temps) = p.gas_temperatures {
         match group(id) {
-            "11" | "12" | "33" | "34" => {
-                let temperature = temps[usize::from(matches!(group(id), "12" | "34"))];
-                let fraction = ((temperature - 275.) / 100.).clamp(0., 1.);
-                let mut shape = (*s).clone();
-                shape.cacheable = false;
-                let volume = matches!(group(id), "11" | "12");
-                let color = |c: &mut Color| {
-                    c[0] = 0.18 + 0.82 * fraction;
-                    c[1] = 0.67 - 0.31 * fraction;
-                    c[2] = 0.97 - 0.71 * fraction;
-                    if volume {
-                        c[3] *= 0.32;
+            "33" | "34" => return None,
+            part @ ("11" | "12") => {
+                let hot = part == "11";
+                let temperature = temps[usize::from(!hot)];
+                let strength = ((temperature - 275.) / 120.).clamp(0., 1.);
+                let mut mist = (*s).clone();
+                // The source is a projected vertical strip. Attach its inner
+                // edge to the independently moving wool; the wall end stays put.
+                let path = Arc::make_mut(&mut mist.p)
+                    .first_mut()
+                    .filter(|p| p.len() == 16)?;
+                for (edge, segment) in path.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                    for (i, point) in segment.iter_mut().enumerate() {
+                        let t = i as f64 / 3.;
+                        let upper = [0., t, 1., 1. - t][edge];
+                        point[1] += p.wool_offset * if hot { upper } else { 1. - upper };
                     }
+                }
+                let x = path[0][0];
+                let mut edges = [
+                    [x, (path[0][1] + path[4][1]) * 0.5],
+                    [x, (path[8][1] + path[12][1]) * 0.5],
+                ];
+                if !hot {
+                    edges.reverse();
+                }
+                mist.g = edges;
+                let rgb = if hot {
+                    [1., 0.24, 0.20]
+                } else {
+                    [0.18, 0.56, 1.]
                 };
-                for c in Arc::make_mut(&mut shape.f) {
-                    color(c);
-                }
-                for c in Arc::make_mut(&mut shape.s) {
-                    color(c);
-                }
-                return Some(Arc::new(shape));
+                mist.f = [0.39 + 0.11 * strength, 0.31, 0.15, 0.055]
+                    .map(|a| [rgb[0], rgb[1], rgb[2], a])
+                    .to_vec()
+                    .into();
+                mist.w = 0.;
+                mist.bounds = None;
+                mist.cacheable = false;
+                return Some(Arc::new(mist));
             }
             // The source arrows depict a prescribed isothermal cycle. The
             // experiment reports instantaneous signed heat rates in the inspector.

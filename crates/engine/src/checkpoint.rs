@@ -50,6 +50,19 @@ impl Engine {
         probe
             .validate_coordinates()
             .map_err(|_| "Checkpoint leaves the solver domain on the next step")?;
+        // Resolve each cell's wall/matrix film relaxation within a fixed step.
+        // A very small charge can survive the probe yet amplify disturbances
+        // on subsequent steps. C / G is the local thermal time scale in seconds.
+        for (moles, area) in [
+            (c.state.hot_moles, crate::HOT_SKIN),
+            (c.moles - c.state.hot_moles, crate::COLD_SKIN),
+        ] {
+            let capacity = moles * crate::CV_R * crate::R;
+            let conductance = crate::gas::MATRIX_FILM + p.gas_film * area;
+            if capacity < STEP * conductance {
+                return Err("Gas-cell thermal time scale is shorter than the solver step");
+            }
+        }
         Ok(engine)
     }
 

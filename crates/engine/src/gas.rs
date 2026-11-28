@@ -1,6 +1,8 @@
 //! Two common-pressure control volumes exchange enthalpy through the regenerator.
 use crate::parameters::{AREA, CP_R, R, STEEL_CP};
 use crate::{Sample, State};
+/// Effective heat conductance between each gas cell and its half of the matrix (W/K).
+pub(super) const MATRIX_FILM: f64 = 0.035;
 pub(super) struct GasRates {
     pub(super) energy: f64,
     pub(super) hot_moles: f64,
@@ -10,8 +12,8 @@ pub(super) struct GasRates {
 /// Apply the open-cell first laws and both regenerator heat balances.
 pub(super) fn rates(s: &State, a: &Sample, dvol: f64) -> GasRates {
     let dvh = AREA * s.wool_v;
-    let reg_hot = 0.035 * (s.matrix - a.gas_hot);
-    let reg_cold = 0.035 * (s.matrix_cold - a.gas_cold);
+    let reg_hot = MATRIX_FILM * (s.matrix - a.gas_hot);
+    let reg_cold = MATRIX_FILM * (s.matrix_cold - a.gas_cold);
     let qh = a.gas_wall_w[0] + reg_hot;
     let qc = a.gas_wall_w[1] + reg_cold;
     let volume = a.vh + a.vc;

@@ -55,10 +55,18 @@ function exports.ASSETS_prepare(dir)
       )
    end
    local v = assets_read("motor.vectors.json.gz")
-   local changed = S.SHELLS_seatUpper(v)
+   S.SHELLS_chamberHeel(v)
+   S.SHELLS_seatUpper(v)
    local tracks, used = {}, {}
    for _, t in ipairs(v.objects) do
-      if not t.id:match("^/21/") then
+      if t.id == "/10/0" then
+         E.EXTERIOR_dishCentre(v.shapes[t.samples[1] + 1])
+      end
+      if
+         not t.id:match("^/21/")
+         and not t.id:find("/formed/", 1, true)
+         and not t.id:match("^/10/1/")
+      then
          tracks[#tracks + 1] = t
          for _, n in ipairs(t.samples) do
             if n >= 0 then
@@ -74,9 +82,9 @@ function exports.ASSETS_prepare(dir)
          shapes[#shapes + 1] = s
       end
    end
-   changed = changed or #tracks ~= #v.objects or #shapes ~= #v.shapes
+   local ends = E.EXTERIOR_ends(false)
    local outputs = {}
-   if changed then
+   do
       local static = 0
       for _, t in ipairs(tracks) do
          local still = true
@@ -88,6 +96,15 @@ function exports.ASSETS_prepare(dir)
             static = static + 1
          end
       end
+      for _, face in ipairs(ends) do
+         local samples = {}
+         for i = 1, #tracks[1].samples do
+            samples[i] = #shapes
+         end
+         tracks[#tracks + 1] = { id = face[1], samples = samples }
+         shapes[#shapes + 1] = face[2]
+      end
+      static = static + #ends
       v.objects, v.shapes = tracks, shapes
       local raw = json.JSON_encode(v)
       outputs["motor.vectors.json.gz"] = sys.SYSTEM_spawn(
@@ -196,10 +213,11 @@ function exports.ASSETS_prepare(dir)
       local groups = {
          lower_shell = assets_set("0 1 2 3 4"),
          upper_shell = assets_set("5 6"),
-         others = assets_set("7 8 9 10 13 14 16 17 18"),
+         chamber = assets_set("7 8 9 13"),
+         others = assets_set("10 14 16 17 18"),
       }
       local fixed = assets_layers(groups, { removed = {}, added = {} })
-      for _, key in ipairs({ "upper_shell", "lower_shell" }) do
+      for _, key in ipairs({ "upper_shell", "lower_shell", "chamber" }) do
          local part = data.fixed_parts[key]
          local details = {}
          if key == "upper_shell" then
@@ -211,7 +229,7 @@ function exports.ASSETS_prepare(dir)
                   ),
                }
             end
-         else
+         elseif key == "lower_shell" then
             for _, p in ipairs(part.outline) do
                if not p.closed then
                   details[#details + 1] = p

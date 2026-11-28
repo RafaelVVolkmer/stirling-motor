@@ -126,6 +126,22 @@ local function shells_recast(shape, path, dh)
    end
    shape.z = round(shape.z + 8 * (dh * S.tilt - (dy - dh) / S.tilt))
 end
+--- End the straight chamber sheets where the stamped heel takes over.
+--- Recover the lower arc from its matching upper arc, including on a rebuild.
+function S.SHELLS_chamberHeel(data)
+   for _, track in ipairs(data.objects) do
+      if track.id:match("^/[789]/%d+$") then
+         local face = data.shapes[track.samples[1] + 1]
+         local path = face.p[1]
+         local upper = S.SHELLS_reverse({ table.unpack(path, 9, 12) })
+         local lower = {}
+         for i, pt in ipairs(upper) do
+            lower[i] = { pt[1], round(pt[2] - 1.94581) }
+         end
+         face.p = { S.SHELLS_band(lower, upper) }
+      end
+   end
+end
 --- Fit the upper housing to the lower rim and preserve the central opening.
 -- @param data table Decoded scene tracks to update.
 -- @return boolean Whether new geometry was inserted.

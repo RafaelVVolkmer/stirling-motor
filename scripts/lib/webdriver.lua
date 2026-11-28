@@ -41,7 +41,7 @@ end
 -- @param port number Loopback TCP port.
 -- @param download string Absolute download directory.
 -- @return table Open WebDriver session.
-function W.WEBDRIVER_new(engine, port, download)
+function W.WEBDRIVER_new(engine, port, download, density)
    local d =
       setmetatable({ engine = engine, base = "http://127.0.0.1:" .. port }, W)
    local caps = { browserName = engine }
@@ -62,6 +62,7 @@ function W.WEBDRIVER_new(engine, port, download)
       caps["moz:firefoxOptions"] = {
          args = { "-headless" },
          prefs = {
+            ["layout.css.devPixelsPerPx"] = density and tostring(density),
             ["dom.modelcontext.enabled"] = true,
             ["dom.modelcontext.testing.enabled"] = true,
             ["browser.download.folderList"] = 2,

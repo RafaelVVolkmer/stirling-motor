@@ -6,6 +6,8 @@ pub struct Pose {
     pub wool_offset: f64, // vertical displacement in original scene coordinates
     pub wax_fraction: f64,
     pub flame_fraction: f64,
+    /// Fraction of the sealed charge in the lower, hot cell.
+    pub hot_charge_fraction: f64,
     pub gas_temperatures: Option<[f64; 2]>,
 }
 impl Default for Pose {
@@ -15,6 +17,7 @@ impl Default for Pose {
             wool_offset: 0.,
             wax_fraction: 1.,
             flame_fraction: 1.,
+            hot_charge_fraction: 0.5,
             gas_temperatures: None,
         }
     }
@@ -62,6 +65,7 @@ impl From<&Reading> for Pose {
             wax_fraction: (reading.sample.wax_height / (0.50 * METRES_PER_VERTICAL_UNIT))
                 .clamp(0., 1.),
             flame_fraction: reading.sample.flame_height / (0.3627 * METRES_PER_VERTICAL_UNIT),
+            hot_charge_fraction: reading.state.hot_moles / reading.moles,
             gas_temperatures: Some([reading.sample.gas_hot, reading.sample.gas_cold]),
         }
     }
