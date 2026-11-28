@@ -7,9 +7,9 @@
   <meta name="description" data-i18n-content="page.description" content="{{page.description}}">
   <title data-i18n="page.title">{{page.title}}</title>
   <link rel="icon" type="image/x-icon" href="./assets/icons/stirling-favicon.ico">
-  <link rel="stylesheet" href="./assets/css/player.css">
-  <link rel="modulepreload" href="./assets/js/stirling_ranim.js">
-  <link rel="preload" href="./assets/wasm/stirling_ranim_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="stylesheet" href="{{asset.css}}">
+  <link rel="modulepreload" href="{{asset.module}}">
+  <link rel="preload" href="{{asset.wasm}}" as="fetch" type="application/wasm" crossorigin>
 </head>
 <body>
   <main id="stirling-player" class="page" data-opening>
@@ -18,10 +18,11 @@
   <noscript><p class="startup-notice">{{page.noscript}}</p></noscript>
   <aside id="boot-error" class="startup-notice" hidden>
     <p role="alert">{{page.startup_error}}</p>
+    <details><summary>{{page.details}}</summary><code id="boot-detail"></code></details>
     <button class="button" type="button" id="retry-startup">{{page.retry}}</button>
   </aside>
   <script type="module">
-    const startup = import("./assets/js/stirling_ranim.js");
+    const startup = import("{{asset.module}}");
     try {
       document.modelContext?.waitForToolsUntil?.(startup);
     } catch (error) {
@@ -39,7 +40,12 @@
       console.error("Simulation startup failed", error);
       document.documentElement.dataset.webmcpStatus = "startup-failed";
       document.getElementById("boot-error").hidden = false;
-      document.getElementById("retry-startup").onclick = () => location.reload();
+      document.getElementById("boot-detail").textContent = String(error?.message || error);
+      document.getElementById("retry-startup").onclick = () => {
+        const url = new URL(location.href);
+        url.searchParams.set("retry", Date.now());
+        location.replace(url);
+      };
     }
   </script>
 </body>

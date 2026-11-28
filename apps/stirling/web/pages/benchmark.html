@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="page.title">{{page.title}}</title>
 <link rel="icon" href="./assets/icons/stirling-favicon.ico" type="image/x-icon">
-<link rel="stylesheet" href="./assets/css/player.css">
+<link rel="stylesheet" href="{{asset.css}}">
 <link rel="stylesheet" href="./assets/css/benchmark.css">
 <main id="benchmark-page" class="page">
 <label class="language-picker"><span class="sr-only" data-i18n="language.label">{{language.label}}</span><select id="language-picker" data-i18n-aria-label="language.label"><option lang="pt-BR" value="pt-BR" data-i18n="language.pt">{{language.pt}}</option><option lang="en" value="en" data-i18n="language.en">{{language.en}}</option><option lang="es" value="es" data-i18n="language.es">{{language.es}}</option></select></label>
@@ -17,5 +17,5 @@
   <div class="results"><table hidden id="results"><thead><tr><th data-i18n="benchmark.width">{{benchmark.width}}</th><th data-i18n="benchmark.scenario">{{benchmark.scenario}}</th><th data-i18n="benchmark.fps">{{benchmark.fps}}</th><th data-i18n="benchmark.median">{{benchmark.median}}</th><th data-i18n="benchmark.p95">{{benchmark.p95}}</th><th data-i18n="benchmark.intervals">{{benchmark.intervals}}</th></tr></thead><tbody></tbody></table></div>
   <p data-i18n="benchmark.note">{{benchmark.note}}</p>
 </main>
-<script type="module" src="./assets/js/stirling_ranim.js"></script>
+<script type="module" src="{{asset.module}}"></script>
 </html>

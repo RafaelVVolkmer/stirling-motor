@@ -49,11 +49,6 @@ function package_check.PACKAGE_CHECK_rebuild()
       "Published icon differs from source"
    )
    assert(
-      uv.fs_stat(root .. "/release/dist/assets/wasm/stirling_ranim_bg.wasm").size
-         > 0,
-      "Missing WASM module"
-   )
-   assert(
       sys.SYSTEM_read(root .. "/release/specs/ui.xml")
          == sys.SYSTEM_read(root .. "/crates/lesson/locales/ui.xml")
    )
@@ -64,9 +59,21 @@ function package_check.PACKAGE_CHECK_rebuild()
    )
    package_check_page(site, "index.html")
    package_check_page(site, "benchmark.html")
+   local html = sys.SYSTEM_read(site .. "/index.html")
+   local module = assert(html:match('rel="modulepreload" href="%./([^"]+)"'))
+   local wasm = assert(html:match('href="%./(assets/wasm/[^"]+)"'))
+   local css = assert(html:match('rel="stylesheet" href="%./([^"]+)"'))
+   for _, asset in ipairs({ module, wasm, css }) do
+      assert(
+         sys.SYSTEM_sha(site .. "/" .. asset):sub(1, 16)
+            == asset:match("%.([%da-f]+)%.[%a]+$"),
+         "Content fingerprint differs: " .. asset
+      )
+   end
+   assert(html:find('import("./' .. module .. '")', 1, true))
    assert(
-      sys.SYSTEM_read(site .. "/assets/js/stirling_ranim.js")
-         :find("../wasm/stirling_ranim_bg.wasm", 1, true)
+      sys.SYSTEM_read(site .. "/" .. module)
+         :find("../" .. wasm:sub(#"assets/" + 1), 1, true)
    )
    for _, name in ipairs({ "equations.json", "manifest.json" }) do
       assert(

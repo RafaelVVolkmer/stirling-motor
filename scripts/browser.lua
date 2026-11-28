@@ -53,6 +53,7 @@ local sizes = {
       1280,
       900,
    },
+   { 1344, 748 },
 }
 --- Build a fixture with selectable CSS viewport dimensions.
 local function browser_viewportFixture()
@@ -191,13 +192,13 @@ local function browser_readable(d)
    local hdr, panel =
       d:WEBDRIVER_rect(".inspector-header"), d:WEBDRIVER_rect("#formula-scroll")
    assert(
-      math.abs(hdr.height - 88) < 1
+      math.abs(hdr.height - 80) < 1
          and math.abs(hdr.y + hdr.height - panel.y) < 1,
       "Inspector header moved"
    )
    local tab = d:WEBDRIVER_rect("#tab-formulas")
    assert(
-      tab.height >= 43.99
+      tab.height >= 39.99
          and tonumber(
                d:WEBDRIVER_element("#tab-formulas", "GET", "css/font-size")
                   :match("[%d.]+")
@@ -216,13 +217,13 @@ local function browser_readable(d)
       left.x + left.width <= right.x + 1 and math.abs(left.y - right.y) <= 1,
       "Charts overlap or lost alignment"
    )
+   local svg = d:WEBDRIVER_rect("#scene-panel")
    assert(
       legend.y >= right.y + right.height - 1
-         and legend.y + legend.height <= panel.y + panel.height + 1,
+         and legend.y + legend.height <= svg.y + svg.height + 1,
       "Cycle legend exceeds its reader"
    )
    assert(d:WEBDRIVER_count("[data-phase-label][data-current='true']") == 1)
-   local svg = d:WEBDRIVER_rect("#scene-panel")
    assert(
       d:WEBDRIVER_element("#formula-scroll", "GET", "property/scrollWidth")
          <= panel.width + 1,
@@ -774,13 +775,29 @@ local function browser_compare(candidate, baseline)
 end
 
 local M = { BROWSER_withServer = browser_withServer }
+--- Surface the original JavaScript/WASM error in the CI log if mounting fails.
+local function browser_ready(d)
+   d:WEBDRIVER_has(
+      "#stirling-player:not([data-opening]), #boot-error:not([hidden])"
+   )
+   if d:WEBDRIVER_count("#boot-error:not([hidden])") > 0 then
+      error(
+         "Simulation startup failed: "
+            .. d:WEBDRIVER_element(
+               "#boot-detail",
+               "GET",
+               "property/textContent"
+            )
+      )
+   end
+end
 --- Measure navigation up to the first usable controls on the normal page.
 local function browser_startup(d, url)
    d:WEBDRIVER_request("POST", "/url", { url = url })
-   d:WEBDRIVER_has("#stirling-player:not([data-opening])")
+   browser_ready(d)
    local startup = d:WEBDRIVER_request("POST", "/execute/sync", {
       script = [[const ready = performance.getEntriesByName('stirling-interactive')[0];
-        const wasm = performance.getEntriesByType('resource').filter(r => r.name.endsWith('stirling_ranim_bg.wasm'));
+        const wasm = performance.getEntriesByType('resource').filter(r => r.name === document.querySelector('link[as=fetch]').href);
         const nav = performance.getEntriesByType('navigation')[0];
         return {navigationToControlsMs:ready.startTime, htmlResponseStartMs:nav.responseStart,
                 wasmRequests:wasm.length, wasmEncodedBytes:wasm.reduce((sum,r) => sum+r.encodedBodySize,0)};]],
@@ -810,8 +827,127 @@ local function browser_opening(d, url)
    assert(d:WEBDRIVER_element("#base-k", "GET", "text") == reading)
 end
 
---- Run the configured task to completion.
-function M.BROWSER_run()
+--- Record the workbench areas in CSS pixels, independently of scrollable content.
+local function browser_regions(d)
+   return d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = [[const selectors = [
+         '.engine-header', '.language-picker', '.engine-stage', '#scene-canvas', '#engine-interaction',
+         '#inspector', '.inspector-heading', '#legend-toggle', '#tab-formulas', '#tab-angles',
+         '#formula-scroll', '#temperatures', '.transport', '#cutaway', '#trial-status', '#cycle-toggle',
+         '#import-toggle', '#export-toggle', '#settings-toggle', '#run', '#previous', '#step', '#draw-toggle'
+      ];
+      const rects = {};
+      for (const selector of selectors) {
+         const {x,y,width,height} = document.querySelector(selector).getBoundingClientRect();
+         if (width <= 0 || height <= 0) throw new Error('Empty area: ' + selector);
+         rects[selector] = {x,y,width,height};
+      }
+      function before(first, second, axis, dimension) {
+         const a = rects[first], b = rects[second];
+         if (a[axis] + a[dimension] > b[axis] + 0.5) throw new Error(first + ' overlaps ' + second);
+      }
+      before('.engine-header', '.engine-stage', 'y', 'height');
+      before('#tab-formulas', '#tab-angles', 'x', 'width');
+      before('#tab-formulas', '#formula-scroll', 'y', 'height');
+      before('#formula-scroll', '#temperatures', 'y', 'height');
+      const buttons = ['#import-toggle', '#export-toggle', '#settings-toggle', '#run', '#previous', '#step', '#draw-toggle'];
+      for (let i = 1; i < buttons.length; i++) before(buttons[i-1], buttons[i], 'x', 'width');
+      if (document.documentElement.scrollWidth > innerWidth + 1) throw new Error('Horizontal page overflow');
+      return rects;]],
+      args = {},
+   })
+end
+
+--- Exercise the same document before and after WASM hydration at fixed viewport sizes.
+local function browser_stability(d, url, download)
+   d:WEBDRIVER_request("POST", "/window/rect", { width = 1550, height = 960 })
+   for _, index in ipairs({ 8, 2, 1 }) do
+      d:WEBDRIVER_request(
+         "POST",
+         "/url",
+         { url = url .. "stirling-motor/viewport-test.html" }
+      )
+      browser_viewport(d, index)
+      d:WEBDRIVER_has("#stirling-player[data-opening] .dock[inert]")
+      local opening = browser_regions(d)
+      local function check(state)
+         local regions = browser_regions(d)
+         for area, rect in pairs(regions) do
+            for metric, value in pairs(rect) do
+               assert(
+                  math.abs(value - opening[area][metric]) <= 0.5,
+                  ("%s %s %s at %dpx: %.2f became %.2f"):format(
+                     state,
+                     area,
+                     metric,
+                     sizes[index][1],
+                     opening[area][metric],
+                     value
+                  )
+               )
+            end
+         end
+      end
+      d:WEBDRIVER_request("POST", "/execute/sync", {
+         script = [[const script = document.createElement('script');
+            script.type = 'module'; script.textContent = document.querySelector('#deferred-start').textContent;
+            document.body.append(script);]],
+         args = {},
+      })
+      browser_ready(d)
+      d:WEBDRIVER_has("#engine-interaction[data-time]")
+      d:WEBDRIVER_request(
+         "POST",
+         "/execute/sync",
+         { script = "return document.fonts.ready.then(() => true)", args = {} }
+      )
+      check("interactive")
+      local capture = d:WEBDRIVER_element("#lesson-panel", "GET", "screenshot")
+      local evidence = download
+         .. "/"
+         .. d.engine
+         .. "-"
+         .. sizes[index][1]
+         .. "-workbench"
+      sys.SYSTEM_write(
+         evidence .. ".png",
+         sys.SYSTEM_spawn({ "base64", "--decode" }, { input = capture })
+      )
+      sys.SYSTEM_write(evidence .. ".json", json.JSON_encode(opening) .. "\n")
+      for _, action in ipairs({
+         { "#step", "#stage-1[aria-current=step]" },
+         { "#cutaway", "#engine-interaction[data-view=exterior]" },
+         { "#tab-angles", "#tab-angles[aria-selected=true]" },
+         { "#tab-formulas", "#tab-formulas[aria-selected=true]" },
+         { "#cycle-toggle", "#cycle-menu[open]" },
+         { "#cycle-toggle", "#cycle-menu:not([open])" },
+         { "#export-toggle", "#export-menu[open]" },
+         { "#export-toggle", "#export-menu:not([open])" },
+         { "#settings-toggle", "#settings-menu[open]" },
+         { "#settings-toggle", "#settings-menu:not([open])" },
+         { "#run", "#run[aria-pressed=true]" },
+         { "#run", "#run[aria-pressed=false]" },
+         { "#draw-toggle", "#draw-layer[data-active]" },
+         { "#draw-toggle", "#draw-layer:not([data-active])" },
+         { "#language-picker option[value=en]", "html[lang=en]" },
+         { "#language-picker option[value=es]", "html[lang=es]" },
+         { "#language-picker option[value='pt-BR']", "html[lang='pt-BR']" },
+      }) do
+         d:WEBDRIVER_click(action[1])
+         d:WEBDRIVER_has(action[2])
+         check(action[2])
+      end
+      browser_activate(d, ".component-label-hit[data-component='gas']")
+      d:WEBDRIVER_has("#physics-panel[data-selected=gas]")
+      check("component")
+      browser_activate(d, "#scene-panel [data-formula='0']")
+      d:WEBDRIVER_has("#physics-panel[data-formula-view='0']")
+      check("equation")
+   end
+end
+
+--- Run the release smoke check or the complete cross-browser suite.
+function M.BROWSER_run(smoke)
    sys.SYSTEM_mkdir("temp/reports/browser")
    local fixtures = { ["/viewport-test.html"] = browser_viewportFixture() }
    local index = sys.SYSTEM_read("release/dist/index.html")
@@ -820,6 +956,17 @@ function M.BROWSER_run()
       '<script type="text/plain" id="deferred-start">',
       1
    )
+   -- Match the GitHub Pages project path, including all relative imports.
+   local prefix = "/stirling-motor/"
+   for _, file in ipairs(sys.SYSTEM_files("release/dist/assets")) do
+      fixtures[prefix .. file:sub(#"release/dist/" + 1)] = sys.SYSTEM_read(file)
+   end
+   fixtures[prefix .. "opening-test.html"] = fixtures["/opening-test.html"]
+   fixtures[prefix .. "viewport-test.html"] =
+      browser_viewportFixture():gsub("src='./'", "src='opening-test.html'", 1)
+   fixtures["/previous-shell.html"] = index
+      :gsub(' data%-shell="[^"]+"', "", 1)
+      :gsub('id="draw%-layer"', 'id="previous-drawing-layer"', 1)
    fixtures["/webmcp-test.html"] = index:gsub(
       "<head>",
       [[<head><script>
@@ -841,7 +988,7 @@ function M.BROWSER_run()
       assert(fixtures["/reference/index.html"], "Missing baseline site")
    end
    browser_withServer(function(url)
-      for _, engine in ipairs({ "chrome", "firefox" }) do
+      for _, engine in ipairs(smoke and { "chrome" } or { "chrome", "firefox" }) do
          local download = assert(uv.fs_realpath("temp/reports/browser"))
          local port = engine == "chrome" and 9515 or 4444
          local driver = engine == "chrome"
@@ -859,8 +1006,8 @@ function M.BROWSER_run()
             )
             browser_opening(d, url)
             for _, asset in ipairs({
-               "/assets/js/stirling_ranim.js",
-               "/assets/wasm/stirling_ranim_bg.wasm",
+               assert(index:match('rel="modulepreload" href="%.([^"]+)"')),
+               assert(index:match('href="%.(/assets/wasm/[^"]+)"')),
             }) do
                fixtures[asset] = false
                d:WEBDRIVER_request("POST", "/url", { url = url })
@@ -877,6 +1024,16 @@ function M.BROWSER_run()
                d:WEBDRIVER_has(
                   "#stirling-player:not([data-opening]) #physics-panel"
                )
+            end
+            d:WEBDRIVER_request(
+               "POST",
+               "/url",
+               { url = url .. "previous-shell.html" }
+            )
+            d:WEBDRIVER_has("#stirling-player:not([data-opening]) #draw-layer")
+            browser_stability(d, url, download)
+            if smoke then
+               return
             end
             browser_webmcp(d, url)
             d:WEBDRIVER_request(
@@ -916,6 +1073,9 @@ function M.BROWSER_run()
                browser_density(d, url, download, 1.75)
             end
          end, debug.traceback)
+         if not passed then
+            sys.SYSTEM_write(download .. "/" .. engine .. "-failure.txt", why)
+         end
          if d then
             pcall(d.WEBDRIVER_close, d)
          end

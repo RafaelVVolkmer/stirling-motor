@@ -605,10 +605,9 @@ impl Overlay {
                     &[&text.text_content().unwrap_or_default()],
                 ),
             )?;
-            if let Ok(bounds) = text
+            if let Some(bounds) = text
                 .dyn_ref::<web_sys::SvgGraphicsElement>()
-                .unwrap()
-                .get_b_box()
+                .and_then(|label| label.get_b_box().ok())
             {
                 let rect = nodes.label.query_selector("rect")?.unwrap();
                 if bounds.width() > 0. {

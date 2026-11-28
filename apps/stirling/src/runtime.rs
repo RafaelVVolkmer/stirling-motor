@@ -202,15 +202,6 @@ impl Runtime {
                     "false"
                 },
             )?;
-            attr(
-                &el(&self.document, "run-symbol")?,
-                "d",
-                if request.mode != PlaybackMode::Paused {
-                    "M3 2h4v12H3Zm6 0h4v12H9Z"
-                } else {
-                    "M4 2.5v11l9-5.5Z"
-                },
-            )?;
             step.set_disabled(request.mode == PlaybackMode::Stepping || next.is_none());
             if let Some(index) = next {
                 step.set_attribute(
@@ -387,7 +378,10 @@ where
         }
     };
     attr(&host, "class", "page")?;
-    if host.query_selector("#lesson-panel")?.is_none() {
+    if host
+        .query_selector("#lesson-panel[data-shell='2']")?
+        .is_none()
+    {
         host.set_inner_html(SHELL);
     }
     let manifest = Manifest::bundled().map_err(|e| err(e.to_string()))?;

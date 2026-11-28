@@ -41,6 +41,20 @@ jobs:
           echo "$RUNNER_TEMP/$archive" >> "$GITHUB_PATH"
       - name: Build the static site
         run: lua5.4 scripts/stirling.lua build
+      - id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-chromedriver: true
+      - name: Check startup, recovery and layout in Chromium
+        run: lua5.4 scripts/stirling.lua browser-smoke
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke
+          path: temp/reports/browser
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

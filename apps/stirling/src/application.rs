@@ -31,7 +31,6 @@ pub fn start() -> Result<(), JsValue> {
     let mut panel_renderer = None;
     let mut list_scroll = 0;
     let mut previous_layout = None;
-    let mut previous_height = 0.;
     let document = web_sys::window().unwrap().document().unwrap();
     use crate::browser_benchmark::{Stage, clock, measure};
     let timer = clock(&document);
@@ -100,14 +99,6 @@ pub fn start() -> Result<(), JsValue> {
                     .active_element()
                     .is_some_and(|item| item.closest("#scene-panel").ok().flatten().is_some());
                 let viewport = document.get_element_by_id("formula-scroll").unwrap();
-                if previous_selection.as_ref() != Some(&selection)
-                    && viewport.has_attribute("data-opening")
-                {
-                    if let Some(ghost) = viewport.query_selector(".departing-equations")? {
-                        ghost.remove();
-                    }
-                    viewport.remove_attribute("data-opening")?;
-                }
                 let opening = previous_selection.as_ref().is_some_and(|p| {
                     p.0 == selection.0
                         && p.2 == selection.2
@@ -120,16 +111,8 @@ pub fn start() -> Result<(), JsValue> {
                         && p.1.is_some()
                         && selection.1.is_none()
                 });
-                let origin = if opening {
+                if opening {
                     list_scroll = viewport.scroll_top();
-                    crate::inspector_layout::capture(&document, selection.1)?
-                } else {
-                    None
-                };
-                if height != previous_height {
-                    root.set_attribute("height", &height.to_string())?;
-                    root.set_attribute("viewBox", &format!("0 0 660 {height}"))?;
-                    previous_height = height;
                 }
                 measure(timer.as_ref(), Stage::Dom, || panel.update(markup))?;
                 let detail = selection.2 != player::InspectorView::Angles
@@ -144,9 +127,6 @@ pub fn start() -> Result<(), JsValue> {
                 if previous_layout.as_ref() != Some(&layout) {
                     crate::inspector_layout::apply(&document, height, detail)?;
                     previous_layout = Some(layout);
-                }
-                if let Some((ghost, offset)) = origin {
-                    crate::inspector_layout::animate(&document, ghost, offset)?;
                 }
                 if previous_selection.as_ref() != Some(&selection) {
                     let angles = request.inspector_view == player::InspectorView::Angles;
@@ -220,5 +200,11 @@ pub fn start() -> Result<(), JsValue> {
         },
         interaction,
     )?;
-    crate::webmcp::register(&page, handle)
+    if let Err(error) = crate::webmcp::register(&page, handle) {
+        web_sys::console::warn_2(&"WebMCP registration unavailable".into(), &error);
+        page.document_element()
+            .unwrap()
+            .set_attribute("data-webmcp-status", "failed")?;
+    }
+    Ok(())
 }

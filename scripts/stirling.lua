@@ -283,6 +283,13 @@ stirling_task(
    end
 )
 stirling_task(
+   "browser-smoke",
+   "Check startup, recovery and fixed workbench regions in Chromium",
+   function()
+      require("scripts.browser").BROWSER_run(true)
+   end
+)
+stirling_task(
    "browser",
    "Exercise the distributed WASM in Chromium and Firefox",
    require("scripts.browser").BROWSER_run

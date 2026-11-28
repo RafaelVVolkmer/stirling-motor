@@ -132,30 +132,37 @@ local function build_bindings(stage)
       "stirling_ranim",
       "--no-typescript"
    )
-   local js = sys.SYSTEM_read(bindings .. "/stirling_ranim.js")
-   local count
-   js, count = js:gsub(
+   local wasm = bindings .. "/stirling_ranim_bg.wasm"
+   local js_file = bindings .. "/stirling_ranim.js"
+   local wasm_name = "stirling_ranim_bg."
+      .. sys.SYSTEM_sha(wasm):sub(1, 16)
+      .. ".wasm"
+   local js, count = sys.SYSTEM_read(js_file):gsub(
       "new URL%('stirling_ranim_bg%.wasm', import%.meta%.url%)",
-      "new URL('../wasm/stirling_ranim_bg.wasm', import.meta.url)"
+      "new URL('../wasm/" .. wasm_name .. "', import.meta.url)"
    )
    assert(
       count == 1 and js:find("__wbg_init as default", 1, true),
       "Unexpected wasm-bindgen web module"
    )
+   sys.SYSTEM_write(js_file, js .. "\nawait __wbg_init();\n")
+   local js_name = "stirling_ranim."
+      .. sys.SYSTEM_sha(js_file):sub(1, 16)
+      .. ".js"
    local assets = stage .. "/dist/assets/"
+   assert(uv.fs_rename(wasm, assets .. "wasm/" .. wasm_name))
+   assert(uv.fs_rename(js_file, assets .. "js/" .. js_name))
+   -- Previous Pages documents and benchmark clients import this stable URL.
    sys.SYSTEM_write(
       assets .. "js/stirling_ranim.js",
-      js .. "\nawait __wbg_init();\n"
+      "export { default, initSync } from './" .. js_name .. "';\n"
    )
-   assert(
-      uv.fs_rename(
-         bindings .. "/stirling_ranim_bg.wasm",
-         assets .. "wasm/stirling_ranim_bg.wasm"
-      )
-   )
-   return json.JSON_decode(
+   local messages = json.JSON_decode(
       sys.SYSTEM_read(assert(defaults, "Missing XML message catalog"))
    )
+   messages["asset.module"] = "./assets/js/" .. js_name
+   messages["asset.wasm"] = "./assets/wasm/" .. wasm_name
+   return messages
 end
 
 --- Replace finished release groups and restore the previous build on error.
@@ -207,6 +214,17 @@ function exports.BUILD_WEB_build()
    end
    local renderer = build_native(stage)
    local messages = build_bindings(stage)
+   local css = stage .. "/dist/assets/css/player.css"
+   sys.SYSTEM_write(
+      css,
+      sys.SYSTEM_read(web .. "/style/player.css")
+         .. sys.SYSTEM_read(web .. "/formatting/layout.css")
+   )
+   local stylesheet = "assets/css/player."
+      .. sys.SYSTEM_sha(css):sub(1, 16)
+      .. ".css"
+   assert(uv.fs_copyfile(css, stage .. "/dist/" .. stylesheet))
+   messages["asset.css"] = "./" .. stylesheet
    assert(uv.fs_copyfile("LICENSE", stage .. "/dist/licenses/LICENSE"))
    for _, pair in ipairs({
       { "index.html", "index.html" },
@@ -250,11 +268,6 @@ function exports.BUILD_WEB_build()
          assert(uv.fs_copyfile(source, dest))
       end
    end
-   sys.SYSTEM_write(
-      stage .. "/dist/assets/css/player.css",
-      sys.SYSTEM_read(web .. "/style/player.css")
-         .. sys.SYSTEM_read(web .. "/formatting/layout.css")
-   )
    for _, name in ipairs({ "equations.json", "manifest.json" }) do
       assert(
          uv.fs_copyfile(

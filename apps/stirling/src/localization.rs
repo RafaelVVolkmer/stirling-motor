@@ -19,6 +19,9 @@ pub(crate) fn restore() {
 
 /// Apply plain XML text to its declared DOM text or attribute destination.
 fn apply(doc: &Document) -> Result<(), JsValue> {
+    if let Some(code) = doc.get_element_by_id("locale-code") {
+        code.set_text_content(Some(&Language::current().tag().to_ascii_uppercase()));
+    }
     doc.document_element()
         .unwrap()
         .set_attribute("lang", Language::current().tag())?;

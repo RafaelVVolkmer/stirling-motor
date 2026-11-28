@@ -510,6 +510,11 @@
     <en>Enable JavaScript to load the WebAssembly simulation and its controls.</en>
     <es>Activa JavaScript para cargar la simulación WebAssembly y sus controles.</es>
   </message>
+  <message id="page.details">
+    <pt>Detalhes técnicos</pt>
+    <en>Technical details</en>
+    <es>Detalles técnicos</es>
+  </message>
   <message id="page.title">
     <pt>Motor de Stirling</pt>
     <en>Motor de Stirling</en>
@@ -2276,7 +2281,7 @@
     <es>Reproducción y etapas</es>
   </message>
   <message id="transport.run">
-    <pt>Rodar</pt>
+    <pt>Iniciar</pt>
     <en>Run</en>
     <es>Iniciar</es>
   </message>
