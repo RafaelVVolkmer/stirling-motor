@@ -1006,8 +1006,14 @@ local function browser_stability(d, url, download)
       browser_activate(d, "#scene-panel [data-formula='3']")
       d:WEBDRIVER_has("#physics-panel[data-formula-view='3']")
       browser_activate(d, ".component-label-hit[data-component='flywheel']")
-      browser_activate(d, "[data-formula='0']")
-      d:WEBDRIVER_has("[data-experiment-chart][data-quantity='omega']")
+      local flywheel = "#physics-panel[data-selected=flywheel]"
+      local equation = flywheel .. "[data-formula-view=list] [data-formula='0']"
+      d:WEBDRIVER_has(equation)
+      browser_activate(d, equation)
+      d:WEBDRIVER_has(
+         flywheel
+            .. "[data-formula-view='0'] [data-experiment-chart][data-quantity=omega]"
+      )
       local stamp = d:WEBDRIVER_attr("#engine-interaction", "data-time")
       d:WEBDRIVER_press("[data-probe]", home)
       d:WEBDRIVER_has("[data-probe][aria-valuenow='0']")
