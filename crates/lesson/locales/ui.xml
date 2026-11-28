@@ -121,9 +121,9 @@
     <es>Ancho</es>
   </message>
   <message id="chart.cycle">
-    <pt>Ciclo Stirling</pt>
-    <en>Stirling cycle</en>
-    <es>Ciclo Stirling</es>
+    <pt>Ciclo p–V</pt>
+    <en>p–V cycle</en>
+    <es>Ciclo p–V</es>
   </message>
   <message id="chart.free">
     <pt>Ensaio livre</pt>
@@ -131,19 +131,19 @@
     <es>Ensayo libre</es>
   </message>
   <message id="chart.last">
-    <pt>Última volta · ∫ p dV = {0} J</pt>
-    <en>Last revolution · ∫ p dV = {0} J</en>
-    <es>Última vuelta · ∫ p dV = {0} J</es>
+    <pt>Trabalho/ciclo · {0} mJ</pt>
+    <en>Work/cycle · {0} mJ</en>
+    <es>Trabajo/ciclo · {0} mJ</es>
   </message>
   <message id="chart.partial">
-    <pt>Traçado parcial da volta</pt>
-    <en>Partial revolution trace</en>
-    <es>Trazado parcial de la vuelta</es>
+    <pt>Volta parcial</pt>
+    <en>Partial revolution</en>
+    <es>Vuelta parcial</es>
   </message>
   <message id="chart.phases">
-    <pt>Etapas do ciclo ideal</pt>
-    <en>Ideal cycle stages</en>
-    <es>Etapas del ciclo ideal</es>
+    <pt>Referência didática · ciclo ideal</pt>
+    <en>Teaching reference · ideal cycle</en>
+    <es>Referencia didáctica · ciclo ideal</es>
   </message>
   <message id="chart.recorded">
     <pt>Ensaio registrado</pt>
@@ -1681,13 +1681,13 @@
     <es>Aceleración tangencial</es>
   </message>
   <message id="relation.flywheel.rotation.effect">
-    <pt>O integrador acumula a rotação com sinal, inclusive nas inversões.</pt>
-    <en>The integrator tracks signed rotation, including reversals.</en>
-    <es>El integrador acumula la rotación con su signo, incluso al invertirse el giro.</es>
+    <pt>Acumula a rotação com sinal, inclusive nas inversões.</pt>
+    <en>Tracks signed rotation, including reversals.</en>
+    <es>Acumula la rotación con su signo, incluso al invertirse el giro.</es>
   </message>
   <message id="relation.flywheel.rotation.title">
-    <pt>Ângulo percorrido</pt>
-    <en>Angular travel</en>
+    <pt>Deslocamento angular</pt>
+    <en>Angular displacement</en>
     <es>Desplazamiento angular</es>
   </message>
   <message id="relation.gas.efficiency.effect">
@@ -2414,5 +2414,70 @@
     <pt>Roxo</pt>
     <en>Purple</en>
     <es>Morado</es>
+  </message>
+  <message id="chart.elapsed">
+    <pt>{0} s de ensaio</pt>
+    <en>{0} s elapsed</en>
+    <es>{0} s de ensayo</es>
+  </message>
+  <message id="chart.speed">
+    <pt>Velocidade ω</pt>
+    <en>Speed ω</en>
+    <es>Velocidad ω</es>
+  </message>
+  <message id="chart.pressure">
+    <pt>Pressão p</pt>
+    <en>Pressure p</en>
+    <es>Presión p</es>
+  </message>
+  <message id="chart.volume_value">
+    <pt>Volume V</pt>
+    <en>Volume V</en>
+    <es>Volumen V</es>
+  </message>
+  <message id="chart.pressure_axis">
+    <pt>Pressão (kPa)</pt>
+    <en>Pressure (kPa)</en>
+    <es>Presión (kPa)</es>
+  </message>
+  <message id="chart.explore">
+    <pt>Explorar amostras de {0} com as setas</pt>
+    <en>Explore samples of {0} with the arrow keys</en>
+    <es>Explorar muestras de {0} con las flechas</es>
+  </message>
+  <message id="relation.explain">
+    <pt>Explicação de {0}</pt>
+    <en>Explanation of {0}</en>
+    <es>Explicación de {0}</es>
+  </message>
+  <message id="relation.flywheel.rotation.explain">
+    <pt>A área sob a curva de velocidade angular fornece o deslocamento angular. Rotações no sentido contrário entram com sinal negativo.</pt>
+    <en>The area under the angular velocity curve gives angular displacement. Rotation in the opposite direction contributes a negative area.</en>
+    <es>El área bajo la curva de velocidad angular da el desplazamiento angular. Los giros en sentido contrario contribuyen con signo negativo.</es>
+  </message>
+  <message id="relation.flywheel.rotation.symbols">
+    <pt>θ₀ é o ângulo inicial, ω é a velocidade angular (rad/s) e t é o tempo (s).</pt>
+    <en>θ₀ is the initial angle, ω is angular velocity in rad/s and t is time in seconds.</en>
+    <es>θ₀ es el ángulo inicial, ω es la velocidad angular en rad/s y t es el tiempo en segundos.</es>
+  </message>
+  <message id="phase.expansion.note">
+    <pt>A temperatura permanece constante enquanto o volume aumenta.</pt>
+    <en>Temperature stays constant as volume increases.</en>
+    <es>La temperatura permanece constante mientras aumenta el volumen.</es>
+  </message>
+  <message id="phase.cooling.note">
+    <pt>O volume permanece constante enquanto o gás esfria.</pt>
+    <en>Volume stays constant as the gas cools.</en>
+    <es>El volumen permanece constante mientras el gas se enfría.</es>
+  </message>
+  <message id="phase.compression.note">
+    <pt>A temperatura permanece constante enquanto o volume diminui.</pt>
+    <en>Temperature stays constant as volume decreases.</en>
+    <es>La temperatura permanece constante mientras disminuye el volumen.</es>
+  </message>
+  <message id="phase.heating.note">
+    <pt>O volume permanece constante enquanto o gás aquece.</pt>
+    <en>Volume stays constant as the gas heats up.</en>
+    <es>El volumen permanece constante mientras el gas se calienta.</es>
   </message>
 </messages>

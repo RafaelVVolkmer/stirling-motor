@@ -1,5 +1,23 @@
 # Auditoria da interface do simulador
 
+## Revisão do inspetor a partir de 1.png, 2.png e 3.png
+
+A imagem 2 orientou a leitura da fórmula recolhida. Na imagem 3, a mesma seta abre uma explicação acima dos indicadores. A imagem 1 mostra o painel após a rolagem, com a consulta de uma amostra no gráfico e a referência das fases do ciclo. A implementação usa as amostras do ensaio selecionado. Por isso, os números e o traçado variam com o estado do simulador.
+
+| Critério do Impeccable | Avaliação técnica | Verificação |
+|---|---:|---|
+| Acessibilidade | 3/4 | Enter e Espaço acionam a fórmula. O foco permanece na seta durante a expansão e retorna à equação ao voltar à lista. O gráfico permite consultar amostras com as setas, Home e End. A verificação com leitor de tela continua pendente. |
+| Desempenho | 3/4 | Mover o ponteiro atualiza a linha-guia, o ponto e o rótulo da amostra. O motor e as curvas conservam seu estado. Falta uma medição de latência em aparelho físico. |
+| Responsividade | 3/4 | O WASM foi exercitado com o leitor em 320, 390, 660 e 930 px. Abaixo de 560 px, os gráficos passam para uma coluna. Os SVGs produzidos pelo aplicativo foram rasterizados para inspeção visual. |
+| Tema | 3/4 | A bancada usa IBM Plex Sans e as superfícies Gray 100 do projeto. O texto principal e o secundário têm contraste de 13,76∶1 e 8,86∶1 sobre o inspetor. A equação em azul tem contraste de 7,68∶1 sobre o cartão. |
+| Padrões visuais | 4/4 | A hierarquia segue a ordem das referências. A fórmula antecede as três leituras, os gráficos compartilham o alinhamento e cada fase combina número, nome e cor. |
+
+**Avaliação manual de 16/20.** O detector estático do Impeccable produziu dois alertas no HTML distribuído, sobre família tipográfica única e escala de tamanhos próxima. Mantivemos IBM Plex Sans conforme a referência Carbon. Nos painéis rasterizados, os indicadores numéricos têm maior corpo e peso que rótulos e unidades.
+
+A verificação incluiu fórmulas em português, inglês e espanhol, retorno à lista, seleção das fases e consulta por teclado e ponteiro. Os testes comparam as grandezas do painel com o CSV. A execução do Chromium ficou bloqueada pela restrição de loopback do ambiente. As verificações de interação desta revisão usaram o WASM de distribuição em DOM simulado.
+
+## Revisão anterior da bancada
+
 A referência visual foi a imagem fornecida de 1344 × 748 px. No desktop, a cena ocupa 51% da largura e o inspetor ocupa o restante. O cabeçalho e a reprodução ficam com o motor. As abas, o leitor e as três temperaturas ficam com o inspetor. Em celulares em retrato, a grade passa para uma coluna. Em cada tamanho de tela, trocar o conteúdo conserva os limites dessas áreas.
 
 ## Achados e correções

@@ -78,6 +78,8 @@ pub fn start() -> Result<(), JsValue> {
                 selection.clone(),
                 request.panel_width,
                 request.history_revision,
+                request.formula_expanded,
+                request.reference_phase,
                 request.elapsed_seconds.to_bits(),
                 request.guided,
                 document
@@ -95,9 +97,12 @@ pub fn start() -> Result<(), JsValue> {
                     panels::inspector_svg(&request)
                 });
                 let root = document.get_element_by_id("scene-panel").unwrap();
-                let inspector_had_focus = document
-                    .active_element()
-                    .is_some_and(|item| item.closest("#scene-panel").ok().flatten().is_some());
+                let inspector_had_focus = document.active_element().is_some_and(|item| {
+                    item.closest("#scene-panel, #inspector-back")
+                        .ok()
+                        .flatten()
+                        .is_some()
+                });
                 let viewport = document.get_element_by_id("formula-scroll").unwrap();
                 let opening = previous_selection.as_ref().is_some_and(|p| {
                     p.0 == selection.0
@@ -147,6 +152,13 @@ pub fn start() -> Result<(), JsValue> {
                         back.remove_attribute("hidden")?;
                     }
                     let part = catalog().part(request.selected.as_deref(), angles);
+                    let back_label = if request.formula.is_some() {
+                        stirling_lesson::i18n::message("relation.back", &[tr(&part.title)])
+                    } else {
+                        tr("inspector.back").into()
+                    };
+                    back.set_attribute("aria-label", &back_label)?;
+                    back.set_attribute("title", &back_label)?;
                     document
                         .get_element_by_id("component-title")
                         .unwrap()
@@ -181,14 +193,12 @@ pub fn start() -> Result<(), JsValue> {
                         && previous.2 == request.inspector_view
                         && previous.1 != request.formula
                     {
-                        let focus = if request.formula.is_some() {
-                            "all".into()
+                        let selector = if request.formula.is_some() {
+                            "[data-disclosure]".into()
                         } else {
-                            previous.1.unwrap_or(0).to_string()
+                            format!("[data-formula='{}']", previous.1.unwrap_or(0))
                         };
-                        if let Some(node) =
-                            root.query_selector(&format!("[data-formula='{focus}']"))?
-                        {
+                        if let Some(node) = root.query_selector(&selector)? {
                             let _ = node.dyn_into::<web_sys::SvgElement>()?.focus();
                         }
                     }

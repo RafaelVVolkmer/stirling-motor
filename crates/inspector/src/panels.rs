@@ -13,7 +13,7 @@ pub use formula_panel::{inspector_svg, legend_html, overview_legend};
 const BG: &str = "#161616";
 const BORDER: &str = "#454545";
 const TEXT: &str = "#f4f4f4";
-const MUTED: &str = "#b6b6b6";
+const MUTED: &str = "#c6c6c6";
 const BLUE: &str = "#78a9ff";
 const TEAL: &str = "#3ddbd9";
 const RED: &str = "#ff8389";
@@ -29,6 +29,15 @@ struct BoxArea {
     h: f64,
 }
 
+/// Format a sample in its displayed chart units, preserving small signals.
+pub fn sample_label(value: f64, unit: &str) -> String {
+    format!("{} {unit}", graph::number(value))
+}
+
+fn reader_font(req: &RenderRequest) -> f64 {
+    (14. * 660. / f64::from(req.panel_width.max(1))).clamp(14., 31.)
+}
+
 fn esc(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -40,6 +49,10 @@ fn esc(s: &str) -> String {
 fn text(out: &mut String, x: f64, y: f64, size: f64, color: &str, label: &str, bold: bool) {
     write!(out,"<text x='{x:.2}' y='{y:.2}' font-size='{size:.2}' fill='{color}' font-weight='{}'>{}</text>",
         if bold {600} else {400},esc(label)).unwrap();
+}
+
+fn end_text(out: &mut String, x: f64, y: f64, size: f64, label: &str) {
+    write!(out,"<text x='{x:.2}' y='{y:.2}' text-anchor='end' font-size='{size:.2}' fill='{MUTED}'>{}</text>",esc(label)).unwrap();
 }
 
 fn centered(out: &mut String, x: f64, y: f64, size: f64, color: &str, label: &str) {

@@ -241,9 +241,20 @@ fn reading_panel_and_csv_agree_on_every_quantity_including_undefined_values() {
                 } else {
                     fields[col].to_owned()
                 };
-                assert!(svg.contains(&format!(
-                    "data-live-marker='current' data-value='{displayed}'"
-                )));
+                if relation.result.key == "rotation" {
+                    assert!(
+                        svg.contains(&format!("data-result='rotation' data-value='{displayed}'"))
+                    );
+                    assert!(svg.contains("data-quantity='omega'"));
+                    assert!(svg.contains(&format!(
+                        "data-live-marker='current' data-value='{}'",
+                        read.state.omega
+                    )));
+                } else {
+                    assert!(svg.contains(&format!(
+                        "data-live-marker='current' data-value='{displayed}'"
+                    )));
+                }
                 assert!(
                     svg.find("data-carbon-icon='chevron--down'").unwrap()
                         < svg.find("data-chart=").unwrap()

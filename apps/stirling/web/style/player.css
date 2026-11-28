@@ -68,9 +68,11 @@
     .inspector-close { cursor: pointer; }
     .inspector-close:focus { outline: none; }
     .inspector-close:hover rect, .inspector-close:focus-visible rect { fill: #393939; stroke: #78a9ff; }
-    .formula-choice { cursor: pointer; outline: none; }
-    .formula-choice:hover > rect { fill: var(--surface); }
-    .formula-choice:focus-visible > rect { stroke: var(--cold); stroke-width: 2.5; }
+    .phase-choice, .formula-choice { cursor: pointer; outline: none; }
+    .formula-choice:hover > rect, .phase-choice:hover > rect { fill: #4c4c4c; }
+    .formula-choice:focus-visible > rect, .phase-choice:focus-visible > rect, [data-probe]:focus-visible { stroke: var(--cds-focus); stroke-width: 2; outline: none; }
+    [data-probe] { cursor: crosshair; }
+    [data-readings], .temperatures { font-variant-numeric: tabular-nums; }
     .baseline-labels { pointer-events:none; }
     .baseline-labels path { stroke:#c6c6c6; stroke-opacity:.38; stroke-width:.8; fill:none; }
     .component-label-hit text { fill:#c6c6c6; }

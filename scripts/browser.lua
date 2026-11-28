@@ -192,8 +192,7 @@ local function browser_readable(d)
    local hdr, panel =
       d:WEBDRIVER_rect(".inspector-header"), d:WEBDRIVER_rect("#formula-scroll")
    assert(
-      math.abs(hdr.height - 80) < 1
-         and math.abs(hdr.y + hdr.height - panel.y) < 1,
+      hdr.height >= 79.99 and math.abs(hdr.y + hdr.height - panel.y) < 1,
       "Inspector header moved"
    )
    local tab = d:WEBDRIVER_rect("#tab-formulas")
@@ -214,7 +213,8 @@ local function browser_readable(d)
       d:WEBDRIVER_rect("[data-cycle-chart]"),
       d:WEBDRIVER_rect("[data-cycle-legend]")
    assert(
-      left.x + left.width <= right.x + 1 and math.abs(left.y - right.y) <= 1,
+      (left.x + left.width <= right.x + 1 and math.abs(left.y - right.y) <= 1)
+         or left.y + left.height <= right.y + 1,
       "Charts overlap or lost alignment"
    )
    local svg = d:WEBDRIVER_rect("#scene-panel")
@@ -229,6 +229,10 @@ local function browser_readable(d)
          <= panel.width + 1,
       "Horizontal overflow"
    )
+   d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = "document.querySelector('[data-experiment-chart]').scrollIntoView({ block: 'start' })",
+      args = {},
+   })
    local texts = d:WEBDRIVER_request(
       "POST",
       "/elements",
@@ -254,6 +258,10 @@ local function browser_readable(d)
       end
    end
    assert(visible > 0, "No visible chart text")
+   d:WEBDRIVER_request("POST", "/execute/sync", {
+      script = "document.querySelector('#formula-scroll').scrollTop = 0",
+      args = {},
+   })
 end
 --- Activate the focused control using the Enter key.
 local function browser_activate(d, selector)
@@ -395,6 +403,8 @@ local function browser_scenario(d, url, index, download)
    browser_activate(d, "[data-formula='1']")
    d:WEBDRIVER_has("[data-cycle-chart]")
    d:WEBDRIVER_click("#inspector-back")
+   d:WEBDRIVER_has("#physics-panel[data-formula-view=list]")
+   d:WEBDRIVER_click("#inspector-back")
    d:WEBDRIVER_has("[data-selected='overview']")
    local stamp = d:WEBDRIVER_attr("#engine-interaction", "data-time")
    --- Read the drawing surface in the active viewport.
@@ -426,7 +436,7 @@ local function browser_scenario(d, url, index, download)
          and d:WEBDRIVER_rect(".inspector-header").y == header
          and d:WEBDRIVER_rect("#temperatures").y == strip
    )
-   d:WEBDRIVER_press("[data-formula='all']", escape)
+   d:WEBDRIVER_press("[data-disclosure]", escape)
    d:WEBDRIVER_has("[data-formula='8']:focus")
    d:WEBDRIVER_click("#legend-toggle")
    d:WEBDRIVER_has("#symbol-dialog[open]")
@@ -474,7 +484,7 @@ local function browser_scenario(d, url, index, download)
                   and d:WEBDRIVER_count("#scene-panel [data-cycle-chart]")
                      == 1
             )
-            browser_activate(d, "#scene-panel [data-formula='all']")
+            browser_activate(d, "#inspector-back")
             d:WEBDRIVER_has("#physics-panel[data-formula-view=list]")
             count = count + 1
          end
@@ -558,11 +568,11 @@ local function browser_scenario(d, url, index, download)
       local k = assert(values[column .. " [K]"])
       assert(
          d:WEBDRIVER_element("#" .. label .. "-k", "GET", "text")
-            == ("%.3f K"):format(k):gsub("%.", ",")
+            == ("%.2f K"):format(k):gsub("%.", ",")
       )
       assert(
          d:WEBDRIVER_element("#" .. label .. "-c", "GET", "text")
-            == ("(%.2f °C)"):format(k - 273.15):gsub("%.", ",")
+            == ("%.2f °C"):format(k - 273.15):gsub("%.", ",")
       )
    end
    assert(d:WEBDRIVER_attr("#player-error", "hidden") ~= json.null)
@@ -968,7 +978,7 @@ local function browser_stability(d, url, download)
       water_label("Retirar água")
       d:WEBDRIVER_click("#water-toggle")
       water_label("Colocar água")
-      assert(d:WEBDRIVER_element("#water-k", "GET", "text") == "Sem água")
+      assert(d:WEBDRIVER_element("#water-c", "GET", "text") == "Sem água")
       d:WEBDRIVER_click("#water-toggle")
       water_label("Retirar água")
       d:WEBDRIVER_click("#settings-toggle")
@@ -978,17 +988,33 @@ local function browser_stability(d, url, download)
       browser_activate(d, "#scene-panel [data-formula='0']")
       d:WEBDRIVER_has("#physics-panel[data-formula-view='0']")
       check("equation")
-      local card = d:WEBDRIVER_rect(".formula-detail-equation > rect")
-      browser_activate(d, "[data-formula='all']")
+      local title = d:WEBDRIVER_rect(".formula-detail-equation")
+      local metrics = d:WEBDRIVER_rect("[data-readings]")
+      browser_activate(d, "[data-disclosure]")
+      d:WEBDRIVER_has("[data-disclosure][aria-expanded=true]:focus")
+      assert(d:WEBDRIVER_rect("[data-readings]").y > metrics.y)
+      check("expanded equation")
+      browser_activate(d, "[data-disclosure]")
+      d:WEBDRIVER_has("[data-disclosure][aria-expanded=false]")
+      assert(math.abs(d:WEBDRIVER_rect("[data-readings]").y - metrics.y) <= 0.5)
+      assert(
+         math.abs(d:WEBDRIVER_rect(".formula-detail-equation").y - title.y)
+            <= 0.5
+      )
+      browser_activate(d, "#inspector-back")
+      d:WEBDRIVER_has("[data-formula='0']:focus")
       browser_activate(d, "#scene-panel [data-formula='3']")
       d:WEBDRIVER_has("#physics-panel[data-formula-view='3']")
-      local other = d:WEBDRIVER_rect(".formula-detail-equation > rect")
-      for _, metric in ipairs({ "x", "y", "width", "height" }) do
-         assert(
-            math.abs(card[metric] - other[metric]) <= 0.5,
-            "Equation card changed " .. metric
-         )
-      end
+      browser_activate(d, ".component-label-hit[data-component='flywheel']")
+      browser_activate(d, "[data-formula='0']")
+      d:WEBDRIVER_has("[data-experiment-chart][data-quantity='omega']")
+      local stamp = d:WEBDRIVER_attr("#engine-interaction", "data-time")
+      d:WEBDRIVER_press("[data-probe]", home)
+      d:WEBDRIVER_has("[data-probe][aria-valuenow='0']")
+      d:WEBDRIVER_has("#sample-probe[visibility=visible]")
+      browser_activate(d, "[data-phase-label='1']")
+      d:WEBDRIVER_has("[data-phase-label='1'][aria-pressed=true]")
+      assert(d:WEBDRIVER_attr("#engine-interaction", "data-time") == stamp)
    end
 end
 

@@ -4,7 +4,7 @@
 use super::*;
 
 use stirling_lesson::playback::IDEAL_PHASES;
-const COLORS: [&str; 4] = [RED, BLUE, PURPLE, YELLOW];
+const COLORS: [&str; 4] = ["#ff7eb6", BLUE, PURPLE, YELLOW];
 
 fn sector(degrees: f64) -> usize {
     let angle = degrees.rem_euclid(360.);
@@ -100,8 +100,8 @@ impl Trace {
 pub(super) fn draw(
     out: &mut String,
     req: &RenderRequest,
-    left: BoxArea,
-    title_y: f64,
+    bounds: BoxArea,
+    (left, title_y, status_y): (f64, f64, f64),
     size: f64,
 ) -> f64 {
     let r = &req.reading;
@@ -109,11 +109,7 @@ pub(super) fn draw(
     let (start, work) = pv_window(data);
     let samples = || data.range(start..);
     let plot = Plot {
-        bounds: BoxArea {
-            x: left.x + 328.,
-            w: left.w + 7.,
-            ..left
-        },
+        bounds,
         x: Scale::from_values(samples().map(volume), 0.035),
         y: Scale::from_values(samples().map(pressure), 0.05),
     };
@@ -127,26 +123,23 @@ pub(super) fn draw(
         ],
     ));
     write!(out, "<g data-cycle-chart='pv' role='img' aria-label='{summary}' data-phase='{active}' data-time='{}'>",r.state.elapsed).unwrap();
-    text(out, 348., title_y, size + 1., TEXT, tr("chart.cycle"), true);
+    text(out, left, title_y, size + 1., TEXT, tr("chart.cycle"), true);
+    let note = work
+        .map(|w| message("chart.last", &[&decimal(format!("{:.2}", w * 1000.))]))
+        .unwrap_or_else(|| tr("chart.partial").into());
+    out.push_str("<g data-lap-note='true'>");
+    end_text(out, bounds.x + bounds.w, status_y, size * 0.91, &note);
+    out.push_str("</g>");
     text(
         out,
-        348.,
-        title_y + size + 4.,
-        size,
-        TEXT,
-        &format!("p = {} kPa", graph::number(pressure(r))),
+        bounds.x,
+        bounds.y - 16.,
+        size * 0.92,
+        MUTED,
+        tr("chart.pressure_axis"),
         false,
     );
-    text(
-        out,
-        348.,
-        title_y + 2. * (size + 4.),
-        size,
-        TEXT,
-        &format!("V = {} cm³", graph::number(volume(r))),
-        false,
-    );
-    plot.axes(out, size, tr("chart.volume"));
+    plot.axes(out, size * 0.92, tr("chart.volume"));
     let mut trace = Trace::default();
     let mut previous = Point::new(&data[start], &plot);
     for sample in samples().skip(1) {
@@ -161,78 +154,94 @@ pub(super) fn draw(
     write!(out,"<circle data-cycle-marker='current' data-pressure-kpa='{}' data-volume-cm3='{}' cx='{x:.2}' cy='{y:.2}' r='5.5' fill='{}' stroke='{TEXT}' stroke-width='2'/>",pressure(r),volume(r),COLORS[active]).unwrap();
     out.push_str("</g>");
 
-    let axis_label_bottom = left.y + left.h + 2. * size + 8.;
-    let size = (13.9 * 660. / f64::from(req.panel_width.max(1))).clamp(13.5, 27.);
-    let stacked = req.panel_width < 385;
-    let legend_y = axis_label_bottom + size + if req.compact { 22. } else { 24. };
+    let top = bounds.y + bounds.h + 2. * size + 36.;
+    let shown = req.reference_phase.filter(|&i| i < 4).unwrap_or(active);
     out.push_str("<g data-cycle-legend='true'>");
-    line(
+    line(out, (20., top), (640., top), BORDER, 1., 1.);
+    text(
         out,
-        (20., legend_y - size - 9.),
-        (641., legend_y - size - 9.),
-        BORDER,
-        1.,
-        1.,
+        20.,
+        top + size + 13.,
+        size,
+        MUTED,
+        tr("chart.phases"),
+        false,
     );
-    text(out, 20., legend_y, size, TEXT, tr("chart.phases"), true);
-    let note = work
-        .map(|w| message("chart.last", &[&graph::number(w)]))
-        .unwrap_or_else(|| tr("chart.partial").into());
-    let inline = size <= 22.5;
-    let note_y = if inline {
-        legend_y
-    } else {
-        legend_y + size + 4.
-    };
-    let note_x = if inline { 20. + size * 12.7 } else { 20. };
-    write!(out, "<g data-lap-note='true'>").unwrap();
-    text(out, note_x, note_y, size, MUTED, &note, false);
-    out.push_str("</g>");
-    let first_row = note_y + size + if req.compact { 7. } else { 12. };
-    let row = if stacked { 2. * size + 7. } else { size + 7. };
+    let row_y = top + size + 27.;
+    let h = (size * 2.6).max(44. * 660. / f64::from(req.panel_width.max(1)));
     for (i, &(name, _)) in IDEAL_PHASES.iter().enumerate() {
-        let name = tr(name);
+        let current = i == shown;
+        let x = 20. + i as f64 * 156.;
         let color = COLORS[i];
-        let x = if i % 2 == 0 { 20. } else { 344. };
-        let y = first_row + row * (i / 2) as f64;
-        let is_active = i == active;
-        write!(
+        write!(out,"<g class='phase-choice' role='button' tabindex='0' data-phase-label='{i}' data-current='{current}' aria-pressed='{current}' aria-label='{}'>",esc(tr(name))).unwrap();
+        rect(
             out,
-            "<g data-phase-label='{i}' data-current='{is_active}' aria-label='{}'>",
-            esc(name)
-        )
-        .unwrap();
-        circle(
+            BoxArea {
+                x,
+                y: row_y,
+                w: 150.,
+                h,
+            },
+            if current { "#454545" } else { "#393939" },
+            "none",
+            0.,
+        );
+        line(
             out,
-            x + size * 0.56,
-            y - size * 0.32,
-            size * 0.57,
-            if is_active { color } else { BG },
+            (x, row_y + h - 1.),
+            (x + 150., row_y + h - 1.),
             color,
-            1.6,
+            2.,
+            if current { 1. } else { 0. },
         );
-        centered(
+        circle(out, x + 68., row_y + h / 2., size * 0.24, color, "none", 0.);
+        text(
             out,
-            x + size * 0.56,
-            y + size * 0.035,
+            x + 78.,
+            row_y + h / 2. + size * 0.34,
             size,
-            if is_active { BG } else { color },
+            TEXT,
             &(i + 1).to_string(),
+            current,
         );
-        let ink = if is_active { color } else { MUTED };
-        let label_x = x + size * 1.5;
-        if stacked {
-            let (process, condition) = name.split_once(' ').unwrap_or((name, ""));
-            text(out, label_x, y, size, ink, process, is_active);
-            text(out, label_x, y + size, size, ink, condition, false);
-        } else {
-            text(out, label_x, y, size, ink, name, is_active && size <= 21.);
-        }
         out.push_str("</g>");
     }
-    let end = first_row + row + if stacked { size } else { 0. };
+    let title_y = row_y + h + size + 12.;
+    text(
+        out,
+        20.,
+        title_y,
+        size * 1.18,
+        TEXT,
+        &format!("{}. {}", shown + 1, tr(IDEAL_PHASES[shown].0)),
+        true,
+    );
+    let notes = [
+        "phase.expansion.note",
+        "phase.cooling.note",
+        "phase.compression.note",
+        "phase.heating.note",
+    ];
+    let chars = (615. / (size * 0.54)) as usize;
+    let note = wrap(tr(notes[shown]), chars);
+    let rows = notes
+        .iter()
+        .map(|key| wrap(tr(key), chars).len())
+        .max()
+        .unwrap();
+    for i in 0..rows {
+        text(
+            out,
+            20.,
+            title_y + (i + 1) as f64 * size * 1.5,
+            size,
+            MUTED,
+            note.get(i).map_or("", String::as_str),
+            false,
+        );
+    }
     out.push_str("</g>");
-    end
+    title_y + rows as f64 * size * 1.5
 }
 
 #[cfg(test)]

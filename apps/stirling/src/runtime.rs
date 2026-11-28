@@ -3,6 +3,7 @@ use overlay::Overlay;
 mod annotations;
 mod clock;
 mod controls;
+mod probe;
 mod selection;
 mod transfer;
 use std::cell::RefCell;
@@ -25,6 +26,10 @@ struct Runtime {
     last_timestamp: Option<f64>,
     last_story: Option<(bool, usize)>,
     panel_width: i32,
+    reader_selection: Option<(Option<String>, Option<usize>, InspectorView)>,
+    formula_expanded: bool,
+    reference_phase: Option<usize>,
+    probe: Option<f64>,
     scene_scale: f64,
     cutaway: bool,
     last_controls: Option<(PlaybackMode, bool, usize, bool, Option<usize>)>,
@@ -84,6 +89,29 @@ impl Runtime {
         self.schedule_frame();
     }
 
+    fn activate_reader(&mut self, target: &Element) -> bool {
+        if target.closest("[data-disclosure]").ok().flatten().is_some() {
+            self.formula_expanded = !self.formula_expanded;
+        } else if let Some(phase) = target.closest("[data-phase-label]").ok().flatten() {
+            self.reference_phase = phase
+                .get_attribute("data-phase-label")
+                .and_then(|s| s.parse().ok());
+            if let Some(name) = phase.get_attribute("aria-label") {
+                self.announce(&name);
+            }
+        } else if let Some(formula) = target.closest("[data-formula]").ok().flatten() {
+            self.state.clear_chapter_selection();
+            self.state.formula = formula
+                .get_attribute("data-formula")
+                .and_then(|s| s.parse().ok());
+            self.announce(tr("state.chart"));
+        } else {
+            return false;
+        }
+        self.invalidate();
+        true
+    }
+
     fn announce(&self, message: &str) {
         if let Ok(node) = el(&self.document, "announcer") {
             node.set_text_content(Some(message));
@@ -92,6 +120,21 @@ impl Runtime {
 
     fn render(&mut self) -> Result<(), JsValue> {
         let mut request = self.state.request();
+        let selection = (
+            request.selected.clone(),
+            request.formula,
+            request.inspector_view,
+        );
+        if self.reader_selection.as_ref() != Some(&selection) {
+            self.formula_expanded = false;
+            self.reference_phase = None;
+            if self.probe.take().is_some() {
+                probe::update(self)?;
+            }
+            self.reader_selection = Some(selection);
+        }
+        request.formula_expanded = self.formula_expanded;
+        request.reference_phase = self.reference_phase;
         request.panel_width = self.panel_width;
         request.compact = self.panel_width < 620;
         request.cutaway = self.cutaway;
@@ -121,10 +164,10 @@ impl Runtime {
         ] {
             let (k, c) = match kelvin {
                 Some(t) => (
-                    decimal(format!("{t:.3} K")),
-                    decimal(format!("({:.2} °C)", t - 273.15)),
+                    decimal(format!("{t:.2} K")),
+                    decimal(format!("{:.2} °C", t - 273.15)),
                 ),
-                None => (tr("temperature.no_water").to_owned(), String::new()),
+                None => (String::new(), tr("temperature.no_water").to_owned()),
             };
             for (id, value) in [(kelvin_id, k), (celsius_id, c)] {
                 let node = el(&self.document, id)?;
@@ -314,6 +357,9 @@ impl Runtime {
             self.last_story = Some(story_key);
         }
         (self.render)(request, self.scene_scale)?;
+        if self.probe.is_some() {
+            probe::update(self)?;
+        }
         self.dirty = false;
         Ok(())
     }
@@ -387,7 +433,7 @@ where
     };
     attr(&host, "class", "page")?;
     if host
-        .query_selector("#lesson-panel[data-shell='3']")?
+        .query_selector("#lesson-panel[data-shell='4']")?
         .is_none()
     {
         host.set_inner_html(SHELL);
@@ -411,6 +457,10 @@ where
         dirty: true,
         last_timestamp: None,
         last_story: None,
+        reader_selection: None,
+        formula_expanded: false,
+        reference_phase: None,
+        probe: None,
         panel_width: el(&document, "formula-scroll")?.client_width(),
         scene_scale: scene_scale(&el(&document, "scene-canvas")?, &window),
         cutaway: true,
@@ -440,8 +490,12 @@ where
             event.stop_propagation();
             let mut rt = rt.borrow_mut();
             rt.state.clear_chapter_selection();
+            if rt.state.formula.take().is_some() {
+                rt.invalidate();
+                rt.announce(tr("state.list"));
+                return;
+            }
             rt.state.selected = None;
-            rt.state.formula = None;
             rt.state.inspector_view = InspectorView::Formulas;
             rt.invalidate();
             rt.announce(tr("inspector.overview"));
@@ -561,6 +615,7 @@ where
     let drawing = annotations::install(&document)?;
     transfer::install(&document, &runtime)?;
     controls::install(&document, &runtime)?;
+    probe::install(&document, &runtime)?;
     {
         let runtime = runtime.clone();
         on(&el(&document, "position")?, "input", move |event| {
@@ -595,7 +650,12 @@ where
             let Some(target) = event.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
                 return;
             };
-            if target.closest(".cutaway-option").ok().flatten().is_some() {
+            if target
+                .closest(".cutaway-option, [data-probe]")
+                .ok()
+                .flatten()
+                .is_some()
+            {
                 return;
             }
             let mut rt = runtime.borrow_mut();
@@ -603,6 +663,9 @@ where
                 if let Ok(menu) = el(&rt.document, id) {
                     let _ = menu.remove_attribute("open");
                 }
+            }
+            if rt.activate_reader(&target) {
+                return;
             }
             rt.state.clear_chapter_selection();
             if target
@@ -621,15 +684,6 @@ where
                         InspectorView::Formulas
                     };
                 rt.state.formula = None;
-            } else if let Some(formula) = target.closest("[data-formula]").ok().flatten() {
-                rt.state.formula = formula
-                    .get_attribute("data-formula")
-                    .and_then(|s| s.parse().ok());
-                rt.announce(if rt.state.formula.is_some() {
-                    tr("state.chart")
-                } else {
-                    tr("state.list")
-                });
             } else if let Some(part) = target.closest("[data-component]").ok().flatten() {
                 rt.state.selected = part.get_attribute("data-component");
                 rt.state.inspector_view = InspectorView::Formulas;
@@ -719,17 +773,10 @@ where
                     rt.invalidate();
                     return;
                 }
-                if let Some(formula) = target.closest("[data-formula]").ok().flatten()
-                    && (event.key() == "Enter" || event.key() == " ")
+                if matches!(event.key().as_str(), "Enter" | " ")
+                    && runtime.borrow_mut().activate_reader(target)
                 {
                     event.prevent_default();
-                    let mut rt = runtime.borrow_mut();
-                    rt.state.clear_chapter_selection();
-                    rt.state.formula = formula
-                        .get_attribute("data-formula")
-                        .and_then(|s| s.parse().ok());
-                    rt.invalidate();
-                    rt.announce(tr("state.formula"));
                     return;
                 }
                 if let Some(part) = target.closest("[data-component]").ok().flatten()
@@ -745,7 +792,7 @@ where
                     return;
                 }
                 if target
-                    .closest("input,select,textarea,button,summary,a,[contenteditable='true'],#formula-scroll[data-layout='scroll']")
+                    .closest("[data-probe],input,select,textarea,button,summary,a,[contenteditable='true'],#formula-scroll[data-layout='scroll']")
                     .ok()
                     .flatten()
                     .is_some()

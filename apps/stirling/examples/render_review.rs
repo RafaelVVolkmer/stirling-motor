@@ -82,8 +82,8 @@ fn opening(scene_path: Option<String>) {
         ("plume", state.plume),
         ("water", state.water),
     ] {
-        view[format!("{id}-k")] = decimal(format!("{value:.3} K")).into();
-        view[format!("{id}-c")] = decimal(format!("({:.2} °C)", value - 273.15)).into();
+        view[format!("{id}-k")] = decimal(format!("{value:.2} K")).into();
+        view[format!("{id}-c")] = decimal(format!("{:.2} °C", value - 273.15)).into();
     }
     println!("{view}");
 }

@@ -17,78 +17,144 @@ fn equation_row(
     part: &Part,
     index: usize,
     y: f64,
-    compact: bool,
+    req: &RenderRequest,
     selected: bool,
 ) -> f64 {
-    let a = &part.relations[index];
-    let title = format!("{}. {}", index + 1, tr(&a.title));
-    let equation = a.expression.format(|q| q.symbol.to_owned());
-    let h = if compact { 188. } else { 112. };
-    if selected {
-        write!(out,"<g class='formula-choice formula-detail-equation' data-formula='all' role='button' tabindex='0' aria-label='{}'>",esc(&message("relation.back", &[tr(&part.title)]))).unwrap();
+    let relation = &part.relations[index];
+    let rotation = relation.result.key == "rotation";
+    let title = format!("{}. {}", index + 1, tr(&relation.title));
+    let equation = if rotation {
+        "θ(t) − θ₀ = ∫₀ᵗ ω(τ) dτ".into()
     } else {
-        write!(out,"<g class='formula-choice' data-formula='{index}' role='button' tabindex='0' aria-label='{}'>",esc(&message("relation.open", &[&(index+1).to_string(),tr(&a.title)]))).unwrap();
+        relation.expression.format(|q| q.symbol.to_owned())
+    };
+    let size = reader_font(req);
+    let title_size = size * 1.18;
+    let stacked = req.panel_width < 570 || equation.chars().count() > 31;
+    let words = if stacked { 555. } else { 240. };
+    let titles = wrap(&title, (words / (title_size * 0.56)) as usize);
+    let effects = wrap(tr(&relation.effect), (words / (size * 0.52)) as usize);
+    let leading = size * 1.45;
+    let text_h = title_size * 1.3 * titles.len() as f64 + leading * effects.len() as f64;
+    let h = (28. + text_h + if stacked { size * 2.35 } else { 0. }).max(98.);
+    if selected {
+        write!(out,"<g class='formula-choice formula-detail-equation' data-disclosure='formula' role='button' tabindex='0' aria-controls='formula-explanation' aria-description='{}' aria-expanded='{}' aria-label='{}'>",esc(&format!("{equation}. {}",tr(&relation.effect))),req.formula_expanded,esc(&message("relation.explain", &[tr(&relation.title)]))).unwrap();
+    } else {
+        write!(out,"<g class='formula-choice' data-formula='{index}' role='button' tabindex='0' aria-label='{}'>",esc(&message("relation.open", &[&(index+1).to_string(),tr(&relation.title)]))).unwrap();
     }
     rect(
         out,
         BoxArea {
-            x: 12.,
+            x: 20.,
             y,
-            w: 636.,
+            w: 620.,
             h,
         },
         BG,
         BORDER,
         0.,
     );
-    text(
-        out,
-        24.,
-        y + if compact { 30. } else { 24. },
-        if compact { 25. } else { 18. },
-        TEXT,
-        &title,
-        true,
-    );
-    math_fit(
-        out,
-        24.,
-        y + if compact { 64. } else { 53. },
-        if compact { 25. } else { 20. },
-        582.,
-        &equation,
-        if selected { BLUE } else { TEXT },
-    );
-    let mut baseline = y + if compact { 94. } else { 80. };
-    for line in wrap(tr(&a.effect), if compact { 48 } else { 76 }) {
+    let mut baseline = y + 14. + title_size;
+    for row in titles {
+        text(out, 34., baseline, title_size, TEXT, &row, true);
+        baseline += title_size * 1.3;
+    }
+    for row in effects {
+        text(out, 34., baseline, size, MUTED, &row, false);
+        baseline += leading;
+    }
+    let (x, eq_y, space) = if stacked {
+        (34., y + h - 17., 550.)
+    } else {
+        (291., y + h * 0.5 + 7., 295.)
+    };
+    if rotation {
+        let em = size * 1.5;
+        // Place the upper and lower integration limits on the integral sign.
+        text(out, x, eq_y, em, BLUE, "θ(t) − θ₀ =", false);
+        let integral = x + em * 5.45;
+        text(out, integral, eq_y + em * 0.16, em * 1.55, BLUE, "∫", false);
         text(
             out,
-            24.,
-            baseline,
-            if compact { 23. } else { 15. },
-            MUTED,
-            &line,
+            integral + em * 0.67,
+            eq_y - em * 0.96,
+            em * 0.51,
+            BLUE,
+            "t",
             false,
         );
-        baseline += if compact { 26. } else { 20. };
-    }
-    if selected {
-        // IBM Carbon Icons, Chevron down (32), Apache-2.0.
-        let scale = if compact { 1.1 } else { 0.94 };
-        let icon_y = y + 4.;
-        write!(out,"<path data-carbon-icon='chevron--down' aria-hidden='true' transform='translate(604 {icon_y:.2}) scale({scale})' fill='{TEXT}' d='M16 22 6 12l1.41-1.41L16 19.17l8.59-8.58L26 12z'/>").unwrap();
-    } else {
-        write!(
+        text(
             out,
-            "<path d='M624 {} L630 {} L624 {}' fill='none' stroke='{BLUE}' stroke-width='1.5'/>",
-            y + h / 2. - 5.,
-            y + h / 2.,
-            y + h / 2. + 5.
-        )
-        .unwrap();
+            integral - em * 0.15,
+            eq_y + em * 0.48,
+            em * 0.51,
+            BLUE,
+            "0",
+            false,
+        );
+        text(out, integral + em * 0.98, eq_y, em, BLUE, "ω(τ) dτ", false);
+    } else {
+        math_fit(out, x, eq_y, size * 1.5, space, &equation, BLUE);
     }
+    let turn = if !selected {
+        -90
+    } else if req.formula_expanded {
+        180
+    } else {
+        0
+    };
+    write!(out,"<path aria-hidden='true' data-carbon-icon='chevron--down' transform='translate(615 {}) rotate({turn}) scale({})' d='m-6 -3 6 6 6 -6' fill='none' stroke='{TEXT}' stroke-width='1.6'/></g>",y+h/2.,size/14.).unwrap();
+    if !selected {
+        return h;
+    }
+    // Keep the disclosure and its target mounted while the plots update.
+    write!(
+        out,
+        "<g id='formula-explanation' display='{}'>",
+        if req.formula_expanded {
+            "inline"
+        } else {
+            "none"
+        }
+    )
+    .unwrap();
+    let mut paragraphs = Vec::new();
+    if rotation {
+        paragraphs.push(tr("relation.flywheel.rotation.explain").into());
+        paragraphs.push(tr("relation.flywheel.rotation.symbols").into());
+    } else {
+        let mut seen = Vec::new();
+        for q in relation.expression.quantities() {
+            if !seen.contains(&q.key) {
+                paragraphs.push(format!("{} · {} ({})", q.symbol, tr(q.label_key), q.unit));
+                seen.push(q.key);
+            }
+        }
+    }
+    let mut body = String::new();
+    let mut dy = 12.;
+    for paragraph in &paragraphs {
+        for line in wrap(paragraph, (585. / (size * 0.54)) as usize) {
+            text(&mut body, 34., y + h + dy + size, size, TEXT, &line, false);
+            dy += leading;
+        }
+        dy += if rotation { 9. } else { 2. };
+    }
+    rect(
+        out,
+        BoxArea {
+            x: 20.,
+            y: y + h,
+            w: 620.,
+            h: dy,
+        },
+        BG,
+        BORDER,
+        0.,
+    );
+    out.push_str(&body);
     out.push_str("</g>");
-    h
+    h + if req.formula_expanded { dy } else { 0. }
 }
 /// Explain the physical symbols shown on the engine overview.
 pub fn overview_legend() -> String {
@@ -162,7 +228,7 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
     if !angles && request.selected.is_none() {
         let mut out = String::new();
         write!(out,"<g id='physics-panel' data-selected='overview' data-layout='{}' data-inspector-view='formulas' data-formula-view='overview' data-time='{:.9}'>",if request.compact {"compact"} else {"wide"},request.reading.state.elapsed).unwrap();
-        let mut y = 12.;
+        let mut y = 16.;
         y += live_plot::draw(
             &mut out,
             y,
@@ -184,9 +250,9 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
     let mut out = String::new();
     write!(out,"<g id='physics-panel' data-selected='{}' data-layout='{}' data-inspector-view='{}' data-formula-view='{}' data-time='{:.9}'>",
         esc(key),if compact{"compact"}else{"wide"},request.inspector_view.as_str(),index.map_or_else(||"list".into(),|i|i.to_string()),request.reading.state.elapsed).unwrap();
-    let mut y = 12.;
+    let mut y = 16.;
     if let Some(i) = index {
-        y += equation_row(&mut out, part, i, y, compact, true) + 12.;
+        y += equation_row(&mut out, part, i, y, request, true) + 32.;
         y += live_plot::draw(&mut out, y, request, relation.result);
         let reading = &request.reading;
         if key == "crank" && i < 2 {
@@ -208,7 +274,7 @@ pub fn inspector_svg(request: &RenderRequest) -> (String, f64) {
     }
     if index.is_none() {
         for i in 0..part.relations.len() {
-            y += equation_row(&mut out, part, i, y, compact, false) + 4.;
+            y += equation_row(&mut out, part, i, y, request, false) + 4.;
         }
     }
     out.push_str("</g>");
@@ -253,22 +319,18 @@ mod localization_tests {
                     assert!(
                         svg.contains(&format!("data-time='{:.9}'", request.reading.state.elapsed))
                     );
-                    assert!(svg.contains(&format!(
-                        "aria-label='{}'",
-                        esc(&message("relation.back", &[tr(&part.title)]))
-                    )));
+                    assert!(svg.contains("aria-expanded='false'"));
                     assert!(legend_html(part, Some(i)).contains(&esc(tr(&relation.effect))));
-                    for compact in [false, true] {
-                        let height = if compact { 188. } else { 112. };
-                        let mut card = String::new();
-                        let actual = equation_row(&mut card, part, i, 12., compact, true);
-                        assert_eq!(actual, height);
-                        assert!(card.contains(&format!("width='636.00' height='{height:.2}'")));
-                        let lines = wrap(tr(&relation.effect), if compact { 48 } else { 76 });
-                        assert!(lines.len() <= if compact { 4 } else { 2 }, "{key}/{i}");
-                        for line in lines {
-                            assert!(card.contains(&esc(&line)));
-                        }
+                    for width in [320, 660, 930] {
+                        request.panel_width = width;
+                        request.compact = width < 620;
+                        request.formula_expanded = true;
+                        let (expanded, h) = inspector_svg(&request);
+                        request.formula_expanded = false;
+                        let (closed, collapsed_h) = inspector_svg(&request);
+                        assert!(h > collapsed_h && expanded.contains("aria-expanded='true'"));
+                        assert!(closed.contains("id='formula-explanation' display='none'"));
+                        assert!(expanded.contains("id='formula-explanation' display='inline'"));
                     }
                 }
             }
