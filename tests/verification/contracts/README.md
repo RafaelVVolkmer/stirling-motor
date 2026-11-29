@@ -1,6 +1,6 @@
 # Physical equation contracts
 
-Run `lua scripts/stirling.lua contracts` from the repository root with the pinned Rust toolchain, Python 3.10+ and Z3. The result is `temp/reports/validation/contracts.json`. Run `lua scripts/stirling.lua formal` for the exact-real obligations and their negative controls alone.
+Run `lua scripts/stirling.lua contracts` from the repository root with the pinned Rust toolchain, Lua 5.4, lua-luv and Z3. The result is `temp/reports/validation/contracts.json`. Run `lua scripts/stirling.lua formal` for the exact-real obligations and their negative controls alone.
 
 | Inventory | What an entry binds |
 |---|---|
@@ -27,7 +27,7 @@ The checkpoint acceptance range of `0.25*AMBIENT..=4000` K and 1,000–2,000,000
 
 Each step is 1/2400 s. Integrals use all endpoints, take their origin from the first reading and preserve the integration variable and direction. The first 33 point readings, every twentieth subsequent step and changes in lap readings enter the catalog comparisons. Solver inputs are deterministic. Separate tests cover forward and reverse elliptical paths with exact work ±πab, rocking across zero, non-nominal completed turns, signed water events, smooth midpoint order and localized contact, reversal and burnout. A manual shaft reposition starts a new comparison segment.
 
-The [cooling reference](cooling.py) integrates ten coordinates with 50 decimal digits and classical RK4. It uses the initial charge, geometry and capacities of the trace. Its pressure derivative and signed molar transfer follow from both open-cell first laws at fixed volume. It computes its own wall, matrix, bath, plume and wick derivatives. A second mesh at 1/4800 s must agree with the 1/2400 s reference to one tenth of each comparison budget. Free-shaft motion, active combustion and nonzero regenerator UA fall outside this trajectory reference.
+The [cooling reference](cooling.lua) integrates ten coordinates with 50 decimal digits and classical RK4. It uses the initial charge, geometry and capacities of the trace. Its pressure derivative and signed molar transfer follow from both open-cell first laws at fixed volume. It computes its own wall, matrix, bath, plume and wick derivatives. A second mesh at 1/4800 s must agree with the 1/2400 s reference to one tenth of each comparison budget. Free-shaft motion, active combustion and nonzero regenerator UA fall outside this trajectory reference.
 
 ## Error and evidence
 
@@ -47,6 +47,6 @@ Open the run summary in GitHub Actions to see the status of each audit. Each job
 
 - `validation-<sha>-<attempt>` contains the Cargo test inventory and log, per-equation results and tolerances, Z3 controls, physical mutant diagnostics, nightly fuzz evidence and browser and rendering reports. The manifest in `validation.json` records the source fingerprint and collected file hashes.
 - `clang-fuzz-<sha>-<attempt>` contains the two Clang fuzz logs, seeds, final corpora and any crash inputs. Both fuzz backends record the command, tool versions, requested budget and number completed.
-- The eight `physics-mutation-<sha>-<attempt>-shard-<index>` artifacts contain the generic mutation inventories, individual outcomes, logs and diffs. Every shard runs its baseline, compares the tested mutant identities with its inventory and keeps its results if another shard fails. The summary reports caught, missed, timed-out and unbuildable mutants separately. For each PR, the catalog and Rust physical mutation results are in `contracts.json`.
+- The eight `physics-mutation-<sha>-<attempt>-shard-<index>` artifacts contain the generic mutation inventories, individual outcomes, logs and diffs. The Lua task lets cargo-mutants create its source copies in an external temporary directory. Every shard runs its baseline, compares the tested mutant identities with its inventory and keeps its results if another shard fails. The summary reports caught, missed, timed-out and unbuildable mutants separately. For each PR, the catalog and Rust physical mutation results are in `contracts.json`.
 
 A missing required report, a stale attempt, an altered collected file or an incomplete campaign fails the audit. Failed jobs upload available diagnostics. Deployment consumes the named site artifact produced by the successful validation of the same revision. Add reduced command inputs to `tests/verification/fuzz/seeds.tsv` for replay in the native suite.

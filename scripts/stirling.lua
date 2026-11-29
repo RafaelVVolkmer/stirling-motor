@@ -29,20 +29,16 @@ local function stirling_engine(names)
 end
 --- Verify exact-real properties and deliberately vacuous variants with Z3.
 local function stirling_formal()
-   sys.SYSTEM_run(
-      "python3",
-      "-B",
-      "tests/verification/contracts/verify.py",
-      "formal"
+   local proofs = require("tests.verification.contracts.verify").formal()
+   print(
+      require("tests.verification.contracts.inventory").count(proofs)
+         .. " verified Z3 proofs and vacuity controls"
    )
 end
 
 --- Produce the per-equation evidence used to qualify this checkout.
 local function stirling_contracts()
-   sys.SYSTEM_run("python3", "-B", "tests/verification/contracts/verify.py")
-   return require("scripts.lib.json").JSON_decode(
-      sys.SYSTEM_read(dir .. "/contracts.json")
-   )
+   return require("tests.verification.contracts.verify").audit()
 end
 
 local tasks = {}
@@ -378,7 +374,17 @@ if not tasks[name] then
    io.stderr:write("Unknown task: ", name, "\n")
    os.exit(2)
 end
-if name ~= "clean" then
+-- cargo-mutants copies the workspace to the OS temporary directory.
+if name == "mutants" then
+   local root = assert(sys.uv.fs_realpath("."))
+   local scratch = sys.uv.fs_realpath(assert(sys.uv.os_tmpdir()))
+   local prefix = root .. string.sub(package.config, 1, 1)
+   if scratch and (scratch == root or scratch:sub(1, #prefix) == prefix) then
+      for _, key in ipairs({ "TMPDIR", "TEMP", "TMP" }) do
+         assert(sys.uv.os_unsetenv(key))
+      end
+   end
+elseif name ~= "clean" then
    sys.SYSTEM_mkdir("temp/runtime")
    local scratch = assert(sys.uv.fs_realpath("temp/runtime"))
    for _, key in ipairs({ "TMPDIR", "TEMP", "TMP" }) do

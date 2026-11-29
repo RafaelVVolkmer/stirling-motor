@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p temp/reports/validation
-          python3 -B tests/verification/ci/test_ci_audit.py -v 2>&1 | tee temp/reports/validation/ci-audit-tests.txt
+          lua5.4 tests/verification/ci/test_ci_audit.lua 2>&1 | tee temp/reports/validation/ci-audit-tests.txt
       - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: lua5.4 scripts/stirling.lua tools
       - run: lua5.4 scripts/stirling.lua lint-lua
@@ -69,7 +69,7 @@ jobs:
           install-chromedriver: true
       - id: firefox
         uses: browser-actions/setup-firefox@v1
-      - uses: browser-actions/setup-geckodriver@v1
+      - uses: browser-actions/setup-geckodriver@78df1e66d20b8af6da82099a570868d171e5ad18 # setup-geckodriver latest
       - name: Check out the benchmark reference
         uses: actions/checkout@v4
         with:
@@ -99,7 +99,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           STIRLING_PACKAGE_RESULT: ${{ steps.rebuild.outcome }}
-        run: python3 -B scripts/ci_audit.py validation
+        run: lua5.4 scripts/ci_audit.lua validation
       - uses: actions/upload-artifact@v4
         with:
           name: sources-${{ github.sha }}-${{ github.run_attempt }}
@@ -146,7 +146,7 @@ jobs:
         run: lua5.4 scripts/stirling.lua fuzz-local
       - name: Verify both fuzz reports and write the Actions summary
         if: ${{ !cancelled() }}
-        run: python3 -B scripts/ci_audit.py clang
+        run: lua5.4 scripts/ci_audit.lua clang
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -174,12 +174,14 @@ jobs:
       - run: cargo install cargo-mutants --version 25.3.1 --locked
       - id: mutate
         timeout-minutes: 310
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: lua5.4 scripts/stirling.lua mutants
       - name: Check mutant outcomes and write the Actions summary
         if: ${{ !cancelled() }}
         env:
           STIRLING_MUTATION_RESULT: ${{ steps.mutate.outcome }}
-        run: python3 -B scripts/ci_audit.py mutation
+        run: lua5.4 scripts/ci_audit.lua mutation
       - uses: actions/upload-artifact@v4
         if: always()
         with:

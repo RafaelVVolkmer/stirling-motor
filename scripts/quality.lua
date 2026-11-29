@@ -51,9 +51,11 @@ end
 
 --- Validate syntax and check that all maintained code passes both Lua tools.
 function quality.QUALITY_lintLua()
-   for _, path in ipairs(system.SYSTEM_files("scripts")) do
-      if path:match("%.lua$") then
-         assert(loadfile(path))
+   for _, tree in ipairs({ "scripts", "tests/verification" }) do
+      for _, path in ipairs(system.SYSTEM_files(tree)) do
+         if path:match("%.lua$") then
+            assert(loadfile(path))
+         end
       end
    end
    system.SYSTEM_spawn({
@@ -62,12 +64,14 @@ function quality.QUALITY_lintLua()
       "tools/stylua/stylua.toml",
       "--check",
       "scripts",
+      "tests/verification",
    }, { echo = true })
    system.SYSTEM_spawn({
       "temp/tools/bin/selene",
       "--config",
       "tools/selene/selene.toml",
       "scripts",
+      "tests/verification",
    }, { echo = true })
 end
 

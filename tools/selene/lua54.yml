@@ -32,3 +32,16 @@ globals:
         required: false
   package.config:
     property: read-only
+  table.move:
+    args:
+      - type: table
+      - type: number
+      - type: number
+      - type: number
+      - type: table
+        required: false
+  error:
+    args:
+      - type: any
+      - type: number
+        required: false
