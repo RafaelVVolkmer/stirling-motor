@@ -361,6 +361,29 @@ mod tests {
     use crate::experiment::Experiment;
 
     #[test]
+    fn angles_and_partial_efficiencies_use_their_declared_domains() {
+        let mut r = Experiment::default().reading();
+        r.state.angle = FRAC_PI_2;
+        assert_eq!(get("degrees").unwrap().value(&r), Some(90.));
+        assert_eq!(get("sec").unwrap().value(&r), None);
+        assert_eq!(get("tan").unwrap().value(&r), None);
+        r.state.hot_wall = 400.;
+        r.state.cold_wall = 300.;
+        assert_eq!(get("carnot").unwrap().value(&r), Some(0.25));
+        r.state.hot_wall = 275.;
+        assert_eq!(get("carnot").unwrap().value(&r), None);
+        for heat in [-1., 0., 1e-15, 1.] {
+            r.cycle.last = Some(crate::cycle_meter::Lap {
+                hot: heat,
+                work: 0.5,
+                storage_change: 0.125,
+            });
+            let efficiency = get("lap_efficiency").unwrap().value(&r);
+            assert_eq!(efficiency, (heat > 0.).then(|| 0.5 / heat));
+        }
+    }
+
+    #[test]
     fn physical_derivatives_at_dead_centre_and_domains_of_ratios() {
         let mut run = Experiment::prepared();
         run.kick();

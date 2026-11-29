@@ -27,22 +27,24 @@ local function stirling_engine(names)
    end
    stirling_suite({ "-p", "stirling-engine", "--lib" }, filters, true)
 end
---- Verify the ordered satisfiability results for all engine identities.
+--- Verify exact-real properties and deliberately vacuous variants with Z3.
 local function stirling_formal()
-   local out =
-      sys.SYSTEM_spawn({ "z3", "tests/verification/formal/engine.smt2" })
-   local results = {}
-   for token in out:gmatch("%S+") do
-      results[#results + 1] = token
-   end
-   assert(
-      table.concat(results, " ") == "unsat unsat unsat unsat unsat sat",
-      "Unexpected Z3 results: " .. out
-   )
-   print(
-      "Five algebraic identities passed. The common premises are satisfiable."
+   sys.SYSTEM_run(
+      "python3",
+      "-B",
+      "tests/verification/contracts/verify.py",
+      "formal"
    )
 end
+
+--- Produce the per-equation evidence used to qualify this checkout.
+local function stirling_contracts()
+   sys.SYSTEM_run("python3", "-B", "tests/verification/contracts/verify.py")
+   return require("scripts.lib.json").JSON_decode(
+      sys.SYSTEM_read(dir .. "/contracts.json")
+   )
+end
+
 local tasks = {}
 --- Register a command and its help text.
 local function stirling_task(name, help, fn)
@@ -161,8 +163,13 @@ stirling_task(
 )
 stirling_task(
    "formal",
-   "Check five exact-real properties with Z3",
+   "Check each exact-real proof and its local premises with Z3",
    stirling_formal
+)
+stirling_task(
+   "contracts",
+   "Verify the equation matrix and physical mutants",
+   stirling_contracts
 )
 stirling_task(
    "mock",
@@ -171,7 +178,7 @@ stirling_task(
 )
 stirling_task(
    "fuzz",
-   "Run 20,000 libFuzzer inputs with the pinned nightly",
+   "Run seeded engine and calibration libFuzzer campaigns with the pinned nightly",
    function()
       local source, working =
          "tests/verification/fuzz", "temp/verification/fuzz"
@@ -180,37 +187,74 @@ stirling_task(
          sys.SYSTEM_mkdir(assert(dest:match("^(.*)/")))
          assert(sys.uv.fs_copyfile(path, dest))
       end
-      require("scripts.fuzz").FUZZ_seed(working .. "/corpus/engine")
-      sys.SYSTEM_evidence("fuzz.txt", {
-         "cargo",
-         "+nightly-2026-11-09",
-         "fuzz",
-         "run",
-         "--fuzz-dir",
-         working,
-         "engine",
-         "--",
-         "-runs=20000",
-         "-max_len=96",
-      }, true)
+      local runs = tonumber(os.getenv("STIRLING_FUZZ_RUNS") or "20000")
+      assert(
+         runs and runs >= 1 and runs % 1 == 0,
+         "Expected a positive fuzz budget"
+      )
+      local passed = true
+      for _, target in ipairs({ "engine", "calibration" }) do
+         local ok = require("scripts.fuzz").FUZZ_target(
+            working,
+            target,
+            {
+               "cargo",
+               "+nightly-2026-11-09",
+               "fuzz",
+               "run",
+               "--fuzz-dir",
+               working,
+               target,
+               "--",
+            },
+            runs,
+            {
+               rustc = sys.SYSTEM_spawn({
+                  "rustc",
+                  "+nightly-2026-11-09",
+                  "-V",
+               }):match("[^\n]+"),
+               cargo_fuzz = sys.SYSTEM_spawn({ "cargo", "fuzz", "--version" })
+                  :match("[^\n]+"),
+            }
+         )
+         passed = passed and ok
+      end
+      assert(passed, "Incomplete nightly fuzz campaign")
    end
 )
 stirling_task(
    "fuzz-local",
-   "Run the same numerical fuzz target with rustc and Clang libFuzzer",
+   "Run the engine and calibration targets with rustc and Clang libFuzzer",
    require("scripts.fuzz").FUZZ_runLocal
 )
 stirling_task(
    "mutants",
    "Run mutation testing against the active physical model",
    function()
+      local selection = {
+         "-p",
+         "stirling-engine",
+         "-p",
+         "stirling-experiment",
+         "--file",
+         "crates/engine/src/**",
+         "--file",
+         "crates/experiment/src/cycle_meter.rs",
+         "--file",
+         "crates/experiment/src/quantities.rs",
+      }
+      local shard = os.getenv("STIRLING_MUTATION_SHARD")
+      if shard then
+         selection[#selection + 1] = "--shard"
+         selection[#selection + 1] = shard
+      end
       assert(
          sys.SYSTEM_spawn({
             "cargo",
             "mutants",
             "--list",
-            "-p",
-            "stirling-engine",
+            table.unpack(selection),
          }):match("%S"),
          "No mutants discovered"
       )
@@ -220,8 +264,8 @@ stirling_task(
          "mutants",
          "--output",
          "temp/mutation",
-         "-p",
-         "stirling-engine"
+         "--test-workspace=true",
+         table.unpack(selection)
       )
    end
 )
@@ -309,7 +353,7 @@ for _, v in ipairs({
    { "package", "Verify hashes and package the audited source tree" },
 }) do
    stirling_task(v[1], v[2], function()
-      require("scripts.audit").AUDIT_execute(v[1], stirling_formal)
+      require("scripts.audit").AUDIT_execute(v[1], stirling_contracts)
    end)
 end
 stirling_task(

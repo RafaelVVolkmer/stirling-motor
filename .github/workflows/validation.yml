@@ -1,7 +1,15 @@
 name: Validate Motor de Stirling
 
 on:
-  pull_request:
+  workflow_call:
+    inputs:
+      stage_pages:
+        type: boolean
+        default: false
+    outputs:
+      pages_artifact:
+        description: Site built and tested by this workflow
+        value: ${{ jobs.validate.outputs.pages_artifact }}
   workflow_dispatch:
   schedule:
     - cron: '17 4 * * 1'
@@ -15,8 +23,11 @@ concurrency:
 
 jobs:
   validate:
+    outputs:
+      pages_artifact: ${{ steps.site.outputs.name }}
     env:
       MOZ_HEADLESS: "1"
+      STIRLING_FUZZ_RUNS: ${{ (inputs.stage_pages || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '200000' || '20000' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -28,11 +39,18 @@ jobs:
         run: sudo apt-get install -y lua5.4 lua-luv z3 libgdk-pixbuf2.0-bin librsvg2-common imagemagick zip unzip
       - name: Install Rust with LLVM and WASM support
         run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy,llvm-tools-preview --target wasm32-unknown-unknown
+      - name: Audit native tests, catalog contracts, Z3, cooling and physical mutants
+        run: lua5.4 scripts/stirling.lua audit
+      - name: Test the CI evidence checker
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          mkdir -p temp/reports/validation
+          python3 -B tests/verification/ci/test_ci_audit.py -v 2>&1 | tee temp/reports/validation/ci-audit-tests.txt
       - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: lua5.4 scripts/stirling.lua tools
       - run: lua5.4 scripts/stirling.lua lint-lua
       - run: lua5.4 scripts/stirling.lua check
-      - run: lua5.4 scripts/stirling.lua audit
       - run: cargo install cargo-llvm-cov --version 0.9.2 --locked
       - run: lua5.4 scripts/stirling.lua coverage
       - run: cargo install cargo-audit --version 0.23.0 --locked
@@ -75,37 +93,98 @@ jobs:
           CHROMEDRIVER_TEST_PATH: ${{ steps.chrome.outputs.chromedriver-path }}
       - run: lua5.4 scripts/stirling.lua collect
       - run: lua5.4 scripts/stirling.lua package
-      - run: lua5.4 scripts/stirling.lua verify-package
+      - id: rebuild
+        run: lua5.4 scripts/stirling.lua verify-package
+      - name: Verify evidence completeness and write the Actions summary
+        if: ${{ !cancelled() }}
+        env:
+          STIRLING_PACKAGE_RESULT: ${{ steps.rebuild.outcome }}
+        run: python3 -B scripts/ci_audit.py validation
       - uses: actions/upload-artifact@v4
         with:
-          name: sources-${{ github.sha }}
+          name: sources-${{ github.sha }}-${{ github.run_attempt }}
           path: release/stirling-sources.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: native-tools-and-specifications-${{ github.sha }}
+          name: native-tools-and-specifications-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
           path: |
             release/bin
             release/specs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: validation-${{ github.sha }}
+          name: validation-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
           path: |
             temp/reports/validation
+            temp/verification/fuzz/artifacts
+            temp/verification/fuzz/corpus
             temp/reports/browser
             temp/reports/review/pixel-equivalence.json
             temp/reports/review/montagem-*.png
 
-  mutation:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - id: site
+        name: Identify the tested Pages artifact
+        if: inputs.stage_pages && github.ref == 'refs/heads/main'
+        run: echo "name=github-pages-${GITHUB_SHA}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.site.outcome == 'success'
+        with:
+          name: ${{ steps.site.outputs.name }}
+          path: release/dist
+
+  clang-fuzz:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get install -y lua5.4 lua-luv
-      - run: cargo install cargo-mutants --version 25.3.1 --locked
-      - run: lua5.4 scripts/stirling.lua mutants
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4 lua-luv clang libclang-rt-dev
+      - name: Exercise engine commands and calibration with Clang libFuzzer
+        run: lua5.4 scripts/stirling.lua fuzz-local
+      - name: Verify both fuzz reports and write the Actions summary
+        if: ${{ !cancelled() }}
+        run: python3 -B scripts/ci_audit.py clang
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: engine-mutation-${{ github.sha }}
-          path: temp/mutation/mutants.out/
+          name: clang-fuzz-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            temp/reports/validation
+            temp/fuzz-local/artifacts
+            temp/fuzz-local/corpus
+
+  mutation:
+    if: inputs.stage_pages || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      STIRLING_MUTATION_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4 lua-luv
+      - run: cargo install cargo-mutants --version 25.3.1 --locked
+      - id: mutate
+        timeout-minutes: 310
+        run: lua5.4 scripts/stirling.lua mutants
+      - name: Check mutant outcomes and write the Actions summary
+        if: ${{ !cancelled() }}
+        env:
+          STIRLING_MUTATION_RESULT: ${{ steps.mutate.outcome }}
+        run: python3 -B scripts/ci_audit.py mutation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physics-mutation-${{ github.sha }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
+          if-no-files-found: error
+          path: |
+            temp/mutation/mutants.out/
+            temp/reports/validation/ci-audit.json

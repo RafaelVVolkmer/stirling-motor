@@ -1,4 +1,5 @@
 use super::*;
+mod contracts;
 
 fn close(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() < tol, "{a} vs {b}");
@@ -55,6 +56,7 @@ fn vertical_reactions_close_the_moving_assembly_balance() {
 }
 #[test]
 fn rod_lengths_and_volume_jacobian_agree_with_geometry() {
+    close(linkage(0.).membrane, CHAMBER, 1e-14);
     for i in 0..360 {
         let theta = (i as f64).to_radians();
         let l = linkage(theta);

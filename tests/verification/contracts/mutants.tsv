@@ -1,0 +1,13 @@
+id	contract	file	before	after	test
+gauge_force	shaft.energy	crates/engine/src/dynamics.rs	let torque = (pressure - ATM)	let torque = (pressure - 0. * ATM)	tests::contracts::shaft_kinetic_energy_rate_equals_external_power
+donor_cp	gas.enthalpy	crates/engine/src/gas.rs	mole_flow = flux / (CP_R * R	mole_flow = flux / (crate::CV_R * R	tests::gas_energy_mole_transfer_and_common_pressure_close
+donor_side	regenerator.denominator	crates/engine/src/gas.rs	to_hot = flux >= 0.	to_hot = flux <= 0.	tests::contracts::isolated_regenerator_matches_exponential_beds_and_zero_flow
+matrix_exchange	regenerator.balance	crates/engine/src/gas.rs	-reg_hot - from_hot_face	-from_hot_face	tests::contracts::regenerator_and_wall_films_on_both_flow_branches
+variable_inertia	shaft.energy	crates/engine/src/mechanism.rs	- a.parameters.moving_mass * l.dy * l.ddy * s.omega.powi(2)	- 0.	tests::contracts::shaft_kinetic_energy_rate_equals_external_power
+rope_speed	nylon.tension	crates/engine/src/dynamics.rs	link.rope_dy * s.omega - s.wool_v	link.rope_dy * s.omega + s.wool_v	tests::slack_nylon_never_pushes_the_displacer_and_contacts_push_inward
+dry_capacity	heat.cold_wall	crates/engine/src/parameters.rs	        JACKET_CAPACITY	        BATH_CAPACITY	tests::contracts::jacket_wall_balances_close_in_both_fill_modes
+drain_heat	water.drain	crates/engine/src/lib.rs	self.s.transfers.rejected += WATER_CAPACITY * excess	self.s.transfers.rejected += 0. * excess	tests::contracts::signed_water_events_close_above_and_below_ambient
+midpoint_state	integrator.midpoint	crates/engine/src/integrator.rs	self.sample_at(&mid)	self.sample_at(start)	tests::contracts::smooth_midpoint_has_second_order_global_error
+lap_storage	gas.lap_work	crates/experiment/src/quantities.rs	- lap.storage_change	+ lap.storage_change	cycle_meter::tests::plotted_lap_matches_a_solver_step_heat_and_work_reference
+carnot_ratio	gas.carnot	crates/experiment/src/quantities.rs	r.state.cold_wall / r.state.hot_wall	r.state.hot_wall / r.state.cold_wall	quantities::tests::angles_and_partial_efficiencies_use_their_declared_domains
+angle_units	angles.degrees	crates/experiment/src/quantities.rs	r.state.angle.to_degrees()	r.state.angle	quantities::tests::angles_and_partial_efficiencies_use_their_declared_domains

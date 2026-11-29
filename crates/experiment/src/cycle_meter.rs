@@ -104,7 +104,7 @@ impl CycleMeter {
 mod tests {
     use super::*;
     use crate::{Experiment, quantities::get};
-    use stirling_engine::{ATM, Engine, R, STEP};
+    use stirling_engine::{ATM, Engine, PhysicalParameters, R, STEP};
 
     #[test]
     fn plotted_lap_matches_a_solver_step_heat_and_work_reference() {
@@ -168,6 +168,42 @@ mod tests {
     }
 
     #[test]
+    fn elliptical_pv_path_has_signed_analytic_lap_work() {
+        // The samples specify an analytic antiderivative of p dV. Crossings
+        // lie between samples in both directions, with no initial zero anchor.
+        let seed = Experiment::default().reading();
+        for direction in [-1., 1.] {
+            let (a, b, p0) = (1.3e-5, 1400., 101325.);
+            let reading = |i: usize| {
+                let mut r = seed;
+                let t = i as f64 * 0.027;
+                let theta = 0.38 + direction * t;
+                let (sin, cos) = theta.sin_cos();
+                r.state.elapsed = t;
+                r.state.rotation = theta;
+                r.state.angle = theta.rem_euclid(TAU);
+                r.sample.pressure = p0 + b * cos;
+                r.sample.link.dy = a * cos / r.sample.parameters.membrane_area();
+                r.state.work_j = a * (p0 * sin + b * (theta / 2. + (2. * theta).sin() / 4.));
+                r.sample.gas_wall_w[0] = 2.;
+                r.state.energy = 30. + t * 0.1;
+                r
+            };
+            let mut prev = reading(0);
+            let mut meter = CycleMeter::start(&prev);
+            for i in 1..550 {
+                let next = reading(i);
+                meter = meter.observe(&prev, &next);
+                prev = next;
+            }
+            let lap = meter.last.unwrap();
+            assert!((lap.work - direction * PI * a * b).abs() < 1e-8);
+            assert!((lap.hot - 2. * TAU).abs() < 1e-12);
+            assert!((lap.storage_change - 0.1 * TAU).abs() < 1e-12);
+        }
+    }
+
+    #[test]
     fn rocking_across_zero_never_completes_a_turn() {
         let mut previous = Experiment::default().reading();
         let mut meter = previous.cycle;
@@ -212,5 +248,61 @@ mod tests {
         run.restore(&mark);
         run.advance(0.123);
         assert_eq!(run.reading().cycle, copy.reading().cycle);
+    }
+
+    #[test]
+    fn both_orientations_use_the_same_wall_heat_and_work_interval() {
+        let p = PhysicalParameters {
+            wool_mass: 0.0041,
+            gas_film: 75.,
+            regenerator_ua: 0.2,
+            ..Default::default()
+        };
+        let hot = Engine::preheated_with(p).unwrap();
+        for direction in [-1., 1.] {
+            let mut mark = hot.checkpoint();
+            mark.state.omega = direction * 44.;
+            let mut engine = Engine::resume(p, mark).unwrap();
+            let mut previous = engine.sample();
+            let mut run = Experiment::from_engine(engine.clone());
+            let mut angle = 0.;
+            let mut heat = [0.; 2];
+            let mut pv = 0.;
+            assert!(engine.advance_until(1., |e| {
+                let current = e.sample();
+                let turn = e.state().rotation;
+                let reached = direction * turn >= TAU;
+                let f = if reached {
+                    (direction * TAU - angle) / (turn - angle)
+                } else {
+                    1.
+                };
+                for (i, total) in heat.iter_mut().enumerate() {
+                    *total += STEP
+                        * f
+                        * (previous.gas_wall_w[i]
+                            + f * (current.gas_wall_w[i] - previous.gas_wall_w[i]) / 2.);
+                }
+                let dv = (current.vh - previous.vh) + (current.vc - previous.vc);
+                pv +=
+                    f * dv * (previous.pressure + f * (current.pressure - previous.pressure) / 2.);
+                previous = current;
+                angle = turn;
+                reached
+            }));
+            run.advance(engine.state().elapsed);
+            let r = run.reading();
+            let lap = r.cycle.last.unwrap();
+            assert!((lap.work - pv).abs() < 5e-5, "{direction}: {lap:?} vs {pv}");
+            for (q, wall) in [
+                (lap.hot, heat[0]),
+                (get("lap_cold").unwrap().value(&r).unwrap(), -heat[1]),
+            ] {
+                assert!(
+                    (q - wall).abs() < 0.001 + 0.01 * wall.abs(),
+                    "{direction}: {q} vs {wall}"
+                );
+            }
+        }
     }
 }

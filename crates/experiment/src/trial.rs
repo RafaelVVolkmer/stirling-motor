@@ -621,12 +621,16 @@ mod tests {
     #[test]
     fn integrated_energy_closes_after_kick_braking_and_extinction() {
         let mut run = Experiment::default();
+        let start = run.reading().sample;
         run.kick();
         run.brake(0.5);
         run.advance(1.);
         run.light(false);
         run.advance(1.);
         let e = run.energy_report();
+        let end = run.reading().sample;
+        let atmospheric = stirling_engine::ATM * ((end.vh - start.vh) + (end.vc - start.vc));
+        assert!((e["atmospheric_work"].as_f64().unwrap() - atmospheric).abs() < 1e-5);
         assert!(e["handle"].as_f64().unwrap() > 0.);
         assert!(e["brake"].as_f64().unwrap() > 0.);
         for key in [

@@ -18,6 +18,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "calibration"
+path = "fuzz_targets/calibration.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [lints.rust]

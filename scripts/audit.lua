@@ -4,6 +4,7 @@ local uv = sys.uv
 local dir = "temp/reports/validation"
 local record = dir .. "/validation.json"
 local log = dir .. "/cargo-test.txt"
+local inventory = dir .. "/cargo-test-list.txt"
 --- Hash the maintained files in archive order.
 local function audit_inputs()
    local files = {
@@ -54,6 +55,12 @@ end
 local function audit_allowed(path)
    for _, name in ipairs({
       "cargo-test.txt",
+      "cargo-test-list.txt",
+      "ci-audit-tests.txt",
+      "contracts.json",
+      "fuzz-calibration.txt",
+      "fuzz-engine.json",
+      "fuzz-calibration.json",
       "coverage.lcov",
       "coverage-native.txt",
       "fuzz.txt",
@@ -74,68 +81,135 @@ local exports = {}
 
 --- Hash the workspace and bind the release archive to its validation evidence.
 -- @param action string Audit, collect or package command.
--- @param formal function Execute the formal identities.
-function exports.AUDIT_execute(action, formal)
+-- @param contracts function Run the physical contract campaign.
+function exports.AUDIT_execute(action, contracts)
    sys.SYSTEM_mkdir(dir)
    local files, digest = audit_inputs()
    if action == "audit" or action == "audit-native" then
-      os.remove(record)
       local sec, usec = uv.gettimeofday()
       local native = action == "audit-native"
+      local commit, _, git_status = sys.SYSTEM_spawn(
+         { "git", "rev-parse", "--verify", "HEAD" },
+         { allow_failure = true }
+      )
+      local audit = {
+         utc = os.date("!%Y-%m-%dT%H:%M:%SZ", sec),
+         started = { sec = sec, nsec = usec * 1000 },
+         source_sha256 = digest,
+         commit = git_status == 0 and commit:match("%x+") or json.null,
+         run_id = os.getenv("GITHUB_RUN_ID") or json.null,
+         run_attempt = os.getenv("GITHUB_RUN_ATTEMPT") or json.null,
+         profile = native and "workspace release offline, no default features"
+            or "workspace release",
+         status = "incomplete",
+         native_status = "not_run",
+         contracts_status = "not_run",
+         calibration = "Estimated parameters. No prototype measurements.",
+      }
+      audit_save(audit)
+      assert(
+         not os.getenv("GITHUB_SHA") or audit.commit == os.getenv("GITHUB_SHA"),
+         "Checkout differs from the CI revision"
+      )
       local cmd = { "cargo", "test", "--workspace" }
       if native then
          cmd[#cmd + 1] = "--offline"
          cmd[#cmd + 1] = "--no-default-features"
       end
-      for _, v in ipairs({ "--release", "--locked", "--", "--show-output" }) do
+      for _, v in ipairs({
+         "--release",
+         "--locked",
+         "--no-fail-fast",
+         "--",
+         "--list",
+      }) do
          cmd[#cmd + 1] = v
       end
-      local tests, diagnostics = sys.SYSTEM_spawn(cmd, { echo = true })
+      local listed, list_diagnostics, list_status =
+         sys.SYSTEM_spawn(cmd, { allow_failure = true })
+      sys.SYSTEM_write(inventory, list_diagnostics .. listed)
+      audit.cargo_test_list_sha256 = sys.SYSTEM_sha(inventory)
+      cmd[#cmd] = "--show-output"
+      local tests, diagnostics, status =
+         sys.SYSTEM_spawn(cmd, { echo = true, allow_failure = true })
       sys.SYSTEM_write(log, diagnostics .. tests)
       local count = 0
       for n in tests:gmatch("test result: ok%. (%d+) passed") do
          count = count + tonumber(n)
       end
-      assert(count > 0, "No completed test suite")
-      formal()
-      local commit, _, status = sys.SYSTEM_spawn(
-         { "git", "rev-parse", "--verify", "HEAD" },
-         { allow_failure = true }
+      audit.native_status = list_status == 0
+            and status == 0
+            and count > 0
+            and "passed"
+         or "failed"
+      audit.rust_tests_passed = count
+      audit.cargo_test_sha256 = sys.SYSTEM_sha(log)
+      audit_save(audit)
+      -- The contract matrix has its own baseline and can diagnose physical failures
+      -- even when another workspace test has failed.
+      local matrix = dir .. "/contracts.json"
+      if uv.fs_stat(matrix) then
+         assert(uv.fs_unlink(matrix))
+      end
+      local completed, physics = pcall(contracts)
+      audit.contracts_status = completed
+            and physics.status == "passed"
+            and "passed"
+         or "failed"
+      audit.status = audit.native_status == "passed"
+            and audit.contracts_status == "passed"
+            and "passed"
+         or "failed"
+      if uv.fs_stat(matrix) then
+         audit.contracts_sha256 = sys.SYSTEM_sha(matrix)
+      end
+      audit_save(audit)
+      assert(completed, physics)
+      assert(
+         audit.status == "passed",
+         "Native tests or physical contracts failed"
       )
+      local proof_count = 0
+      for _ in pairs(physics.exact_real) do
+         proof_count = proof_count + 1
+      end
       local bundled = {}
       for _, p in ipairs(sys.SYSTEM_files("crates/scene/assets")) do
          if p:match("%.gz$") then
             bundled[p] = sys.SYSTEM_sha(p)
          end
       end
-      audit_save({
-         utc = os.date("!%Y-%m-%dT%H:%M:%SZ", sec),
-         started = { sec = sec, nsec = usec * 1000 },
-         source_sha256 = digest,
-         commit = status == 0 and commit:match("%x+") or json.null,
-         profile = native and "workspace release offline, no default features"
-            or "workspace release",
-         rustc = sys.SYSTEM_spawn({ "rustc", "-V" }):match("[^\n]+"),
-         rust_tests_passed = count,
-         smt_properties = 5,
-         z3 = sys.SYSTEM_spawn({ "z3", "--version" }):match("[^\n]+"),
-         cargo_test_sha256 = sys.SYSTEM_sha(log),
-         bundled_assets_sha256 = bundled,
-         calibration = "Estimated parameters. No prototype measurements.",
-      })
+      audit.rustc = sys.SYSTEM_spawn({ "rustc", "-V" }):match("[^\n]+")
+      audit.z3 = sys.SYSTEM_spawn({ "z3", "--version" }):match("[^\n]+")
+      audit.smt_properties = proof_count
+      audit.bundled_assets_sha256 = bundled
+      audit_save(audit)
       return
    end
    local r = json.JSON_decode(sys.SYSTEM_read(record))
+   assert(
+      r.status == "passed",
+      "Complete the audit before collecting or packaging evidence"
+   )
    assert(
       r.source_sha256 == digest,
       "Source files have changed since the audit"
    )
    assert(
-      r.cargo_test_sha256 == sys.SYSTEM_sha(log),
-      "Test log differs from the audit"
+      r.cargo_test_sha256 == sys.SYSTEM_sha(log)
+         and r.cargo_test_list_sha256 == sys.SYSTEM_sha(inventory),
+      "Test inventory or log differs from the audit"
+   )
+   assert(
+      r.contracts_sha256 == sys.SYSTEM_sha(dir .. "/contracts.json"),
+      "Physical evidence differs from the audit"
    )
    if action == "collect" then
-      r.evidence = json.JSON_object({ [log] = r.cargo_test_sha256 })
+      r.evidence = json.JSON_object({
+         [log] = r.cargo_test_sha256,
+         [inventory] = r.cargo_test_list_sha256,
+         [dir .. "/contracts.json"] = r.contracts_sha256,
+      })
       for _, d in ipairs({ dir, "temp/reports/browser", "temp/reports/review" }) do
          if uv.fs_stat(d) then
             for _, p in ipairs(sys.SYSTEM_files(d)) do

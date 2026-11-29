@@ -1,6 +1,11 @@
 //! Stable rustc adapter for systems with Clang's libFuzzer runtime.
 #![deny(unsafe_op_in_unsafe_fn)]
-mod commands;
+#[cfg(calibration_target)]
+#[path = "../calibration.rs"]
+mod inputs;
+#[cfg(not(calibration_target))]
+#[path = "commands.rs"]
+mod inputs;
 
 /// Check one command stream supplied by the libFuzzer runtime.
 ///
@@ -15,6 +20,6 @@ pub unsafe extern "C" fn LLVMFuzzerTestOneInput(data: *const u8, size: usize) ->
         // SAFETY: libFuzzer owns the buffer for the lifetime of this callback.
         unsafe { std::slice::from_raw_parts(data, size) }
     };
-    commands::check(input);
+    inputs::check(input);
     0
 }
