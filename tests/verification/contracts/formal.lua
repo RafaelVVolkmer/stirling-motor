@@ -10,8 +10,11 @@ function M.verify(required)
          not source:sub(prior and prior.after or 1, start - 1):match("%S"),
          "Unbalanced SMT input"
       )
-      forms[#forms + 1] =
-         { text = form, op = form:match("^%(%s*([%w%-]+)"), after = after }
+      local op = form:match("^%(%s*([%w%-]+)")
+      if form:match("^%(%s*check%-sat%-using%s+qfnra%-nlsat%s*%)$") then
+         op = "check-sat"
+      end
+      forms[#forms + 1] = { text = form, op = op, after = after }
    end
    assert(
       forms[1] and not source:sub(forms[#forms].after):match("%S"),
@@ -61,20 +64,22 @@ function M.verify(required)
       )
    end
    local baseline = table.concat(expected)
+   local answers = solve(source)
    assert(
-      solve(source) == baseline,
-      "Expected satisfiable premises and an unsatisfiable counterexample"
+      answers == baseline,
+      "Expected sat premises and unsat counterexamples. Z3 returned:\n"
+         .. answers
    )
    for i, label in ipairs(labels) do
       local pos = label.position
-      local answers = solve(
+      local control = solve(
          source:sub(1, pos - 1) .. "\n(assert false)\n" .. source:sub(pos)
       )
       local prior = expected[i]
       expected[i] = label.id .. "\nunsat\nunsat\n"
       assert(
-         answers ~= baseline and answers == table.concat(expected),
-         "Failed vacuity control " .. label.id
+         control ~= baseline and control == table.concat(expected),
+         "Failed vacuity control " .. label.id .. ". Z3 returned:\n" .. control
       )
       expected[i] = prior
    end
